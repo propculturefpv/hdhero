@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["aw-sys", "common", "recorder"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+# The goggles have musl 1.1.18, where time_t is 32 bits on ARM. libc 0.2
+# declares it that way unless it is told otherwise.
+libc = "0.2"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+# A panic kills the process at once; run_record.sh then starts it again.
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

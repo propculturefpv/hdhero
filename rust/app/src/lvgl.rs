@@ -1,5 +1,7 @@
 //! The mutex that everyone holds who calls LVGL or switches the video source.
 
+use std::ffi::CStr;
+
 use crate::ffi;
 
 pub struct Lock(());
@@ -37,5 +39,197 @@ impl Drop for Lock {
     fn drop(&mut self) {
         // SAFETY: this thread has locked it.
         unsafe { libc::pthread_mutex_unlock(&raw mut ffi::lvgl_mutex) };
+    }
+}
+
+pub const fn rgb(red: u8, green: u8, blue: u8) -> ffi::lv_color_t {
+    ffi::lv_color_t { full: u32::from_be_bytes([0xff, red, green, blue]) }
+}
+
+/// Something on a screen. LVGL owns it, and it is there for as long as the app.
+/// Only use it while holding LVGL's mutex.
+///
+/// `NONE` stands for something that this product or this setting does not have.
+/// It can be used like any other, and nothing happens.
+#[derive(Clone, Copy)]
+pub struct Object(*mut ffi::lv_obj_t);
+
+// SAFETY: LVGL does not care which thread it is, only that there is one at a time.
+unsafe impl Send for Object {}
+unsafe impl Sync for Object {}
+
+/// The part and the state of an object that a style is for.
+const MAIN: u32 = ffi::LV_PART_MAIN | ffi::LV_STATE_DEFAULT as u32;
+const INDICATOR: u32 = ffi::LV_PART_INDICATOR | ffi::LV_STATE_DEFAULT as u32;
+
+// SAFETY, for all of these: not null, so it was created by LVGL and still exists.
+// Whoever has an `Object` holds the mutex. LVGL copies the texts.
+#[allow(clippy::undocumented_unsafe_blocks)]
+impl Object {
+    pub const NONE: Self = Self(std::ptr::null_mut());
+
+    /// The screen that is shown.
+    pub fn screen() -> Self {
+        unsafe { Self(ffi::lv_disp_get_scr_act(ffi::lv_disp_get_default())) }
+    }
+
+    pub fn panel(self) -> Self {
+        unsafe { Self(ffi::lv_obj_create(self.0)) }
+    }
+
+    pub fn image(self) -> Self {
+        unsafe { Self(ffi::lv_img_create(self.0)) }
+    }
+
+    pub fn animation(self) -> Self {
+        unsafe { Self(ffi::lv_gif_create(self.0)) }
+    }
+
+    pub fn label(self) -> Self {
+        unsafe { Self(ffi::lv_label_create(self.0)) }
+    }
+
+    pub fn bar(self) -> Self {
+        unsafe { Self(ffi::lv_bar_create(self.0)) }
+    }
+
+    fn exists(self) -> bool {
+        !self.0.is_null()
+    }
+
+    pub fn show(self, visible: bool) {
+        if !self.exists() {
+        } else if visible {
+            unsafe { ffi::lv_obj_clear_flag(self.0, ffi::LV_OBJ_FLAG_HIDDEN) };
+        } else {
+            unsafe { ffi::lv_obj_add_flag(self.0, ffi::LV_OBJ_FLAG_HIDDEN) };
+        }
+    }
+
+    pub fn never_scroll(self) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_clear_flag(self.0, ffi::LV_OBJ_FLAG_SCROLLABLE) };
+        }
+    }
+
+    pub fn set_position(self, x: i32, y: i32) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_set_pos(self.0, x as _, y as _) };
+        }
+    }
+
+    pub fn set_size(self, width: i32, height: i32) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_set_size(self.0, width as _, height as _) };
+        }
+    }
+
+    /// In the middle of its parent, this far below the top.
+    pub fn center_top(self, y: i32) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_align(self.0, ffi::LV_ALIGN_TOP_MID as _, 0, y as _) };
+        }
+    }
+
+    pub fn set_text(self, text: &CStr) {
+        if self.exists() {
+            unsafe { ffi::lv_label_set_text(self.0, text.as_ptr()) };
+        }
+    }
+
+    /// A picture in a file, with LVGL's letter for the drive.
+    pub fn set_image_file(self, file: &CStr) {
+        if self.exists() {
+            unsafe { ffi::lv_img_set_src(self.0, file.as_ptr().cast()) };
+        }
+    }
+
+    /// LVGL keeps the reference.
+    pub fn set_image(self, image: &'static ffi::lv_img_dsc_t) {
+        if self.exists() {
+            unsafe { ffi::lv_img_set_src(self.0, (&raw const *image).cast()) };
+        }
+    }
+
+    /// Starts from the beginning.
+    pub fn set_animation(self, file: &CStr) {
+        if self.exists() {
+            unsafe { ffi::lv_gif_set_src(self.0, file.as_ptr().cast()) };
+        }
+    }
+
+    pub fn set_value(self, value: i32) {
+        if self.exists() {
+            unsafe { ffi::lv_bar_set_value(self.0, value, ffi::LV_ANIM_OFF) };
+        }
+    }
+
+    pub fn set_text_color(self, color: ffi::lv_color_t) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_set_style_text_color(self.0, color, MAIN) };
+        }
+    }
+
+    pub fn set_font(self, font: &'static ffi::lv_font_t) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_set_style_text_font(self.0, font, MAIN) };
+        }
+    }
+
+    pub fn set_background(self, color: ffi::lv_color_t) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_set_style_bg_color(self.0, color, MAIN) };
+        }
+    }
+
+    /// 0: the background is not there. 255: nothing can be seen through it.
+    pub fn set_background_opacity(self, opacity: u8) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_set_style_bg_opa(self.0, opacity, MAIN) };
+        }
+    }
+
+    pub fn set_corner_radius(self, radius: i32) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_set_style_radius(self.0, radius as _, MAIN) };
+        }
+    }
+
+    pub fn set_padding(self, padding: i32) {
+        if self.exists() {
+            unsafe {
+                ffi::lv_obj_set_style_pad_left(self.0, padding as _, MAIN);
+                ffi::lv_obj_set_style_pad_right(self.0, padding as _, MAIN);
+                ffi::lv_obj_set_style_pad_top(self.0, padding as _, MAIN);
+                ffi::lv_obj_set_style_pad_bottom(self.0, padding as _, MAIN);
+            }
+        }
+    }
+
+    pub fn set_border(self, width: i32, color: ffi::lv_color_t) {
+        if self.exists() {
+            unsafe {
+                ffi::lv_obj_set_style_border_width(self.0, width as _, MAIN);
+                ffi::lv_obj_set_style_border_color(self.0, color, MAIN);
+            }
+        }
+    }
+
+    /// The part of a bar that is filled. Its corners are square.
+    pub fn set_filling(self, color: ffi::lv_color_t) {
+        if self.exists() {
+            unsafe {
+                ffi::lv_obj_set_style_radius(self.0, 0, INDICATOR);
+                ffi::lv_obj_set_style_bg_color(self.0, color, INDICATOR);
+            }
+        }
+    }
+
+    /// # Safety
+    /// Nobody changes the style any more, and it is there for as long as the app.
+    pub unsafe fn add_style(self, style: *mut ffi::lv_style_t) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_add_style(self.0, style, 0) };
+        }
     }
 }

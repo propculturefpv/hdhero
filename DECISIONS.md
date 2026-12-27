@@ -175,3 +175,8 @@ Newest last. Each can be reversed on its own.
     with the next change, for example from a 1080p camera to a 720p one. Now each
     grid has its own. `test/osd/overlay.c` failed before. `host-tested`,
     `needs-hardware`. rc1 still has the fault.
+19. **A damaged font file on the card is refused.** The C code read past the end
+    of a file that was cut off, and past the font for characters above 511. Now
+    the next font is tried, and such a character is not drawn. All else is drawn
+    as in C: `test/osd/overlay.c` compares about 40,000 lines for each product.
+    `host-tested`, `emulator-tested`, `needs-hardware`.

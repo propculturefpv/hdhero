@@ -27,6 +27,7 @@ mod input;
 mod language;
 mod log;
 mod lvgl;
+mod osd;
 mod osd_packets;
 mod paths;
 mod scan;

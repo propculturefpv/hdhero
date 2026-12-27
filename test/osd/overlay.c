@@ -260,6 +260,7 @@ static void fonts(void) {
 }
 
 static void on_log(const char *text) {
+    if (strstr(text, "succ")) return;
     const char *name = strstr(text, card);
     if (name) printf("log %.*s(card)%s\n", (int)(name - text), text, name + strlen(card));
     else printf("log %s\n", text);

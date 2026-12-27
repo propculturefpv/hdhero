@@ -180,7 +180,7 @@ static void show_pb_item(uint8_t pos, char *label, bool star) {
     if (fs_file_exists(fname))
         snprintf(fname, sizeof(fname), "A:%s/%s." REC_packJPG, TMP_DIR, label);
     else
-        osd_resource_path(fname, "%s", OSD_RESOURCE_720, DEF_VIDEOICON);
+        osd_resource_path(fname, DEF_VIDEOICON, OSD_RESOURCE_720);
     lv_img_set_src(pb_ui[pos]._img, fname);
 
     if (pb_ui[pos].state == ITEM_STATE_HIGHLIGHT) {

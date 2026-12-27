@@ -17,7 +17,7 @@ $(PRODUCTS):
 	@echo "$@: reads packets as the C version did"
 
 $(PRODUCTS:%=overlay-%): overlay-%:
-	$(CC) $(CFLAGS) -ffunction-sections -fdata-sections -D$*=1 $(INCLUDES) overlay.c ../../src/core/osd.c ../drivers/goggles.c $(call RUST_APP_FOR,$*) -o overlay_$*
+	$(CC) $(CFLAGS) -ffunction-sections -fdata-sections -D$*=1 $(INCLUDES) overlay.c ../drivers/goggles.c $(call RUST_APP_FOR,$*) -o overlay_$*
 	./overlay_$* > got_$*.txt
 	gzip -dc expected/$@.txt.gz | diff - got_$*.txt
 	@echo "$*: draws over the video as recorded"

@@ -546,8 +546,6 @@ pub const OSD_WIDTH_HD: u32 = 24;
 pub const OSD_HEIGHT_HD: u32 = 36;
 pub const OSD_WIDTH_FHD: u32 = 36;
 pub const OSD_HEIGHT_FHD: u32 = 54;
-pub const OSD_BOUNDRY_0: u32 = 0;
-pub const OSD_BOUNDRY_1: u32 = 6;
 pub const PRODUCT_NAME: &[u8; 8] = b"HD Hero\0";
 pub const PRODUCT_VERSION: &[u8; 10] = b"0.1.0-rc1\0";
 pub const PRODUCT_URL: &[u8; 1] = b"\0";
@@ -17193,155 +17191,6 @@ pub const OSD_RESOURCE_720: osd_resource_t = 0;
 pub const OSD_RESOURCE_1080: osd_resource_t = 1;
 pub const OSD_RESOURCE_TOTAL: osd_resource_t = 2;
 pub type osd_resource_t = ::core::ffi::c_uint;
-pub const OSD_CLOCK_DATE: osd_clock_t = 0;
-pub const OSD_CLOCK_TIME: osd_clock_t = 1;
-pub const OSD_CLOCK_FORMAT: osd_clock_t = 2;
-pub const OSD_CLOCK_TOTAL: osd_clock_t = 3;
-pub type osd_clock_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct osd_hdzero_t {
-    pub topfan_speed: [*mut lv_obj_t; 2usize],
-    pub vtx_temp: [*mut lv_obj_t; 2usize],
-    pub battery_low: [*mut lv_obj_t; 2usize],
-    pub battery_voltage: [*mut lv_obj_t; 2usize],
-    pub vrx_temp: [*mut lv_obj_t; 2usize],
-    pub latency_lock: [*mut lv_obj_t; 2usize],
-    pub channel: [*mut lv_obj_t; 2usize],
-    pub vtx_sent: [*mut lv_obj_t; 2usize],
-    pub sd_rec: [*mut lv_obj_t; 2usize],
-    pub vlq: [*mut lv_obj_t; 2usize],
-    pub ant0: [*mut lv_obj_t; 2usize],
-    pub ant1: [*mut lv_obj_t; 2usize],
-    pub ant2: [*mut lv_obj_t; 2usize],
-    pub ant3: [*mut lv_obj_t; 2usize],
-    pub osd_tempe: [[*mut lv_obj_t; 3usize]; 2usize],
-    pub clock: [[*mut lv_obj_t; 3usize]; 2usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of osd_hdzero_t"][::core::mem::size_of::<osd_hdzero_t>() - 160usize];
-    ["Alignment of osd_hdzero_t"][::core::mem::align_of::<osd_hdzero_t>() - 4usize];
-    ["Offset of field: osd_hdzero_t::topfan_speed"][::core::mem::offset_of!(osd_hdzero_t, topfan_speed) - 0usize];
-    ["Offset of field: osd_hdzero_t::vtx_temp"][::core::mem::offset_of!(osd_hdzero_t, vtx_temp) - 8usize];
-    ["Offset of field: osd_hdzero_t::battery_low"][::core::mem::offset_of!(osd_hdzero_t, battery_low) - 16usize];
-    ["Offset of field: osd_hdzero_t::battery_voltage"]
-        [::core::mem::offset_of!(osd_hdzero_t, battery_voltage) - 24usize];
-    ["Offset of field: osd_hdzero_t::vrx_temp"][::core::mem::offset_of!(osd_hdzero_t, vrx_temp) - 32usize];
-    ["Offset of field: osd_hdzero_t::latency_lock"][::core::mem::offset_of!(osd_hdzero_t, latency_lock) - 40usize];
-    ["Offset of field: osd_hdzero_t::channel"][::core::mem::offset_of!(osd_hdzero_t, channel) - 48usize];
-    ["Offset of field: osd_hdzero_t::vtx_sent"][::core::mem::offset_of!(osd_hdzero_t, vtx_sent) - 56usize];
-    ["Offset of field: osd_hdzero_t::sd_rec"][::core::mem::offset_of!(osd_hdzero_t, sd_rec) - 64usize];
-    ["Offset of field: osd_hdzero_t::vlq"][::core::mem::offset_of!(osd_hdzero_t, vlq) - 72usize];
-    ["Offset of field: osd_hdzero_t::ant0"][::core::mem::offset_of!(osd_hdzero_t, ant0) - 80usize];
-    ["Offset of field: osd_hdzero_t::ant1"][::core::mem::offset_of!(osd_hdzero_t, ant1) - 88usize];
-    ["Offset of field: osd_hdzero_t::ant2"][::core::mem::offset_of!(osd_hdzero_t, ant2) - 96usize];
-    ["Offset of field: osd_hdzero_t::ant3"][::core::mem::offset_of!(osd_hdzero_t, ant3) - 104usize];
-    ["Offset of field: osd_hdzero_t::osd_tempe"][::core::mem::offset_of!(osd_hdzero_t, osd_tempe) - 112usize];
-    ["Offset of field: osd_hdzero_t::clock"][::core::mem::offset_of!(osd_hdzero_t, clock) - 136usize];
-};
-impl Default for osd_hdzero_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C, packed)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct bitMAPFILEHEADER {
-    pub bfType: u16,
-    pub bfSize: u32,
-    pub bfReserved1: u16,
-    pub bfReserved2: u16,
-    pub bfOffBits: u32,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of bitMAPFILEHEADER"][::core::mem::size_of::<bitMAPFILEHEADER>() - 14usize];
-    ["Alignment of bitMAPFILEHEADER"][::core::mem::align_of::<bitMAPFILEHEADER>() - 1usize];
-    ["Offset of field: bitMAPFILEHEADER::bfType"][::core::mem::offset_of!(bitMAPFILEHEADER, bfType) - 0usize];
-    ["Offset of field: bitMAPFILEHEADER::bfSize"][::core::mem::offset_of!(bitMAPFILEHEADER, bfSize) - 2usize];
-    ["Offset of field: bitMAPFILEHEADER::bfReserved1"][::core::mem::offset_of!(bitMAPFILEHEADER, bfReserved1) - 6usize];
-    ["Offset of field: bitMAPFILEHEADER::bfReserved2"][::core::mem::offset_of!(bitMAPFILEHEADER, bfReserved2) - 8usize];
-    ["Offset of field: bitMAPFILEHEADER::bfOffBits"][::core::mem::offset_of!(bitMAPFILEHEADER, bfOffBits) - 10usize];
-};
-#[repr(C, packed)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct bitMAPINFOHEADER {
-    pub biSize: u32,
-    pub biWidth: u32,
-    pub biHeight: u32,
-    pub biPlanes: u16,
-    pub biBitCount: u16,
-    pub biCompression: u32,
-    pub biSizeImage: u32,
-    pub biXPelsPerMeter: u32,
-    pub biYPelsPerMeter: u32,
-    pub biClrUsed: u32,
-    pub biClrImportant: u32,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of bitMAPINFOHEADER"][::core::mem::size_of::<bitMAPINFOHEADER>() - 40usize];
-    ["Alignment of bitMAPINFOHEADER"][::core::mem::align_of::<bitMAPINFOHEADER>() - 1usize];
-    ["Offset of field: bitMAPINFOHEADER::biSize"][::core::mem::offset_of!(bitMAPINFOHEADER, biSize) - 0usize];
-    ["Offset of field: bitMAPINFOHEADER::biWidth"][::core::mem::offset_of!(bitMAPINFOHEADER, biWidth) - 4usize];
-    ["Offset of field: bitMAPINFOHEADER::biHeight"][::core::mem::offset_of!(bitMAPINFOHEADER, biHeight) - 8usize];
-    ["Offset of field: bitMAPINFOHEADER::biPlanes"][::core::mem::offset_of!(bitMAPINFOHEADER, biPlanes) - 12usize];
-    ["Offset of field: bitMAPINFOHEADER::biBitCount"][::core::mem::offset_of!(bitMAPINFOHEADER, biBitCount) - 14usize];
-    ["Offset of field: bitMAPINFOHEADER::biCompression"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biCompression) - 16usize];
-    ["Offset of field: bitMAPINFOHEADER::biSizeImage"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biSizeImage) - 20usize];
-    ["Offset of field: bitMAPINFOHEADER::biXPelsPerMeter"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biXPelsPerMeter) - 24usize];
-    ["Offset of field: bitMAPINFOHEADER::biYPelsPerMeter"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biYPelsPerMeter) - 28usize];
-    ["Offset of field: bitMAPINFOHEADER::biClrUsed"][::core::mem::offset_of!(bitMAPINFOHEADER, biClrUsed) - 32usize];
-    ["Offset of field: bitMAPINFOHEADER::biClrImportant"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biClrImportant) - 36usize];
-};
-#[repr(C, packed)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct bmpFileHead {
-    pub file: bitMAPFILEHEADER,
-    pub info: bitMAPINFOHEADER,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of bmpFileHead"][::core::mem::size_of::<bmpFileHead>() - 54usize];
-    ["Alignment of bmpFileHead"][::core::mem::align_of::<bmpFileHead>() - 1usize];
-    ["Offset of field: bmpFileHead::file"][::core::mem::offset_of!(bmpFileHead, file) - 0usize];
-    ["Offset of field: bmpFileHead::info"][::core::mem::offset_of!(bmpFileHead, info) - 14usize];
-};
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct osd_font_t {
-    pub data: [lv_img_dsc_t; 512usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of osd_font_t"][::core::mem::size_of::<osd_font_t>() - 6144usize];
-    ["Alignment of osd_font_t"][::core::mem::align_of::<osd_font_t>() - 4usize];
-    ["Offset of field: osd_font_t::data"][::core::mem::offset_of!(osd_font_t, data) - 0usize];
-};
-impl Default for osd_font_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
 unsafe extern "C" {
     pub static mut channel_osd_mode: u8;
 }
@@ -17370,9 +17219,6 @@ unsafe extern "C" {
     pub fn osd_hdzero_update();
 }
 unsafe extern "C" {
-    pub fn osd_rec_update(enable: bool);
-}
-unsafe extern "C" {
     pub fn osd_show(show: bool);
 }
 unsafe extern "C" {
@@ -17397,18 +17243,10 @@ unsafe extern "C" {
     pub fn thread_osd(ptr: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {
-    pub fn osd_resource_path(
-        buf: *mut ::core::ffi::c_char,
-        fmt: *const ::core::ffi::c_char,
-        osd_resource_type: osd_resource_t,
-        ...
-    );
+    pub fn osd_resource_path(buf: *mut ::core::ffi::c_char, name: *const ::core::ffi::c_char, size: osd_resource_t);
 }
 unsafe extern "C" {
     pub fn osd_toggle();
-}
-unsafe extern "C" {
-    pub fn osd_analog_rssi_update_location();
 }
 unsafe extern "C" {
     pub static mut osd_element_preview_analog: bool;

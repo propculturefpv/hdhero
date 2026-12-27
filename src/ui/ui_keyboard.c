@@ -120,7 +120,7 @@ void keyboard_init() {
         lv_obj_add_flag(g_keyboard.dial_scroll_img, LV_OBJ_FLAG_FLOATING);
         lv_obj_clear_flag(g_keyboard.dial_scroll_img, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_set_pos(g_keyboard.dial_scroll_img, UI_KEYBOARD_DIAL_SCROLL_IMG_POS);
-        osd_resource_path(filename, "%s", OSD_RESOURCE_720, DIAL_SCROLL_IMG);
+        osd_resource_path(filename, DIAL_SCROLL_IMG, OSD_RESOURCE_720);
         lv_img_set_src(g_keyboard.dial_scroll_img, filename);
 
         g_keyboard.dial_scroll_text = lv_label_create(lv_scr_act());
@@ -135,7 +135,7 @@ void keyboard_init() {
         lv_obj_add_flag(g_keyboard.dial_click_img, LV_OBJ_FLAG_FLOATING);
         lv_obj_clear_flag(g_keyboard.dial_click_img, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_set_pos(g_keyboard.dial_click_img, UI_KEYBOARD_DIAL_CLICK_IMG_POS);
-        osd_resource_path(filename, "%s", OSD_RESOURCE_720, DIAL_CLICK_IMG);
+        osd_resource_path(filename, DIAL_CLICK_IMG, OSD_RESOURCE_720);
         lv_img_set_src(g_keyboard.dial_click_img, filename);
 
         g_keyboard.dial_click_text = lv_label_create(lv_scr_act());
@@ -151,7 +151,7 @@ void keyboard_init() {
         lv_obj_add_flag(g_keyboard.right_button_img, LV_OBJ_FLAG_FLOATING);
         lv_obj_clear_flag(g_keyboard.right_button_img, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_set_pos(g_keyboard.right_button_img, UI_KEYBOARD_DIAL_RIGHT_BUTTON_IMG_POS);
-        osd_resource_path(filename, "%s", OSD_RESOURCE_720, RIGHT_BUTTON_IMG);
+        osd_resource_path(filename, RIGHT_BUTTON_IMG, OSD_RESOURCE_720);
         lv_img_set_src(g_keyboard.right_button_img, filename);
 
         g_keyboard.right_button_text = lv_label_create(lv_scr_act());

@@ -117,11 +117,15 @@ void fw_notice_tick(void) {
     if (!popup) {
         // Shown once: a closed popup means a key press ended it. When the
         // goggles start on video, wait for the menu; never cover the picture.
-        if (shown_at || settings_get_bool("notice", "unofficial_seen", false)) {
+        if (shown_at) {
             done = true;
         } else if (in_menu) {
-            popup_create();
-            shown_at = time_ms();
+            if (settings_get_bool("notice", "unofficial_seen", false)) {
+                done = true;
+            } else {
+                popup_create();
+                shown_at = time_ms();
+            }
         }
     } else if (!in_menu || time_ms() - shown_at >= FW_NOTICE_MS) {
         popup_destroy();

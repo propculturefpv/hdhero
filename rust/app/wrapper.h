@@ -76,6 +76,7 @@
 #include "src/ui/ui_porting.h"
 #include "src/ui/ui_statusbar.h"
 #include "src/ui/ui_style.h"
+#include "src/util/sdcard.h"
 #include "log/dvr_trace.h"
 #include "log/log.h"
 #include "log/record_control.h"

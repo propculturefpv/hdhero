@@ -15,6 +15,10 @@ typedef enum {
     LOW_BAND = 1,
 } band_t;
 
+// Channels that the last scan found, best first. They count from 0; -1: none.
+extern int valid_channel_tb[];
+extern int user_select_index;
+
 int scan(void);
 int scan_reinit(void);
 void autoscan_exit(void);

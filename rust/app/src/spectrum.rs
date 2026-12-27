@@ -9,6 +9,7 @@ use std::thread::JoinHandle;
 use crate::driver::{gpadc, rtc6715};
 use crate::ffi::{self, spectrum_bin_t, spectrum_t};
 use crate::log::{error, info};
+use crate::scan::scan_analog_idx_to_mhz as channels;
 use crate::util::time_ms;
 
 /// How long the signal strength takes to follow a new frequency. The normal way
@@ -34,21 +35,15 @@ static STATE: Mutex<spectrum_t> = Mutex::new(EMPTY);
 static RUN: AtomicBool = AtomicBool::new(false);
 static SWEEP: Mutex<Option<JoinHandle<()>>> = Mutex::new(None);
 
-/// Bands A, B, E, F, R and L, eight channels each.
-fn channels() -> [u16; ffi::SPECTRUM_CHANNEL_COUNT as usize] {
-    // SAFETY: a constant table.
-    unsafe { ffi::scan_analog_idx_to_mhz }
-}
-
 #[no_mangle]
 extern "C" fn spectrum_channel_freq(index: c_int) -> u16 {
-    usize::try_from(index).ok().and_then(|index| channels().get(index).copied()).unwrap_or(0)
+    usize::try_from(index).ok().and_then(|index| channels.get(index).copied()).unwrap_or(0)
 }
 
 /// The nearest channel within 10 MHz, or -1.
 #[no_mangle]
 extern "C" fn spectrum_nearest_channel(mhz: u16) -> c_int {
-    let distances = channels().map(|channel| channel.abs_diff(mhz));
+    let distances = channels.map(|channel| channel.abs_diff(mhz));
     let nearest = (0..).zip(distances).min_by_key(|&(_, distance)| distance);
     nearest.filter(|&(_, distance)| distance <= 10).map_or(-1, |(index, _)| index)
 }
@@ -60,7 +55,7 @@ unsafe extern "C" fn spectrum_channel_name(index: c_int, buffer: *mut c_char, si
         return;
     }
     let name = match usize::try_from(index) {
-        Ok(index) if index < channels().len() => {
+        Ok(index) if index < channels.len() => {
             format!("{}{}", ["A", "B", "E", "F", "R", "L"][index / 8], index % 8 + 1)
         }
         _ => String::new(),

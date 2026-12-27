@@ -25,7 +25,7 @@ static g_setting: Shared<setting_t> = Shared::new(g_setting_defaults);
 
 /// The bandwidth of the last HDZero signal. It counts if the setting is "Both".
 #[no_mangle]
-static g_hdz_detected_bw: Shared<u8> = Shared::new(SETTING_SOURCES_HDZERO_BW_WIDE as u8);
+pub static g_hdz_detected_bw: Shared<u8> = Shared::new(SETTING_SOURCES_HDZERO_BW_WIDE as u8);
 
 const fn text<const N: usize>(text: &str) -> [c_char; N] {
     let mut array = [0; N];

@@ -101,7 +101,6 @@ void scan_core_hdz_bw_tick(void);
 scan_result_t scan_probe_both_sweep(const scan_freq_entry_t *entry, uint8_t *out_bw);
 #endif
 
-void scan_core_self_check(void);
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
 void scan_core_idle_tick(void);
 void scan_core_notify_analog_powered_on(void);

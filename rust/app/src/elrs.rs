@@ -13,7 +13,9 @@ use crate::driver::{esp32, rtc, uart};
 use crate::ffi::{self, g_app_state, g_setting, g_source_info, mspAwaitResposne_e, mspPacketType_e};
 use crate::head_tracker::ht_set_center_position;
 use crate::log::{error, info};
+use crate::lvgl::Lock;
 use crate::osd_packets::{Cells, NO_CELLS};
+use crate::scan::{at_frequency, scan_analog_idx_to_mhz};
 use crate::settings::save;
 use crate::shared::Shared;
 use crate::util::time_s;
@@ -168,16 +170,6 @@ extern "C" fn esp32_handler_timeout() {
     }
 }
 
-/// The radio numbers all channels like this: A, B, E, F, R and L, with 8 each.
-const FREQUENCIES: [u16; ffi::ANALOG_CHANNEL_NUM as usize] = [
-    5865, 5845, 5825, 5805, 5785, 5765, 5745, 5725, // A
-    5733, 5752, 5771, 5790, 5809, 5828, 5847, 5866, // B
-    5705, 5685, 5665, 5645, 5885, 5905, 5925, 5945, // E
-    5740, 5760, 5780, 5800, 5820, 5840, 5860, 5880, // F
-    5658, 5695, 5732, 5769, 5806, 5843, 5880, 5917, // R
-    5362, 5399, 5436, 5473, 5510, 5547, 5584, 5621, // L
-];
-
 /// R1 to R8, E1, F1, F2 and F4: the channels of the race band of HDZero.
 const RACE_BAND: [u8; 12] = [32, 33, 34, 35, 36, 37, 38, 39, 16, 24, 25, 27];
 const LOW_BAND: [u8; 8] = [40, 41, 42, 43, 44, 45, 46, 47];
@@ -215,39 +207,6 @@ fn is_module_in_use() -> bool {
         cfg!(feature = "goggle2")
             && g_setting.source.analog_module == ffi::SETTING_SOURCES_ANALOG_MODULE_EXTERNAL
             && !g_setting.source.auto_protocol_detect
-    }
-}
-
-struct Lvgl;
-
-impl Lvgl {
-    /// None if the backpack is being switched off. The main thread then waits for
-    /// this one, and it holds the mutex.
-    fn lock() -> Option<Self> {
-        while !esp32::is_stopping() {
-            // SAFETY: plain numbers, and the mutex lives as long as the app.
-            let result = unsafe {
-                let mut until = std::mem::zeroed();
-                libc::clock_gettime(libc::CLOCK_REALTIME, &mut until);
-                until.tv_nsec += 100_000_000;
-                if until.tv_nsec >= 1_000_000_000 {
-                    until.tv_nsec -= 1_000_000_000;
-                    until.tv_sec += 1;
-                }
-                libc::pthread_mutex_timedlock(&raw mut ffi::lvgl_mutex, &until)
-            };
-            if result == 0 {
-                return Some(Self);
-            }
-        }
-        None
-    }
-}
-
-impl Drop for Lvgl {
-    fn drop(&mut self) {
-        // SAFETY: this thread has locked it.
-        unsafe { libc::pthread_mutex_unlock(&raw mut ffi::lvgl_mutex) };
     }
 }
 
@@ -311,33 +270,20 @@ unsafe extern "C" fn change_analog(channel: usize) {
     show_video(ffi::SOURCE_AV_MODULE);
 }
 
-/// The HDZero and analog channels at a frequency.
-fn channels_at(mhz: u16) -> Option<ffi::scan_freq_entry_t> {
-    // SAFETY: the table is constant, and the index is one of its own.
-    unsafe {
-        let row = usize::try_from(ffi::scan_freq_table_find_by_mhz(mhz)).ok()?;
-        Some(*(&raw const ffi::scan_freq_table).cast::<ffi::scan_freq_entry_t>().add(row))
-    }
-}
-
-fn analog_channel(entry: &ffi::scan_freq_entry_t) -> Option<usize> {
-    entry.analog_channel.try_into().ok()
-}
-
 /// `number` is the analog channel to use if analog is the only source.
-fn change_channel(entry: Option<ffi::scan_freq_entry_t>, number: Option<usize>) {
-    let hdzero = entry.filter(|entry| entry.hdz_band >= 0 && entry.hdz_channel >= 0);
-    let analog = entry.as_ref().and_then(analog_channel);
+fn change_channel(entry: Option<&ffi::scan_freq_entry_t>, number: Option<usize>) {
+    let hdzero = entry.and_then(|entry| entry.hdzero());
+    let analog = entry.and_then(|entry| entry.analog()).map(usize::from);
     // SAFETY: plain numbers.
     let (source, is_dual) = unsafe { (g_source_info.source, g_setting.source.auto_protocol_detect) };
     let has_analog = cfg!(not(feature = "goggle"));
 
-    let Some(_mutex) = Lvgl::lock() else { return };
+    let Some(_mutex) = Lock::unless(esp32::is_stopping) else { return };
     // SAFETY: the mutex is held.
     unsafe {
         match (hdzero, analog, number) {
-            (Some(entry), ..) if is_dual || source == ffi::SOURCE_HDZERO => {
-                change_hdzero((entry.hdz_band as usize) << 8 | (entry.hdz_channel as usize + 1));
+            (Some((band, channel)), ..) if is_dual || source == ffi::SOURCE_HDZERO => {
+                change_hdzero(usize::from(band) << 8 | (usize::from(channel) + 1));
             }
             (_, Some(channel), _) if is_dual && has_analog => change_analog(channel + 1),
             (.., Some(channel)) if source == ffi::SOURCE_AV_MODULE && has_analog => change_analog(channel + 1),
@@ -347,9 +293,9 @@ fn change_channel(entry: Option<ffi::scan_freq_entry_t>, number: Option<usize>) 
 }
 
 fn change_frequency(mhz: u16) {
-    let entry = channels_at(mhz);
-    let analog = entry.as_ref().and_then(analog_channel);
-    change_channel(entry, analog.or_else(|| FREQUENCIES.iter().position(|&frequency| frequency == mhz)));
+    let entry = at_frequency(mhz);
+    let analog = entry.and_then(|entry| entry.analog()).map(usize::from);
+    change_channel(entry, analog.or_else(|| scan_analog_idx_to_mhz.iter().position(|&frequency| frequency == mhz)));
 }
 
 /// A race timer may start and stop recordings, now or in some seconds.
@@ -380,13 +326,13 @@ fn execute(function: u16, payload: &[u8]) {
         ffi::MSP_GET_BAND_CHAN => answer(ffi::MSP_GET_BAND_CHAN, &[current_number().unwrap_or(0)]),
         ffi::MSP_SET_BAND_CHAN if !payload.is_empty() => {
             let number = usize::from(byte(0));
-            match FREQUENCIES.get(number) {
-                Some(&mhz) => change_channel(channels_at(mhz), Some(number)),
+            match scan_analog_idx_to_mhz.get(number) {
+                Some(&mhz) => change_channel(at_frequency(mhz), Some(number)),
                 None => error!("there is no channel {number}"),
             }
         }
         ffi::MSP_GET_FREQ => {
-            let mhz = current_number().and_then(|number| FREQUENCIES.get(usize::from(number)).copied());
+            let mhz = current_number().and_then(|number| scan_analog_idx_to_mhz.get(usize::from(number)).copied());
             answer(ffi::MSP_GET_FREQ, &mhz.unwrap_or(0).to_le_bytes());
         }
         ffi::MSP_SET_FREQ => change_frequency(word(0)),

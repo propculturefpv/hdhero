@@ -8,11 +8,11 @@ PRODUCTS := HDZGOGGLE HDZBOXPRO HDZGOGGLE2
 run: $(PRODUCTS) freeze
 
 freeze:
-	$(CC) $(CFLAGS) -Wno-unused-function -DHDZGOGGLE2=1 $(INCLUDES) freeze.c ../drivers/goggles.c ../../src/core/scan_core.c $(RUST_APP) -o session_freeze
+	$(CC) $(CFLAGS) -Wno-unused-function -DHDZGOGGLE2=1 $(INCLUDES) freeze.c ../drivers/goggles.c $(RUST_APP) -o session_freeze
 	./session_freeze
 
 $(PRODUCTS):
-	$(CC) $(CFLAGS) -D$@=1 $(INCLUDES) session.c ../drivers/goggles.c ../../src/core/scan_core.c $(call RUST_APP_FOR,$@) -o session_$@
+	$(CC) $(CFLAGS) -D$@=1 $(INCLUDES) session.c ../drivers/goggles.c $(call RUST_APP_FOR,$@) -o session_$@
 	./session_$@ > got_$@.txt
 	gzip -dc expected/$@.txt.gz | diff - got_$@.txt
 	@echo "$@: talks with the backpack as the C version did"

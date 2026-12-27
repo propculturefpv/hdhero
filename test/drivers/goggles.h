@@ -32,6 +32,8 @@ void clear_files(void);
 // Move all clocks, and only the clock on the wall.
 void skip_time(long seconds);
 void set_wall_clock(long seconds);
+// From now on, time passes only with skip_time.
+void freeze_time(void);
 // The clock chip behind /dev/rtc<index>, or /dev/rtc for 4. Seconds since 1970;
 // -1: it fails, -2: there is none, as at first.
 void set_rtc(int index, long seconds);

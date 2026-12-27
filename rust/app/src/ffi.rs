@@ -570,8 +570,6 @@ pub const WIFI_CLIENTID_MAX: u32 = 15;
 pub const SLEEP_BEEP_INTERVAL_MS: u32 = 20000;
 pub const SPECTRUM_MAX_BINS: u32 = 320;
 pub const SPECTRUM_CHANNEL_COUNT: u32 = 48;
-pub const THREAD_COUNT_MAX: u32 = 10;
-pub const THREAD_COUNT: u32 = 4;
 pub const BMI2_ACCEL_SENS_SEL: u32 = 1;
 pub const BMI2_SENSORTIME_RESOLUTION: f64 = 0.0000390625;
 pub const BEEP_VERY_SHORT: u32 = 1;
@@ -857,6 +855,7 @@ pub const DRAW_HOR_RES_HD: u32 = 1288;
 pub const DRAW_VER_RES_HD: u32 = 728;
 pub const DRAW_HOR_RES_FHD: u32 = 1928;
 pub const DRAW_VER_RES_FHD: u32 = 1088;
+pub const SD_BLOCK_DEVICE: &[u8; 13] = b"/dev/mmcblk0\0";
 pub const LOG_LEVEL_DEBUG: i32 = -2;
 pub const LOG_LEVEL_VERBOSE: i32 = -1;
 pub const LOG_LEVEL_INFO: u32 = 0;
@@ -17511,9 +17510,6 @@ unsafe extern "C" {
     pub fn scan_probe_both_sweep(entry: *const scan_freq_entry_t, out_bw: *mut u8) -> scan_result_t;
 }
 unsafe extern "C" {
-    pub fn scan_core_self_check();
-}
-unsafe extern "C" {
     pub fn scan_core_idle_tick();
 }
 unsafe extern "C" {
@@ -18403,29 +18399,8 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn thread_telemetry_srt(unused: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
 }
-pub type fun_thread_instance_t =
-    ::core::option::Option<unsafe extern "C" fn(params: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void>;
-#[repr(C)]
-pub struct threads_obj_t {
-    pub pid: [pthread_t; 10usize],
-    pub instance: [fun_thread_instance_t; 10usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of threads_obj_t"][::core::mem::size_of::<threads_obj_t>() - 80usize];
-    ["Alignment of threads_obj_t"][::core::mem::align_of::<threads_obj_t>() - 4usize];
-    ["Offset of field: threads_obj_t::pid"][::core::mem::offset_of!(threads_obj_t, pid) - 0usize];
-    ["Offset of field: threads_obj_t::instance"][::core::mem::offset_of!(threads_obj_t, instance) - 40usize];
-};
-impl Default for threads_obj_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
+unsafe extern "C" {
+    pub static mut sdcard_ready_cb: ::core::option::Option<unsafe extern "C" fn()>;
 }
 unsafe extern "C" {
     pub fn create_threads() -> ::core::ffi::c_int;
@@ -21325,6 +21300,12 @@ pub const RACE_BAND: band_t = 0;
 pub const LOW_BAND: band_t = 1;
 pub type band_t = ::core::ffi::c_uint;
 unsafe extern "C" {
+    pub static mut valid_channel_tb: [::core::ffi::c_int; 0usize];
+}
+unsafe extern "C" {
+    pub static mut user_select_index: ::core::ffi::c_int;
+}
+unsafe extern "C" {
     pub fn scan() -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
@@ -21638,6 +21619,24 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn statusbar_source_detecting(on: bool);
+}
+unsafe extern "C" {
+    pub fn sdcard_mounted() -> bool;
+}
+unsafe extern "C" {
+    pub fn sdcard_inserted() -> bool;
+}
+unsafe extern "C" {
+    pub fn sdcard_update_free_size();
+}
+unsafe extern "C" {
+    pub fn sdcard_free_size() -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn sdcard_is_full() -> bool;
+}
+unsafe extern "C" {
+    pub fn sdcard_filesystem_dirty() -> bool;
 }
 #[repr(C)]
 #[derive(Debug, Default, Copy, Clone)]

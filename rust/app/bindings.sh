@@ -11,7 +11,7 @@ docker run --rm -v "$PWD:/src" -v hdhero-toolchain:/toolchain:ro -w /src hdzero-
 sys=/toolchain/arm-buildroot-linux-musleabihf/sysroot
 bindgen rust/app/wrapper.h -o rust/app/src/ffi.rs \
     --use-core --default-enum-style consts --no-prepend-enum-name --no-doc-comments --with-derive-default \
-    --allowlist-file "(.*/)?(src/(core|driver|ui|lang|player|record|bmi270)|lib/log/include|lib/minIni/src)/.*" \
+    --allowlist-file "(.*/)?((src/(core|driver|ui|lang|player|record|bmi270)|lib/log/include|lib/minIni/src)/.*|src/util/sdcard.h)" \
     --allowlist-function "lv_.*" --allowlist-type "lv_.*" --allowlist-var "(lv|LV)_.*" \
     --blocklist-type "pthread_.*|__pthread|FILE|_IO_FILE|tm|timeval|timespec|time_t|suseconds_t|va_list|__builtin_va_list|__va_list" \
     --blocklist-function "log_printf|.*_va|lv_.*vsnprintf|lv_vsnprintf" \

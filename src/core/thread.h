@@ -4,18 +4,9 @@
 extern "C" {
 #endif
 
-#include <pthread.h>
-#include <stdint.h>
-
-#define THREAD_COUNT_MAX (10)
-#define THREAD_COUNT     (4)
-
-typedef void *(*fun_thread_instance_t)(void *params);
-
-typedef struct {
-    pthread_t pid[THREAD_COUNT_MAX];
-    fun_thread_instance_t instance[THREAD_COUNT_MAX];
-} threads_obj_t;
+// Called once when it is known whether there is an SD card, and later for each
+// card that is put in.
+extern void (*sdcard_ready_cb)(void);
 
 int create_threads();
 

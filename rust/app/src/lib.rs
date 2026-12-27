@@ -24,14 +24,18 @@ mod ffi;
 mod head_tracker;
 mod language;
 mod log;
+mod lvgl;
 mod osd_packets;
 mod paths;
+mod scan;
 mod self_test;
 mod settings;
 mod shared;
 mod sleep;
+mod sources;
 #[cfg(not(feature = "goggle"))]
 mod spectrum;
 mod state;
 mod telemetry;
 mod util;
+mod watch;

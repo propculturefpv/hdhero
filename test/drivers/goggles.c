@@ -138,10 +138,13 @@ void show_file(const char *name) {
 }
 
 void skip_time(long seconds) { skipped += seconds; }
+static bool frozen;
+void freeze_time(void) { frozen = true; }
 void set_rtc(int index, long seconds) { rtc_times[index] = seconds; }
 
 static int clock_now(clockid_t clock, struct timespec *now) {
     int result = (int)syscall(SYS_clock_gettime, clock, now);
+    if (frozen) *now = (struct timespec){1000, 0};
     now->tv_sec += skipped + (clock == CLOCK_REALTIME ? wall_offset : 0);
     return result;
 }

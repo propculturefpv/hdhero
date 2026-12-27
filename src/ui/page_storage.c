@@ -11,6 +11,7 @@
 
 #include "core/common.hh"
 #include "core/settings.h"
+#include "core/thread.h"
 #include "lang/language.h"
 #include "record/record_definitions.h"
 #include "ui/page_common.h"
@@ -19,7 +20,6 @@
 #include "util/sdcard.h"
 #include "util/system.h"
 
-extern void (*sdcard_ready_cb)();
 
 /**
  * Types

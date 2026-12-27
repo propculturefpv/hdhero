@@ -35,7 +35,6 @@ emu-out/
 
 __pycache__/
 /test/spectrum/test_spectrum
-/test/spectrum/channels.inc
 /dist/
 *.dSYM/
 /test/playback/test_clip_files

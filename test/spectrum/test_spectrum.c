@@ -20,10 +20,6 @@ setting_t g_setting;
 app_state_t g_app_state;
 source_info_t g_source_info;
 
-const uint16_t scan_analog_idx_to_mhz[48] = {
-#include "channels.inc"
-};
-
 static uint32_t reg[2]; // last value written to synthesiser registers 0 and 1
 static uint8_t spi[5];
 static int keepalives;

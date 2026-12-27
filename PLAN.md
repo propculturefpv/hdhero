@@ -27,19 +27,24 @@ Labels: `host-tested`, `emulator-tested`, `needs-hardware`.
 - [x] Analog capture write-up and diagnostics (Ripples #4)
 
 ## Phase 4: pilot features
-- [ ] Warning before the display sleeps (#602)
-- [ ] Acknowledge low battery (#582)
-- [ ] Telemetry subtitles (#600)
-- [ ] Packaging test (#628)
-- [ ] Per-device Wi-Fi password, SSH off by default
-- [ ] Settings migration and damaged settings
+- [x] Warning before the display sleeps (#602)
+- [x] Acknowledge low battery (#582)
+- [x] Telemetry subtitles (#600)
+- [x] Packaging test (#628)
+- [x] Per-device Wi-Fi password, SSH off by default
+- [x] Settings migration and damaged settings
 
 ## Phase 5: identity
-- [ ] One header for name, version, URL
-- [ ] Version page, startup notice, README, theme, artwork
-- [ ] `NOTICE.md`
+- [x] One header for name, version, URL
+- [x] Version page, startup notice, README, theme, artwork
+- [x] `NOTICE.md`
 
 ## Finish
-- [ ] Spectrum analyzer from Nicholas's fork
+- [x] Spectrum analyzer from Nicholas's fork
 - [ ] Skeptical review of the full diff
 - [ ] Clean clone build, `dist/`, `MORNING.md`
+
+## Known, not done
+- [ ] New texts are English only
+- [ ] `scan_freq_table` still labels analog L band 5333..5613 MHz (tuner is right)
+- [ ] Online updates: need signed packages, separate design

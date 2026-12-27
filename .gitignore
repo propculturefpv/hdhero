@@ -36,3 +36,4 @@ emu-out/
 __pycache__/
 /test/spectrum/test_spectrum
 /test/spectrum/channels.inc
+/dist/

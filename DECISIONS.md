@@ -32,3 +32,29 @@ Newest last. Each can be reversed on its own.
    or solved another way; `docs/upstream-audit.md` has the reasons. The one
    behaviour you might miss: with bay power on Auto, official keeps the module
    on in the menu, and this firmware turns it off.
+11. **Recording that stops by itself is restarted** after 1, 3 and 10 seconds,
+   then the recorder gives up and rests for 60. A recorder process that dies is
+   started again up to five times. Two seconds of failed writes counts as a
+   stop. Each one beeps and shows a line on screen. `needs-hardware`
+12. **Low battery: the first left click in video silences it.** It returns at the
+   critical level, where a click buys 60 seconds. A fresh pack resets it. For
+   warning types without stages, critical is 0.2 V per cell below the warning.
+13. **The display sleep warning comes 15 seconds early,** on the shared notice
+   line a little above the middle of the picture.
+14. **Telemetry is saved as `.srt`, and is on by default** (Record OSD = Both).
+   Issue #600 does not name a format. Players show `.srt` without tools.
+15. **The shared passwords `divimath` are replaced by random ones,** but only
+   while Wi-Fi (or SSH, for root) is off, so nobody is locked out of a link they
+   use. Stock writes the default on every boot, so a stored `divimath` does not
+   mean the pilot chose it.
+16. **`mkfs.fat` was damaged in Ripples** by a line-ending conversion. The
+   original from this repository's own history (`0ac05d2`) is back. The menu's
+   format uses BusyBox and was never affected.
+17. **Name HD Hero, version 0.1.0-rc1, no web page.** No public address is known,
+   so none is shown. All three are in `src/core/product.h`. The ELRS backpack
+   is now told version 0.1.0 instead of 1.2.3.
+18. **The HDZero logo is replaced by the product name as text.** Icons, OSD
+   artwork and fonts are inherited; `NOTICE.md` lists the unclear ones.
+19. **Amber replaces red as the accent.** Red is kept for faults.
+20. **The spectrum analyzer from Nicholas's fork is in,** after Analog RSSI in the
+   menu. It moves nothing except Go Sleep, one place down.

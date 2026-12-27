@@ -136,6 +136,19 @@ scenes() {
 }
 
 # Run the independent steps side by side, one log each, and report them all.
+# Everything a person needs to try a build. Run check first.
+dist() {
+    local out="$REPO_ROOT/dist" bin
+    bin=("$REPO_ROOT"/build_goggle2/out/HDZERO_GOGGLE2-*.bin)
+    [ "${#bin[@]}" = 1 ] && [ -f "${bin[0]}" ] || { echo "need exactly one G2 package in build_goggle2/out"; return 1; }
+    [ ! -e "$out" ] || { echo "dist/ exists, move it away first"; return 1; }
+    mkdir -p "$out/sd-test" "$out/emulator" &&
+    cp "${bin[0]}" "$out/" &&
+    cp "$REPO_ROOT"/misc/sd-test/* "$REPO_ROOT/build_goggle2/out/HDZGOGGLE" "$out/sd-test/" &&
+    cp "$REPO_ROOT/build_emu_linux_g2/HDZGOGGLE" "$out/emulator/HDZGOGGLE-linux-x86_64" &&
+    (cd "$out" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs shasum -a 256 > SHA256SUMS && cat SHA256SUMS)
+}
+
 check() {
     local logs="$REPO_ROOT/tmp/logs" failed=0 step pids=()
     local steps=(firmware_g2 linux_g2 run_tests)
@@ -183,8 +196,9 @@ case "${1:-all}" in
     scenes)      scenes ;;
     package)     check_package ;;
     check)       check ;;
+    dist)        dist ;;
     windows)     windows ;;
     mac)         mac ;;
     all)         images; linux; windows; mac ;;
-    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|package|check|windows|mac|all}"; exit 2 ;;
+    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|package|check|dist|windows|mac|all}"; exit 2 ;;
 esac

@@ -14,12 +14,16 @@ Everything runs in containers through one script.
 | `.devcontainer/build.sh linux-g2` | G2 emulator, `build_emu_linux_g2/HDZGOGGLE` |
 | `.devcontainer/build.sh test` | host tests (`test/run.sh`) |
 | `.devcontainer/build.sh pages` | opens each page, screenshots in `emu-out/pages/`. Look at `contact.png`. |
+| `.devcontainer/build.sh scenes` | screenshots of the in-flight warnings |
+| `.devcontainer/build.sh package` | inspects the built package: size, execute bits, libraries |
+| `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/` |
 
 Logs are in `tmp/logs/`. `test/framebuffer` needs Linux headers, so
 `test/run.sh` does not pass directly on macOS.
 
 ## Layout
 
+- `src/core/product.h`: product name, version and web page. Change them only there.
 - `src/core`, `src/ui`, `src/driver`: the LVGL app, `HDZGOGGLE`
 - `src/record`: the separate DVR process. `src/core/dvr.c` drives it.
 - `src/rtspLive`: live stream server

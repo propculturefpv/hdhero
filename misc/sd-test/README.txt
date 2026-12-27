@@ -1,0 +1,31 @@
+HD Hero: try it from the SD card, without flashing
+
+1. The app shares its settings with the installed firmware. Write down any setting
+   you care about first.
+2. Use a FAT32 card. Copy develop.sh and HDZGOGGLE to its root.
+   There must be no HDZERO_*.bin file on the card.
+3. Put the card in and switch the goggles on.
+4. Open Firmware in the menu. It must say "HD Hero", with the installed version
+   behind it. If it does not, the card was not used.
+
+To go back: switch off, take the card out, switch on.
+
+What this tests: the app. That is the menus, OSD, source switching, tuning,
+battery and sleep warnings, subtitles, spectrum page and the restart logic for
+recording.
+
+What still comes from the installed firmware: RX and VA (FPGA) firmware, kernel
+modules, the record and rtspLive programs, OSD pictures and fonts, the Wi-Fi and
+SSH tools, and all scripts, including the one that updates the goggles.
+
+So:
+- Do NOT use Update Goggle, Update VTX or Update ESP32 while running from the
+  card. The new app would be driving the old scripts.
+- The new recorder checks (write errors, analog capture log) are not tested.
+- RX, VA and app are a matched set. If the Firmware page does not show
+  "rx0: 77 rx1: 77 va: 198", expect video faults that say nothing about HD Hero.
+- Settings are shared with the installed firmware. The app stores new settings
+  and replaces the default Wi-Fi password while Wi-Fi is off. The Wi-Fi page
+  shows the new one.
+
+hdhero-console.log on the card holds the app's output.

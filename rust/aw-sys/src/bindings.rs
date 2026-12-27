@@ -100,6 +100,36 @@ const _: () = {
 };
 pub type ERRORTYPE = ::core::ffi::c_int;
 pub type BOOL = ::core::ffi::c_int;
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct SIZE_S {
+    pub Width: ::core::ffi::c_uint,
+    pub Height: ::core::ffi::c_uint,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of SIZE_S"][::core::mem::size_of::<SIZE_S>() - 8usize];
+    ["Alignment of SIZE_S"][::core::mem::align_of::<SIZE_S>() - 4usize];
+    ["Offset of field: SIZE_S::Width"][::core::mem::offset_of!(SIZE_S, Width) - 0usize];
+    ["Offset of field: SIZE_S::Height"][::core::mem::offset_of!(SIZE_S, Height) - 4usize];
+};
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct RECT_S {
+    pub X: ::core::ffi::c_int,
+    pub Y: ::core::ffi::c_int,
+    pub Width: ::core::ffi::c_uint,
+    pub Height: ::core::ffi::c_uint,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of RECT_S"][::core::mem::size_of::<RECT_S>() - 16usize];
+    ["Alignment of RECT_S"][::core::mem::align_of::<RECT_S>() - 4usize];
+    ["Offset of field: RECT_S::X"][::core::mem::offset_of!(RECT_S, X) - 0usize];
+    ["Offset of field: RECT_S::Y"][::core::mem::offset_of!(RECT_S, Y) - 4usize];
+    ["Offset of field: RECT_S::Width"][::core::mem::offset_of!(RECT_S, Width) - 8usize];
+    ["Offset of field: RECT_S::Height"][::core::mem::offset_of!(RECT_S, Height) - 12usize];
+};
 pub const ROTATE_NONE: ROTATE_E = 0;
 pub const ROTATE_90: ROTATE_E = 1;
 pub const ROTATE_180: ROTATE_E = 2;
@@ -109,11 +139,17 @@ pub type ROTATE_E = ::core::ffi::c_uint;
 pub type AI_CHN = ::core::ffi::c_int;
 pub type AO_CHN = ::core::ffi::c_int;
 pub type AENC_CHN = ::core::ffi::c_int;
+pub type ADEC_CHN = ::core::ffi::c_int;
 pub type AUDIO_DEV = ::core::ffi::c_int;
 pub type VI_DEV = ::core::ffi::c_int;
 pub type VI_CHN = ::core::ffi::c_int;
+pub type VO_DEV = ::core::ffi::c_int;
+pub type VO_LAYER = ::core::ffi::c_int;
+pub type VO_CHN = ::core::ffi::c_int;
 pub type VENC_CHN = ::core::ffi::c_int;
+pub type VDEC_CHN = ::core::ffi::c_int;
 pub type ISP_DEV = ::core::ffi::c_int;
+pub type DEMUX_CHN = ::core::ffi::c_int;
 pub type CLOCK_CHN = ::core::ffi::c_int;
 pub const MOD_ID_CMPI: MOD_ID_E = 0;
 pub const MOD_ID_VB: MOD_ID_E = 1;
@@ -2496,6 +2532,9 @@ unsafe extern "C" {
     pub fn AW_MPI_AO_Enable(AudioDevId: AUDIO_DEV) -> ERRORTYPE;
 }
 unsafe extern "C" {
+    pub fn AW_MPI_AO_Disable(AudioDevId: AUDIO_DEV) -> ERRORTYPE;
+}
+unsafe extern "C" {
     pub fn AW_MPI_AO_EnableChn(AudioDevId: AUDIO_DEV, AoChn: AO_CHN) -> ERRORTYPE;
 }
 unsafe extern "C" {
@@ -2520,6 +2559,20 @@ unsafe extern "C" {
         AoChn: AO_CHN,
         pstData: *mut AUDIO_FRAME_S,
         s32MilliSec: ::core::ffi::c_int,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_AO_PauseChn(AudioDevId: AUDIO_DEV, AoChn: AO_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_AO_Seek(AudioDevId: AUDIO_DEV, AoChn: AO_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_AO_SetStreamEof(
+        AudioDevId: AUDIO_DEV,
+        AoChn: AO_CHN,
+        bEofFlag: BOOL,
+        bDrainFlag: BOOL,
     ) -> ERRORTYPE;
 }
 unsafe extern "C" {
@@ -2554,6 +2607,702 @@ unsafe extern "C" {
     pub fn AW_MPI_AENC_ReleaseStream(AeChn: AENC_CHN, pStream: *mut AUDIO_STREAM_S) -> ERRORTYPE;
 }
 #[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct ADEC_CHN_ATTR_S {
+    pub mType: PAYLOAD_TYPE_E,
+    pub sampleRate: ::core::ffi::c_int,
+    pub channels: ::core::ffi::c_int,
+    pub bitRate: ::core::ffi::c_int,
+    pub bitsPerSample: ::core::ffi::c_int,
+    pub attachAACHeader: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of ADEC_CHN_ATTR_S"][::core::mem::size_of::<ADEC_CHN_ATTR_S>() - 24usize];
+    ["Alignment of ADEC_CHN_ATTR_S"][::core::mem::align_of::<ADEC_CHN_ATTR_S>() - 4usize];
+    ["Offset of field: ADEC_CHN_ATTR_S::mType"]
+        [::core::mem::offset_of!(ADEC_CHN_ATTR_S, mType) - 0usize];
+    ["Offset of field: ADEC_CHN_ATTR_S::sampleRate"]
+        [::core::mem::offset_of!(ADEC_CHN_ATTR_S, sampleRate) - 4usize];
+    ["Offset of field: ADEC_CHN_ATTR_S::channels"]
+        [::core::mem::offset_of!(ADEC_CHN_ATTR_S, channels) - 8usize];
+    ["Offset of field: ADEC_CHN_ATTR_S::bitRate"]
+        [::core::mem::offset_of!(ADEC_CHN_ATTR_S, bitRate) - 12usize];
+    ["Offset of field: ADEC_CHN_ATTR_S::bitsPerSample"]
+        [::core::mem::offset_of!(ADEC_CHN_ATTR_S, bitsPerSample) - 16usize];
+    ["Offset of field: ADEC_CHN_ATTR_S::attachAACHeader"]
+        [::core::mem::offset_of!(ADEC_CHN_ATTR_S, attachAACHeader) - 20usize];
+};
+impl Default for ADEC_CHN_ATTR_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub fn AW_MPI_ADEC_CreateChn(ADecChn: ADEC_CHN, pAttr: *const ADEC_CHN_ATTR_S) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_ADEC_DestroyChn(ADecChn: ADEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_ADEC_RegisterCallback(
+        ADecChn: ADEC_CHN,
+        pCallback: *mut MPPCallbackInfo,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_ADEC_StartRecvStream(AdChn: ADEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_ADEC_StopRecvStream(AdChn: ADEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_ADEC_SetStreamEof(AdChn: ADEC_CHN, bEofFlag: BOOL) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_ADEC_Pause(AdChn: ADEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_ADEC_Seek(AdChn: ADEC_CHN) -> ERRORTYPE;
+}
+pub const STREAMTYPE_NETWORK: STREAMTYPE_E = 0;
+pub const STREAMTYPE_LOCALFILE: STREAMTYPE_E = 1;
+pub type STREAMTYPE_E = ::core::ffi::c_uint;
+pub const SOURCETYPE_FD: SOURCETYPE_E = 0;
+pub const SOURCETYPE_FILEPATH: SOURCETYPE_E = 1;
+pub const SOURCETYPE_WRITER_CALLBACK: SOURCETYPE_E = 6;
+pub type SOURCETYPE_E = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DEMUX_CHN_ATTR_S {
+    pub mStreamType: STREAMTYPE_E,
+    pub mSourceType: SOURCETYPE_E,
+    pub mSourceUrl: *mut ::core::ffi::c_char,
+    pub mFd: ::core::ffi::c_int,
+    pub mDemuxDisableTrack: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of DEMUX_CHN_ATTR_S"][::core::mem::size_of::<DEMUX_CHN_ATTR_S>() - 20usize];
+    ["Alignment of DEMUX_CHN_ATTR_S"][::core::mem::align_of::<DEMUX_CHN_ATTR_S>() - 4usize];
+    ["Offset of field: DEMUX_CHN_ATTR_S::mStreamType"]
+        [::core::mem::offset_of!(DEMUX_CHN_ATTR_S, mStreamType) - 0usize];
+    ["Offset of field: DEMUX_CHN_ATTR_S::mSourceType"]
+        [::core::mem::offset_of!(DEMUX_CHN_ATTR_S, mSourceType) - 4usize];
+    ["Offset of field: DEMUX_CHN_ATTR_S::mSourceUrl"]
+        [::core::mem::offset_of!(DEMUX_CHN_ATTR_S, mSourceUrl) - 8usize];
+    ["Offset of field: DEMUX_CHN_ATTR_S::mFd"]
+        [::core::mem::offset_of!(DEMUX_CHN_ATTR_S, mFd) - 12usize];
+    ["Offset of field: DEMUX_CHN_ATTR_S::mDemuxDisableTrack"]
+        [::core::mem::offset_of!(DEMUX_CHN_ATTR_S, mDemuxDisableTrack) - 16usize];
+};
+impl Default for DEMUX_CHN_ATTR_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DEMUX_VIDEO_STREAM_INFO_S {
+    pub mCodecType: PAYLOAD_TYPE_E,
+    pub mWidth: ::core::ffi::c_int,
+    pub mHeight: ::core::ffi::c_int,
+    pub mFrameRate: ::core::ffi::c_int,
+    pub mAvgBitsRate: ::core::ffi::c_int,
+    pub mMaxBitsRate: ::core::ffi::c_int,
+    pub nCodecSpecificDataLen: ::core::ffi::c_int,
+    pub pCodecSpecificData: *mut ::core::ffi::c_char,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of DEMUX_VIDEO_STREAM_INFO_S"]
+        [::core::mem::size_of::<DEMUX_VIDEO_STREAM_INFO_S>() - 32usize];
+    ["Alignment of DEMUX_VIDEO_STREAM_INFO_S"]
+        [::core::mem::align_of::<DEMUX_VIDEO_STREAM_INFO_S>() - 4usize];
+    ["Offset of field: DEMUX_VIDEO_STREAM_INFO_S::mCodecType"]
+        [::core::mem::offset_of!(DEMUX_VIDEO_STREAM_INFO_S, mCodecType) - 0usize];
+    ["Offset of field: DEMUX_VIDEO_STREAM_INFO_S::mWidth"]
+        [::core::mem::offset_of!(DEMUX_VIDEO_STREAM_INFO_S, mWidth) - 4usize];
+    ["Offset of field: DEMUX_VIDEO_STREAM_INFO_S::mHeight"]
+        [::core::mem::offset_of!(DEMUX_VIDEO_STREAM_INFO_S, mHeight) - 8usize];
+    ["Offset of field: DEMUX_VIDEO_STREAM_INFO_S::mFrameRate"]
+        [::core::mem::offset_of!(DEMUX_VIDEO_STREAM_INFO_S, mFrameRate) - 12usize];
+    ["Offset of field: DEMUX_VIDEO_STREAM_INFO_S::mAvgBitsRate"]
+        [::core::mem::offset_of!(DEMUX_VIDEO_STREAM_INFO_S, mAvgBitsRate) - 16usize];
+    ["Offset of field: DEMUX_VIDEO_STREAM_INFO_S::mMaxBitsRate"]
+        [::core::mem::offset_of!(DEMUX_VIDEO_STREAM_INFO_S, mMaxBitsRate) - 20usize];
+    ["Offset of field: DEMUX_VIDEO_STREAM_INFO_S::nCodecSpecificDataLen"]
+        [::core::mem::offset_of!(DEMUX_VIDEO_STREAM_INFO_S, nCodecSpecificDataLen) - 24usize];
+    ["Offset of field: DEMUX_VIDEO_STREAM_INFO_S::pCodecSpecificData"]
+        [::core::mem::offset_of!(DEMUX_VIDEO_STREAM_INFO_S, pCodecSpecificData) - 28usize];
+};
+impl Default for DEMUX_VIDEO_STREAM_INFO_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DEMUX_AUDIO_STREAM_INFO_S {
+    pub mCodecType: PAYLOAD_TYPE_E,
+    pub mChannelNum: ::core::ffi::c_int,
+    pub mBitsPerSample: ::core::ffi::c_int,
+    pub mSampleRate: ::core::ffi::c_int,
+    pub mAvgBitsRate: ::core::ffi::c_int,
+    pub mMaxBitsRate: ::core::ffi::c_int,
+    pub strLang: [::core::ffi::c_uchar; 64usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of DEMUX_AUDIO_STREAM_INFO_S"]
+        [::core::mem::size_of::<DEMUX_AUDIO_STREAM_INFO_S>() - 88usize];
+    ["Alignment of DEMUX_AUDIO_STREAM_INFO_S"]
+        [::core::mem::align_of::<DEMUX_AUDIO_STREAM_INFO_S>() - 4usize];
+    ["Offset of field: DEMUX_AUDIO_STREAM_INFO_S::mCodecType"]
+        [::core::mem::offset_of!(DEMUX_AUDIO_STREAM_INFO_S, mCodecType) - 0usize];
+    ["Offset of field: DEMUX_AUDIO_STREAM_INFO_S::mChannelNum"]
+        [::core::mem::offset_of!(DEMUX_AUDIO_STREAM_INFO_S, mChannelNum) - 4usize];
+    ["Offset of field: DEMUX_AUDIO_STREAM_INFO_S::mBitsPerSample"]
+        [::core::mem::offset_of!(DEMUX_AUDIO_STREAM_INFO_S, mBitsPerSample) - 8usize];
+    ["Offset of field: DEMUX_AUDIO_STREAM_INFO_S::mSampleRate"]
+        [::core::mem::offset_of!(DEMUX_AUDIO_STREAM_INFO_S, mSampleRate) - 12usize];
+    ["Offset of field: DEMUX_AUDIO_STREAM_INFO_S::mAvgBitsRate"]
+        [::core::mem::offset_of!(DEMUX_AUDIO_STREAM_INFO_S, mAvgBitsRate) - 16usize];
+    ["Offset of field: DEMUX_AUDIO_STREAM_INFO_S::mMaxBitsRate"]
+        [::core::mem::offset_of!(DEMUX_AUDIO_STREAM_INFO_S, mMaxBitsRate) - 20usize];
+    ["Offset of field: DEMUX_AUDIO_STREAM_INFO_S::strLang"]
+        [::core::mem::offset_of!(DEMUX_AUDIO_STREAM_INFO_S, strLang) - 24usize];
+};
+impl Default for DEMUX_AUDIO_STREAM_INFO_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DEMUX_SUBTITLE_STREAM_INFO_S {
+    pub xxx: ::core::ffi::c_int,
+    pub strLang: [::core::ffi::c_uchar; 64usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of DEMUX_SUBTITLE_STREAM_INFO_S"]
+        [::core::mem::size_of::<DEMUX_SUBTITLE_STREAM_INFO_S>() - 68usize];
+    ["Alignment of DEMUX_SUBTITLE_STREAM_INFO_S"]
+        [::core::mem::align_of::<DEMUX_SUBTITLE_STREAM_INFO_S>() - 4usize];
+    ["Offset of field: DEMUX_SUBTITLE_STREAM_INFO_S::xxx"]
+        [::core::mem::offset_of!(DEMUX_SUBTITLE_STREAM_INFO_S, xxx) - 0usize];
+    ["Offset of field: DEMUX_SUBTITLE_STREAM_INFO_S::strLang"]
+        [::core::mem::offset_of!(DEMUX_SUBTITLE_STREAM_INFO_S, strLang) - 4usize];
+};
+impl Default for DEMUX_SUBTITLE_STREAM_INFO_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DEMUX_MEDIA_INFO_S {
+    pub mFileSize: ::core::ffi::c_uint,
+    pub mDuration: ::core::ffi::c_uint,
+    pub mAudioNum: ::core::ffi::c_int,
+    pub mAudioIndex: ::core::ffi::c_int,
+    pub mVideoNum: ::core::ffi::c_int,
+    pub mVideoIndex: ::core::ffi::c_int,
+    pub mSubtitleNum: ::core::ffi::c_int,
+    pub mSubtitleIndex: ::core::ffi::c_int,
+    pub mAudioStreamInfo: [DEMUX_AUDIO_STREAM_INFO_S; 32usize],
+    pub mVideoStreamInfo: [DEMUX_VIDEO_STREAM_INFO_S; 1usize],
+    pub mSubtitleStreamInfo: [DEMUX_SUBTITLE_STREAM_INFO_S; 32usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of DEMUX_MEDIA_INFO_S"][::core::mem::size_of::<DEMUX_MEDIA_INFO_S>() - 5056usize];
+    ["Alignment of DEMUX_MEDIA_INFO_S"][::core::mem::align_of::<DEMUX_MEDIA_INFO_S>() - 4usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mFileSize"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mFileSize) - 0usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mDuration"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mDuration) - 4usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mAudioNum"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mAudioNum) - 8usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mAudioIndex"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mAudioIndex) - 12usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mVideoNum"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mVideoNum) - 16usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mVideoIndex"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mVideoIndex) - 20usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mSubtitleNum"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mSubtitleNum) - 24usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mSubtitleIndex"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mSubtitleIndex) - 28usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mAudioStreamInfo"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mAudioStreamInfo) - 32usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mVideoStreamInfo"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mVideoStreamInfo) - 2848usize];
+    ["Offset of field: DEMUX_MEDIA_INFO_S::mSubtitleStreamInfo"]
+        [::core::mem::offset_of!(DEMUX_MEDIA_INFO_S, mSubtitleStreamInfo) - 2880usize];
+};
+impl Default for DEMUX_MEDIA_INFO_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub fn AW_MPI_DEMUX_CreateChn(dmxChn: DEMUX_CHN, pstAttr: *const DEMUX_CHN_ATTR_S)
+        -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_DEMUX_DestroyChn(dmxChn: DEMUX_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_DEMUX_RegisterCallback(
+        dmxChn: DEMUX_CHN,
+        pCallback: *mut MPPCallbackInfo,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_DEMUX_GetMediaInfo(
+        dmxChn: DEMUX_CHN,
+        pMediaInfo: *mut DEMUX_MEDIA_INFO_S,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_DEMUX_Start(dmxChn: DEMUX_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_DEMUX_Stop(dmxChn: DEMUX_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_DEMUX_Pause(dmxChn: DEMUX_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_DEMUX_Seek(dmxChn: DEMUX_CHN, msec: ::core::ffi::c_int) -> ERRORTYPE;
+}
+pub const VIDEO_MODE_STREAM: VIDEO_MODE_E = 0;
+pub const VIDEO_MODE_FRAME: VIDEO_MODE_E = 1;
+pub const VIDEO_MODE_BUTT: VIDEO_MODE_E = 2;
+pub type VIDEO_MODE_E = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct VDEC_ATTR_JPEG_S {
+    pub enMode: VIDEO_MODE_E,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of VDEC_ATTR_JPEG_S"][::core::mem::size_of::<VDEC_ATTR_JPEG_S>() - 4usize];
+    ["Alignment of VDEC_ATTR_JPEG_S"][::core::mem::align_of::<VDEC_ATTR_JPEG_S>() - 4usize];
+    ["Offset of field: VDEC_ATTR_JPEG_S::enMode"]
+        [::core::mem::offset_of!(VDEC_ATTR_JPEG_S, enMode) - 0usize];
+};
+impl Default for VDEC_ATTR_JPEG_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct VDEC_ATTR_VIDEO_S {
+    pub mRefFrameNum: ::core::ffi::c_uint,
+    pub mMode: VIDEO_MODE_E,
+    pub mSupportBFrame: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of VDEC_ATTR_VIDEO_S"][::core::mem::size_of::<VDEC_ATTR_VIDEO_S>() - 12usize];
+    ["Alignment of VDEC_ATTR_VIDEO_S"][::core::mem::align_of::<VDEC_ATTR_VIDEO_S>() - 4usize];
+    ["Offset of field: VDEC_ATTR_VIDEO_S::mRefFrameNum"]
+        [::core::mem::offset_of!(VDEC_ATTR_VIDEO_S, mRefFrameNum) - 0usize];
+    ["Offset of field: VDEC_ATTR_VIDEO_S::mMode"]
+        [::core::mem::offset_of!(VDEC_ATTR_VIDEO_S, mMode) - 4usize];
+    ["Offset of field: VDEC_ATTR_VIDEO_S::mSupportBFrame"]
+        [::core::mem::offset_of!(VDEC_ATTR_VIDEO_S, mSupportBFrame) - 8usize];
+};
+impl Default for VDEC_ATTR_VIDEO_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct VDEC_CHN_ATTR_S {
+    pub mType: PAYLOAD_TYPE_E,
+    pub mBufSize: ::core::ffi::c_uint,
+    pub mPriority: ::core::ffi::c_uint,
+    pub mPicWidth: ::core::ffi::c_uint,
+    pub mPicHeight: ::core::ffi::c_uint,
+    pub mInitRotation: ROTATE_E,
+    pub mOutputPixelFormat: PIXEL_FORMAT_E,
+    pub mSubPicEnable: BOOL,
+    pub mSubPicWidthRatio: ::core::ffi::c_int,
+    pub mSubPicHeightRatio: ::core::ffi::c_int,
+    pub mSubOutputPixelFormat: PIXEL_FORMAT_E,
+    pub __bindgen_anon_1: VDEC_CHN_ATTR_S__bindgen_ty_1,
+    pub mnFrameBufferNum: ::core::ffi::c_int,
+    pub mExtraFrameNum: ::core::ffi::c_int,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union VDEC_CHN_ATTR_S__bindgen_ty_1 {
+    pub mVdecJpegAttr: VDEC_ATTR_JPEG_S,
+    pub mVdecVideoAttr: VDEC_ATTR_VIDEO_S,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of VDEC_CHN_ATTR_S__bindgen_ty_1"]
+        [::core::mem::size_of::<VDEC_CHN_ATTR_S__bindgen_ty_1>() - 12usize];
+    ["Alignment of VDEC_CHN_ATTR_S__bindgen_ty_1"]
+        [::core::mem::align_of::<VDEC_CHN_ATTR_S__bindgen_ty_1>() - 4usize];
+    ["Offset of field: VDEC_CHN_ATTR_S__bindgen_ty_1::mVdecJpegAttr"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S__bindgen_ty_1, mVdecJpegAttr) - 0usize];
+    ["Offset of field: VDEC_CHN_ATTR_S__bindgen_ty_1::mVdecVideoAttr"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S__bindgen_ty_1, mVdecVideoAttr) - 0usize];
+};
+impl Default for VDEC_CHN_ATTR_S__bindgen_ty_1 {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of VDEC_CHN_ATTR_S"][::core::mem::size_of::<VDEC_CHN_ATTR_S>() - 64usize];
+    ["Alignment of VDEC_CHN_ATTR_S"][::core::mem::align_of::<VDEC_CHN_ATTR_S>() - 4usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mType"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mType) - 0usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mBufSize"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mBufSize) - 4usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mPriority"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mPriority) - 8usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mPicWidth"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mPicWidth) - 12usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mPicHeight"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mPicHeight) - 16usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mInitRotation"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mInitRotation) - 20usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mOutputPixelFormat"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mOutputPixelFormat) - 24usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mSubPicEnable"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mSubPicEnable) - 28usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mSubPicWidthRatio"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mSubPicWidthRatio) - 32usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mSubPicHeightRatio"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mSubPicHeightRatio) - 36usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mSubOutputPixelFormat"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mSubOutputPixelFormat) - 40usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mnFrameBufferNum"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mnFrameBufferNum) - 56usize];
+    ["Offset of field: VDEC_CHN_ATTR_S::mExtraFrameNum"]
+        [::core::mem::offset_of!(VDEC_CHN_ATTR_S, mExtraFrameNum) - 60usize];
+};
+impl Default for VDEC_CHN_ATTR_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VDEC_CreateChn(VdChn: VDEC_CHN, pAttr: *const VDEC_CHN_ATTR_S) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VDEC_DestroyChn(VdChn: VDEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VDEC_StartRecvStream(VdChn: VDEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VDEC_StopRecvStream(VdChn: VDEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VDEC_Pause(VdChn: VDEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VDEC_Seek(VdChn: VDEC_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VDEC_RegisterCallback(
+        VdChn: VDEC_CHN,
+        pCallback: *mut MPPCallbackInfo,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VDEC_SetStreamEof(VdChn: VDEC_CHN, bEofFlag: BOOL) -> ERRORTYPE;
+}
+pub type VO_INTF_TYPE_E = ::core::ffi::c_int;
+pub const VO_OUTPUT_PAL: VO_INTF_SYNC_E = 0;
+pub const VO_OUTPUT_NTSC: VO_INTF_SYNC_E = 1;
+pub const VO_OUTPUT_1080P24: VO_INTF_SYNC_E = 2;
+pub const VO_OUTPUT_1080P25: VO_INTF_SYNC_E = 3;
+pub const VO_OUTPUT_1080P30: VO_INTF_SYNC_E = 4;
+pub const VO_OUTPUT_720P50: VO_INTF_SYNC_E = 5;
+pub const VO_OUTPUT_720P60: VO_INTF_SYNC_E = 6;
+pub const VO_OUTPUT_1080I50: VO_INTF_SYNC_E = 7;
+pub const VO_OUTPUT_1080I60: VO_INTF_SYNC_E = 8;
+pub const VO_OUTPUT_1080P50: VO_INTF_SYNC_E = 9;
+pub const VO_OUTPUT_1080P60: VO_INTF_SYNC_E = 10;
+pub const VO_OUTPUT_3840x2160_24: VO_INTF_SYNC_E = 11;
+pub const VO_OUTPUT_3840x2160_25: VO_INTF_SYNC_E = 12;
+pub const VO_OUTPUT_3840x2160_30: VO_INTF_SYNC_E = 13;
+pub const VO_OUTPUT_576P50: VO_INTF_SYNC_E = 14;
+pub const VO_OUTPUT_480P60: VO_INTF_SYNC_E = 15;
+pub const VO_OUTPUT_800x600_60: VO_INTF_SYNC_E = 16;
+pub const VO_OUTPUT_1024x768_60: VO_INTF_SYNC_E = 17;
+pub const VO_OUTPUT_1280x1024_60: VO_INTF_SYNC_E = 18;
+pub const VO_OUTPUT_1366x768_60: VO_INTF_SYNC_E = 19;
+pub const VO_OUTPUT_1440x900_60: VO_INTF_SYNC_E = 20;
+pub const VO_OUTPUT_1280x800_60: VO_INTF_SYNC_E = 21;
+pub const VO_OUTPUT_1600x1200_60: VO_INTF_SYNC_E = 22;
+pub const VO_OUTPUT_1680x1050_60: VO_INTF_SYNC_E = 23;
+pub const VO_OUTPUT_1920x1200_60: VO_INTF_SYNC_E = 24;
+pub const VO_OUTPUT_640x480_60: VO_INTF_SYNC_E = 25;
+pub const VO_OUTPUT_960H_PAL: VO_INTF_SYNC_E = 26;
+pub const VO_OUTPUT_960H_NTSC: VO_INTF_SYNC_E = 27;
+pub const VO_OUTPUT_320X240_30: VO_INTF_SYNC_E = 28;
+pub const VO_OUTPUT_320X240_50: VO_INTF_SYNC_E = 29;
+pub const VO_OUTPUT_240X320_50: VO_INTF_SYNC_E = 30;
+pub const VO_OUTPUT_240X320_60: VO_INTF_SYNC_E = 31;
+pub const VO_OUTPUT_USER: VO_INTF_SYNC_E = 32;
+pub const VO_OUTPUT_BUTT: VO_INTF_SYNC_E = 33;
+pub type VO_INTF_SYNC_E = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct VO_SYNC_INFO_S {
+    pub mbSynm: BOOL,
+    pub mbIop: BOOL,
+    pub mIntfb: ::core::ffi::c_uchar,
+    pub mVact: ::core::ffi::c_ushort,
+    pub mVbb: ::core::ffi::c_ushort,
+    pub mVfb: ::core::ffi::c_ushort,
+    pub mHact: ::core::ffi::c_ushort,
+    pub mHbb: ::core::ffi::c_ushort,
+    pub mHfb: ::core::ffi::c_ushort,
+    pub mHmid: ::core::ffi::c_ushort,
+    pub mBvact: ::core::ffi::c_ushort,
+    pub mBvbb: ::core::ffi::c_ushort,
+    pub mBvfb: ::core::ffi::c_ushort,
+    pub mHpw: ::core::ffi::c_ushort,
+    pub mVpw: ::core::ffi::c_ushort,
+    pub mbIdv: BOOL,
+    pub mbIhs: BOOL,
+    pub mbIvs: BOOL,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of VO_SYNC_INFO_S"][::core::mem::size_of::<VO_SYNC_INFO_S>() - 48usize];
+    ["Alignment of VO_SYNC_INFO_S"][::core::mem::align_of::<VO_SYNC_INFO_S>() - 4usize];
+    ["Offset of field: VO_SYNC_INFO_S::mbSynm"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mbSynm) - 0usize];
+    ["Offset of field: VO_SYNC_INFO_S::mbIop"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mbIop) - 4usize];
+    ["Offset of field: VO_SYNC_INFO_S::mIntfb"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mIntfb) - 8usize];
+    ["Offset of field: VO_SYNC_INFO_S::mVact"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mVact) - 10usize];
+    ["Offset of field: VO_SYNC_INFO_S::mVbb"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mVbb) - 12usize];
+    ["Offset of field: VO_SYNC_INFO_S::mVfb"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mVfb) - 14usize];
+    ["Offset of field: VO_SYNC_INFO_S::mHact"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mHact) - 16usize];
+    ["Offset of field: VO_SYNC_INFO_S::mHbb"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mHbb) - 18usize];
+    ["Offset of field: VO_SYNC_INFO_S::mHfb"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mHfb) - 20usize];
+    ["Offset of field: VO_SYNC_INFO_S::mHmid"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mHmid) - 22usize];
+    ["Offset of field: VO_SYNC_INFO_S::mBvact"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mBvact) - 24usize];
+    ["Offset of field: VO_SYNC_INFO_S::mBvbb"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mBvbb) - 26usize];
+    ["Offset of field: VO_SYNC_INFO_S::mBvfb"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mBvfb) - 28usize];
+    ["Offset of field: VO_SYNC_INFO_S::mHpw"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mHpw) - 30usize];
+    ["Offset of field: VO_SYNC_INFO_S::mVpw"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mVpw) - 32usize];
+    ["Offset of field: VO_SYNC_INFO_S::mbIdv"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mbIdv) - 36usize];
+    ["Offset of field: VO_SYNC_INFO_S::mbIhs"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mbIhs) - 40usize];
+    ["Offset of field: VO_SYNC_INFO_S::mbIvs"]
+        [::core::mem::offset_of!(VO_SYNC_INFO_S, mbIvs) - 44usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct VO_PUB_ATTR_S {
+    pub mBgColor: ::core::ffi::c_uint,
+    pub enIntfType: VO_INTF_TYPE_E,
+    pub enIntfSync: VO_INTF_SYNC_E,
+    pub stSyncInfo: VO_SYNC_INFO_S,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of VO_PUB_ATTR_S"][::core::mem::size_of::<VO_PUB_ATTR_S>() - 60usize];
+    ["Alignment of VO_PUB_ATTR_S"][::core::mem::align_of::<VO_PUB_ATTR_S>() - 4usize];
+    ["Offset of field: VO_PUB_ATTR_S::mBgColor"]
+        [::core::mem::offset_of!(VO_PUB_ATTR_S, mBgColor) - 0usize];
+    ["Offset of field: VO_PUB_ATTR_S::enIntfType"]
+        [::core::mem::offset_of!(VO_PUB_ATTR_S, enIntfType) - 4usize];
+    ["Offset of field: VO_PUB_ATTR_S::enIntfSync"]
+        [::core::mem::offset_of!(VO_PUB_ATTR_S, enIntfSync) - 8usize];
+    ["Offset of field: VO_PUB_ATTR_S::stSyncInfo"]
+        [::core::mem::offset_of!(VO_PUB_ATTR_S, stSyncInfo) - 12usize];
+};
+impl Default for VO_PUB_ATTR_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct VO_VIDEO_LAYER_ATTR_S {
+    pub stDispRect: RECT_S,
+    pub stImageSize: SIZE_S,
+    pub mDispFrmRt: ::core::ffi::c_uint,
+    pub enPixFormat: PIXEL_FORMAT_E,
+    pub bDoubleFrame: BOOL,
+    pub bClusterMode: BOOL,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of VO_VIDEO_LAYER_ATTR_S"][::core::mem::size_of::<VO_VIDEO_LAYER_ATTR_S>() - 40usize];
+    ["Alignment of VO_VIDEO_LAYER_ATTR_S"]
+        [::core::mem::align_of::<VO_VIDEO_LAYER_ATTR_S>() - 4usize];
+    ["Offset of field: VO_VIDEO_LAYER_ATTR_S::stDispRect"]
+        [::core::mem::offset_of!(VO_VIDEO_LAYER_ATTR_S, stDispRect) - 0usize];
+    ["Offset of field: VO_VIDEO_LAYER_ATTR_S::stImageSize"]
+        [::core::mem::offset_of!(VO_VIDEO_LAYER_ATTR_S, stImageSize) - 16usize];
+    ["Offset of field: VO_VIDEO_LAYER_ATTR_S::mDispFrmRt"]
+        [::core::mem::offset_of!(VO_VIDEO_LAYER_ATTR_S, mDispFrmRt) - 24usize];
+    ["Offset of field: VO_VIDEO_LAYER_ATTR_S::enPixFormat"]
+        [::core::mem::offset_of!(VO_VIDEO_LAYER_ATTR_S, enPixFormat) - 28usize];
+    ["Offset of field: VO_VIDEO_LAYER_ATTR_S::bDoubleFrame"]
+        [::core::mem::offset_of!(VO_VIDEO_LAYER_ATTR_S, bDoubleFrame) - 32usize];
+    ["Offset of field: VO_VIDEO_LAYER_ATTR_S::bClusterMode"]
+        [::core::mem::offset_of!(VO_VIDEO_LAYER_ATTR_S, bClusterMode) - 36usize];
+};
+impl Default for VO_VIDEO_LAYER_ATTR_S {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_Enable(VoDev: VO_DEV) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_Disable(VoDev: VO_DEV) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_SetPubAttr(VoDev: VO_DEV, pstPubAttr: *const VO_PUB_ATTR_S) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_GetPubAttr(VoDev: VO_DEV, pstPubAttr: *mut VO_PUB_ATTR_S) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_EnableVideoLayer(VoLayer: VO_LAYER) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_DisableVideoLayer(VoLayer: VO_LAYER) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_AddOutsideVideoLayer(VoLayer: VO_LAYER) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_RemoveOutsideVideoLayer(VoLayer: VO_LAYER) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_SetVideoLayerAttr(
+        VoLayer: VO_LAYER,
+        pstLayerAttr: *const VO_VIDEO_LAYER_ATTR_S,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_GetVideoLayerAttr(
+        VoLayer: VO_LAYER,
+        pstLayerAttr: *mut VO_VIDEO_LAYER_ATTR_S,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_EnableChn(VoLayer: VO_LAYER, VoChn: VO_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_DisableChn(VoLayer: VO_LAYER, VoChn: VO_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_RegisterCallback(
+        VoLayer: VO_LAYER,
+        VoChn: VO_CHN,
+        pCallback: *mut MPPCallbackInfo,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_SetChnDispBufNum(
+        VoLayer: VO_LAYER,
+        VoChn: VO_CHN,
+        uBufNum: ::core::ffi::c_uint,
+    ) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_StartChn(VoLayer: VO_LAYER, VoChn: VO_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_StopChn(VoLayer: VO_LAYER, VoChn: VO_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_PauseChn(VoLayer: VO_LAYER, VoChn: VO_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_Seek(VoLayer: VO_LAYER, VoChn: VO_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_VO_SetStreamEof(VoLayer: VO_LAYER, VoChn: VO_CHN, bEofFlag: BOOL) -> ERRORTYPE;
+}
+#[repr(C)]
 #[derive(Debug, Default, Copy, Clone)]
 pub struct CLOCK_CHN_ATTR_S {
     pub nWaitMask: ::core::ffi::c_int,
@@ -2576,6 +3325,18 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn AW_MPI_CLOCK_Stop(ClockChn: CLOCK_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_CLOCK_Pause(ClockChn: CLOCK_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_CLOCK_Seek(ClockChn: CLOCK_CHN) -> ERRORTYPE;
+}
+unsafe extern "C" {
+    pub fn AW_MPI_CLOCK_GetCurrentMediaTime(
+        ClockChn: CLOCK_CHN,
+        pMediaTime: *mut ::core::ffi::c_int,
+    ) -> ERRORTYPE;
 }
 pub const AVMEDIA_TYPE_UNKNOWN: AVMediaType = -1;
 pub const AVMEDIA_TYPE_VIDEO: AVMediaType = 0;
@@ -5118,25 +5879,38 @@ unsafe extern "C" {
         is_output: ::core::ffi::c_int,
     );
 }
-pub const K_ERR_VENC_EXIST: _bindgen_ty_4 = -1610055676;
-pub const K_ERR_VI_EXIST: _bindgen_ty_4 = -1609531320;
-pub const K_ERR_AI_EXIST: _bindgen_ty_4 = -1609203708;
-pub const K_ERR_AO_EXIST: _bindgen_ty_4 = -1609138172;
-pub const K_ERR_AENC_EXIST: _bindgen_ty_4 = -1609072636;
-pub const K_ERR_CLOCK_EXIST: _bindgen_ty_4 = -1603829756;
-pub const K_ERR_VENC_ILLEGAL_PARAM: _bindgen_ty_4 = -1610055677;
-pub const K_MM_INVALID_CHN: _bindgen_ty_4 = -1;
-pub const K_MM_INVALID_DEV: _bindgen_ty_4 = -1;
-pub const K_VENC_MAX_CHN_NUM: _bindgen_ty_4 = 16;
-pub const K_VIU_MAX_CHN_NUM: _bindgen_ty_4 = 17;
-pub const K_AIO_MAX_CHN_NUM: _bindgen_ty_4 = 16;
-pub const K_AENC_MAX_CHN_NUM: _bindgen_ty_4 = 32;
-pub const K_CLOCK_MAX_CHN_NUM: _bindgen_ty_4 = 16;
-pub const K_V4L2_PIX_FMT_NV21M: _bindgen_ty_4 = 825380174;
-pub const K_CLOCK_PORT_INDEX_AUDIO: _bindgen_ty_4 = 0;
-pub const K_SUCCESS: _bindgen_ty_4 = 0;
-pub const K_FAILURE: _bindgen_ty_4 = -1;
-pub type _bindgen_ty_4 = ::core::ffi::c_int;
+pub const K_ERR_VENC_EXIST: _bindgen_ty_5 = -1610055676;
+pub const K_ERR_VI_EXIST: _bindgen_ty_5 = -1609531320;
+pub const K_ERR_AI_EXIST: _bindgen_ty_5 = -1609203708;
+pub const K_ERR_AO_EXIST: _bindgen_ty_5 = -1609138172;
+pub const K_ERR_AENC_EXIST: _bindgen_ty_5 = -1609072636;
+pub const K_ERR_CLOCK_EXIST: _bindgen_ty_5 = -1603829756;
+pub const K_ERR_VENC_ILLEGAL_PARAM: _bindgen_ty_5 = -1610055677;
+pub const K_MM_INVALID_CHN: _bindgen_ty_5 = -1;
+pub const K_MM_INVALID_DEV: _bindgen_ty_5 = -1;
+pub const K_VENC_MAX_CHN_NUM: _bindgen_ty_5 = 16;
+pub const K_VIU_MAX_CHN_NUM: _bindgen_ty_5 = 17;
+pub const K_AIO_MAX_CHN_NUM: _bindgen_ty_5 = 16;
+pub const K_AENC_MAX_CHN_NUM: _bindgen_ty_5 = 32;
+pub const K_CLOCK_MAX_CHN_NUM: _bindgen_ty_5 = 16;
+pub const K_V4L2_PIX_FMT_NV21M: _bindgen_ty_5 = 825380174;
+pub const K_CLOCK_PORT_INDEX_AUDIO: _bindgen_ty_5 = 0;
+pub const K_CLOCK_PORT_INDEX_VIDEO: _bindgen_ty_5 = 1;
+pub const K_ERR_ADEC_EXIST: _bindgen_ty_5 = -1609007100;
+pub const K_ERR_CLOCK_INCORRECT_STATE_TRANSITION: _bindgen_ty_5 = -1603829738;
+pub const K_ERR_DEMUX_EXIST: _bindgen_ty_5 = -1603960828;
+pub const K_ERR_VDEC_EXIST: _bindgen_ty_5 = -1610252284;
+pub const K_ERR_VO_CHN_NOT_DISABLE: _bindgen_ty_5 = -1609596856;
+pub const K_ADEC_MAX_CHN_NUM: _bindgen_ty_5 = 32;
+pub const K_DEMUX_MAX_CHN_NUM: _bindgen_ty_5 = 16;
+pub const K_VDEC_MAX_CHN_NUM: _bindgen_ty_5 = 16;
+pub const K_VO_MAX_CHN_NUM: _bindgen_ty_5 = 32;
+pub const K_VO_MAX_LAYER_NUM: _bindgen_ty_5 = 16;
+pub const K_DEMUX_DISABLE_SUBTITLE_TRACK: _bindgen_ty_5 = 4;
+pub const K_VO_INTF_BT1120: _bindgen_ty_5 = 16;
+pub const K_SUCCESS: _bindgen_ty_5 = 0;
+pub const K_FAILURE: _bindgen_ty_5 = -1;
+pub type _bindgen_ty_5 = ::core::ffi::c_int;
 #[repr(C)]
 #[derive(Debug, Default, Copy, Clone)]
 pub struct AVOption {

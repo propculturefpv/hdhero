@@ -411,6 +411,16 @@ static void play_clip(void) {
     }
     media_exit(media);
 }
+// Not in expected.txt.gz: the C player divided by this rate and crashed.
+static void refuse_rate_0(void) {
+    static const unsigned char file[] = "RIFF\x28\0\0\0WAVEfmt \x10\0\0\0\1\0\2\0\0\0\0\0\0\0\0\0\4\0\x10\0data\4\0\0\0\1\0\1";
+    memset(busy, 0, sizeof(busy));
+    FILE *f = fopen(wav, "wb");
+    fwrite(file, 1, sizeof(file), f);
+    fclose(f);
+    if (wav_test_play(wav) != -1) fault("a sound without a rate was played", 0);
+}
+
 static void record_sound(void) {
     const char *path = next(10) ? "/tmp/new.wav" : "/tmp/none/new.wav";
     unlink("/tmp/new.wav");
@@ -440,6 +450,7 @@ int main(void) {
         all_closed();
         if (has_thread) fault("the thread still runs", 0);
     }
+    refuse_rate_0();
     fflush(stdout);
     fprintf(stderr, "%d faults\n", wrong);
     return wrong != 0;

@@ -20681,94 +20681,6 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn translate_string(str_: *const ::core::ffi::c_char, lang: lang_e) -> *const ::core::ffi::c_char;
 }
-pub const MTYPE_NONE: GoggleMsgType_e = 0;
-pub const MTYPE_RECORD: GoggleMsgType_e = 1;
-pub const MTYPE_PLAYER: GoggleMsgType_e = 2;
-pub const MTYPE_BUT: GoggleMsgType_e = 3;
-pub type GoggleMsgType_e = ::core::ffi::c_uint;
-pub const MSG_none: GoggleMsgCommand_e = 0;
-pub const MSG_cmdQUIT: GoggleMsgCommand_e = 1;
-pub const MSG_cmdSTART: GoggleMsgCommand_e = 2;
-pub const MSG_cmdSTOP: GoggleMsgCommand_e = 3;
-pub const MSG_cmdBUTT: GoggleMsgCommand_e = 4;
-pub type GoggleMsgCommand_e = ::core::ffi::c_uint;
-pub const REC_cmdSAVE: RecordMsgCommand_e = 4;
-pub const REC_cmdBUTT: RecordMsgCommand_e = 5;
-pub type RecordMsgCommand_e = ::core::ffi::c_uint;
-pub const PLAY_cmdPAUSE: PlayerMsgCommand_e = 4;
-pub const PLAY_cmdSEEK: PlayerMsgCommand_e = 5;
-pub const PLAY_cmdBUTT: PlayerMsgCommand_e = 6;
-pub type PlayerMsgCommand_e = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct PlayerMsgData_t {
-    pub value: ::core::ffi::c_long,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of PlayerMsgData_t"][::core::mem::size_of::<PlayerMsgData_t>() - 4usize];
-    ["Alignment of PlayerMsgData_t"][::core::mem::align_of::<PlayerMsgData_t>() - 4usize];
-    ["Offset of field: PlayerMsgData_t::value"][::core::mem::offset_of!(PlayerMsgData_t, value) - 0usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct CommandMsg_t {
-    pub mtype: ::core::ffi::c_long,
-    pub cmd: ::core::ffi::c_long,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of CommandMsg_t"][::core::mem::size_of::<CommandMsg_t>() - 8usize];
-    ["Alignment of CommandMsg_t"][::core::mem::align_of::<CommandMsg_t>() - 4usize];
-    ["Offset of field: CommandMsg_t::mtype"][::core::mem::offset_of!(CommandMsg_t, mtype) - 0usize];
-    ["Offset of field: CommandMsg_t::cmd"][::core::mem::offset_of!(CommandMsg_t, cmd) - 4usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct DataMsg_t {
-    pub msg: CommandMsg_t,
-    pub data: [u8; 1usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of DataMsg_t"][::core::mem::size_of::<DataMsg_t>() - 12usize];
-    ["Alignment of DataMsg_t"][::core::mem::align_of::<DataMsg_t>() - 4usize];
-    ["Offset of field: DataMsg_t::msg"][::core::mem::offset_of!(DataMsg_t, msg) - 0usize];
-    ["Offset of field: DataMsg_t::data"][::core::mem::offset_of!(DataMsg_t, data) - 8usize];
-};
-unsafe extern "C" {
-    pub fn gogglemsg_init(r: ::core::ffi::c_int) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn gogglemsg_uninit() -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn gogglemsg_send(mtype: GoggleMsgType_e, cmd: GoggleMsgCommand_e) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn gogglemsg_recv(mtype: GoggleMsgType_e) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn gogglemsg_sendData(
-        mtype: GoggleMsgType_e,
-        cmd: GoggleMsgCommand_e,
-        data: *mut ::core::ffi::c_void,
-        len: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn gogglemsg_recvData(
-        mtype: GoggleMsgType_e,
-        data: *mut ::core::ffi::c_void,
-        len: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn gogglemsg_flush(mtype: GoggleMsgType_e) -> ::core::ffi::c_int;
-}
 #[repr(C)]
 #[derive(Debug, Default, Copy, Clone)]
 pub struct media_info_t {
@@ -20815,32 +20727,11 @@ impl Default for player_cmd_t {
     }
 }
 #[repr(C)]
-pub struct media_t {
-    pub context: *mut ::core::ffi::c_void,
-    pub notify: notify_cb_t,
-    pub pid: pthread_t,
-    pub is_media_thread_exit: bool,
+#[derive(Debug, Copy, Clone)]
+pub struct media {
+    _unused: [u8; 0],
 }
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of media_t"][::core::mem::size_of::<media_t>() - 16usize];
-    ["Alignment of media_t"][::core::mem::align_of::<media_t>() - 4usize];
-    ["Offset of field: media_t::context"][::core::mem::offset_of!(media_t, context) - 0usize];
-    ["Offset of field: media_t::notify"][::core::mem::offset_of!(media_t, notify) - 4usize];
-    ["Offset of field: media_t::pid"][::core::mem::offset_of!(media_t, pid) - 8usize];
-    ["Offset of field: media_t::is_media_thread_exit"]
-        [::core::mem::offset_of!(media_t, is_media_thread_exit) - 12usize];
-};
-impl Default for media_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
+pub type media_t = media;
 unsafe extern "C" {
     pub fn media_instantiate(filename: *mut ::core::ffi::c_char, notify: notify_cb_t) -> *mut media_t;
 }

@@ -40,7 +40,6 @@
 #include "src/driver/tp2825.h"
 #include "src/driver/uart.h"
 #include "src/lang/language.h"
-#include "src/player/gogglemsg.h"
 #include "src/player/media.h"
 #include "src/player/wav_test.h"
 #include "src/record/record_definitions.h"

@@ -144,7 +144,7 @@ live() {
 # Needs the firmware build.
 player() {
     toolchain
-    DRUN -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash -c 'bash test/player/build.sh src/player/*.c' &&
+    DRUN "${CARGO[@]}" -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash test/player/build.sh &&
     "$REPO_ROOT/test/player/run.sh"
 }
 

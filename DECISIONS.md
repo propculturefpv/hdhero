@@ -186,3 +186,7 @@ Newest last. Each can be reversed on its own.
     ran without a picture and never ended; now it is refused. A clip whose sound
     fails still plays. `test/player` failed before. `emulator-tested`,
     `needs-hardware`. rc1 still has the fault.
+21. **The player makes the same calls as in C.** `test/player` compares about
+    35,000 lines on emulated ARM. Differences: a sound file for the audio test with
+    a sample rate of 0 is refused; the C code divided by it. Memory of a clip that
+    could not be opened is given back. `emulator-tested`, `needs-hardware`.

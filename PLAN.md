@@ -68,7 +68,8 @@ builds. The closed libraries, FFmpeg and LVGL stay C behind bindings.
         channel scan, switching sources, threads, dial and buttons, recording control,
         what is drawn over the video, start and main loop.
         All of `src/lang`. `host-tested`, `emulator-tested`, `needs-hardware`
-  - [ ] `src/player`, `src/ui`, `src/emulator`, `lib/log`
+  - [x] `src/player`: clips, and the sounds of the audio test
+  - [ ] `src/ui`, `src/emulator`, `lib/log`
   - Stays C, because it is not ours: LVGL, FFmpeg, the closed libraries,
     `lib/esp-loader`, `lib/minIni`, and Bosch's driver in `src/bmi270`
 - [ ] Nix build: it has no Rust yet, so `nix/app.nix` cannot build this branch

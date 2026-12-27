@@ -106,14 +106,14 @@ endif()
 # These GLOBs are resolved at configure time, so a build tree configured
 # before a source file was added will not see it (undefined references at
 # link). Touching this file forces existing trees to re-run cmake on the
-# next make. (Last touched for: main loop in Rust)
+# next make. (Last touched for: player in Rust)
 file(GLOB SRC_FILES_CORE   "src/core/*.c" "src/core/*.h")
 file(GLOB SRC_FILES_DRIVER "src/driver/*.c" "src/driver/*.h")
 file(GLOB SRC_FILES_FONTS  "src/fonts/*.c" "src/fonts/*.h")
 file(GLOB SRC_FILES_UI   "src/ui/*.c" "src/ui/*.h")
 file(GLOB SRC_FILES_BMI   "src/bmi270/*.c" "src/bmi270/*.h")
 file(GLOB SRC_FILES_UTIL "src/util/*.c" "src/util/*.h")
-file(GLOB SRC_FILES_PLAYER "src/player/*.c" "src/player/*.h")
+file(GLOB SRC_FILES_PLAYER "src/player/*.h")
 file(GLOB SRC_FILES_EMULATOR "src/emulator/*.c" "src/emulator/*.h")
 file(GLOB SRC_FILES_LANG "src/lang/*.c" "src/lang/*.h")
 file(GLOB SRC_FILES_PLATFORM "src/platform/*.c" "src/platform/*.h")
@@ -151,7 +151,6 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 	src/core
 	src/driver
 	src/player
-	src/player/media/app
 	src/window
 
 	lib/linux/include

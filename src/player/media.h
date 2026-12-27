@@ -4,8 +4,6 @@
 extern "C" {
 #endif
 
-#include <pthread.h>
-#include <stdbool.h>
 #include <stdint.h>
 
 typedef struct {
@@ -29,12 +27,7 @@ typedef struct {
     uint32_t params;
 } player_cmd_t;
 
-typedef struct {
-    void *context;
-    notify_cb_t notify;
-    pthread_t pid;
-    bool is_media_thread_exit;
-} media_t;
+typedef struct media media_t;
 
 media_t *media_instantiate(char *filename, notify_cb_t notify);
 void media_exit(media_t *media);

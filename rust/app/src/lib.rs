@@ -30,6 +30,7 @@ mod lvgl;
 mod osd;
 mod osd_packets;
 mod paths;
+mod player;
 mod scan;
 mod self_test;
 mod settings;

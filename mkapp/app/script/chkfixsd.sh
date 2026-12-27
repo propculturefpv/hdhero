@@ -13,8 +13,19 @@ while pidof record >/dev/null || pidof sdstat >/dev/null; do
 done
 
 echo "Umounting SD Card"
-umount /mnt/extsd
-if [ $? -eq 0 ]; then
+mounted() {
+    grep -q ' /mnt/extsd ' /proc/mounts
+}
+
+# A recorder that was being restarted after a crash missed the request to quit
+# and still uses the card, so ask again before giving up.
+n=0
+while ! umount /mnt/extsd && mounted && [ "$n" -lt 5 ]; do
+    /mnt/app/app/record/gogglecmd -rec quit
+    sleep 2
+    n=$((n + 1))
+done
+if ! mounted; then
     echo "Umounting SD Card: SUCCESS"
 else
     echo "Umounting SD Card: FAILURE"
@@ -26,14 +37,19 @@ if [ ! -b "$BLKDEV" ]; then
 fi
 
 rm -f /tmp/fsck.result
-/bin/fsck.fat -y "$BLKDEV" > /tmp/fsck.log 2>&1
-RESULT=$?
+if mounted; then
+    # Repairing a card that is in use damages it.
+    echo "card is still in use, not repaired" > /tmp/fsck.log
+    RESULT=8
+else
+    /bin/fsck.fat -y "$BLKDEV" > /tmp/fsck.log 2>&1
+    RESULT=$?
+fi
 echo "fsck result: $RESULT" >> /tmp/fsck.log
 echo $RESULT > /tmp/fsck.result
 
 echo "Mounting SD Card"
-mount "$BLKDEV" /mnt/extsd
-if [ $? -eq 0 ]; then
+if mounted || mount "$BLKDEV" /mnt/extsd; then
     echo "Mounting SD Card: SUCCESS"
 else
     echo "Mounting SD Card: FAILURE"

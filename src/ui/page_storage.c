@@ -53,6 +53,7 @@ typedef enum {
     RPC_ERR_FAILED_TO_REMOUNT_CARD,
     RPC_ERR_RESULTS_FILE_MISSING,
     RPC_ERR_PROCESS_DID_NOT_START,
+    RPC_ERR_NOT_REPAIRED,
 } repair_codes_t;
 
 typedef struct {
@@ -300,6 +301,8 @@ static repair_codes_t page_storage_repair_sd() {
                     } else {
                         if (exit_code == 1) {
                             status = RPC_SUCCESS_CARD_FIXED;
+                        } else if (exit_code != 0) {
+                            status = RPC_ERR_NOT_REPAIRED;
                         } else {
                             status = RPC_SUCCESS_NO_CHANGES;
                         }
@@ -391,6 +394,9 @@ static void page_storage_repair_sd_timer_cb(struct _lv_timer_t *timer) {
         break;
     case RPC_ERR_PROCESS_DID_NOT_START:
         snprintf(buf, sizeof(buf), "%s.\n%s.", _lang("Failed to start repair"), _lang("Press click to exit."));
+        break;
+    case RPC_ERR_NOT_REPAIRED:
+        snprintf(buf, sizeof(buf), "%s.\n%s.", _lang("The card could not be repaired"), _lang("Press click to exit."));
         break;
     default:
         snprintf(buf, sizeof(buf), "%s.\n%s.", _lang("Unsupported status code"), _lang("Press click to exit."));

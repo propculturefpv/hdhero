@@ -27,7 +27,7 @@ in `LICENSE`, copyright (c) 2022 The HDZero Goggle Project.
 | esp-serial-flasher | `lib/esp-loader` | Apache 2.0 |
 | pl_mpeg (emulator only) | `lib/pl_mpeg` | MIT |
 | BMI270 driver, Bosch | `src/bmi270` | BSD 3-clause |
-| LIVE555 | `lib/live`, `src/rtspLive/server` | LGPL v3 or later upstream |
+| LIVE555 | `lib/live`, `src/rtspLive/server` | LGPL v3 or later |
 | Allwinner sample code | parts of `src/record`, `src/rtspLive`, `src/player` | **unclear**: "Copyright Allwinner Tech", no license |
 | Divimath code | parts of `src/record`, `src/rtspLive` | "Copyright Divimath"; published by them in an MIT repository |
 
@@ -39,7 +39,7 @@ this repository's own history.
 | Part | Where | Terms |
 |---|---|---|
 | RX and VA firmware | `mkapp/hal` | **unclear**: closed, no license text |
-| Allwinner media libraries | `lib/softwinner`, `mkapp/app/app/record/libs` | **unclear**: closed, no license text |
+| Allwinner media libraries | `lib/softwinner` | **unclear**: closed, no license text |
 | Kernel modules | `mkapp/app/ko` | marked GPL or GPL v2; **no source here** |
 | FFmpeg 5.0.1 | `lib/ffmpeg` | LGPL v3 or later, by its own build text; **no source or offer here** |
 | BusyBox 1.27.2 | `mkapp/app/services/busybox` | GPL v2; **no source or offer here** |
@@ -49,8 +49,8 @@ this repository's own history.
 | curl 7.79.1 | `mkapp/app/services/tinycurl` | curl license |
 | BearSSL | `mkapp/app/services/bearssl` | MIT |
 
-The license names for BusyBox, dosfstools, ALSA, Dropbear, curl, BearSSL, LIVE555
-and LVGL are those of the projects themselves. The files here do not state them.
+The license names for BusyBox, dosfstools, ALSA, Dropbear, curl, BearSSL and
+LVGL are those of the projects themselves. The files here do not state them.
 
 ## Fonts and artwork
 

@@ -71,6 +71,23 @@ int main(void) {
     assert(idle_inhibited);
     detect_motion(true);
     assert(!idle_inhibited && brightness == 8);
+    // Before it dims there is a warning, and time to react.
+    assert(!display_sleep_notice());
+    still(MOTION_DUR_1MINUTE - DISPLAY_SLEEP_WARN_S - 1);
+    assert(!display_sleep_notice());
+    still(1);
+    assert(display_sleep_notice() && brightness == 8);
+    detect_motion(true);
+    assert(!display_sleep_notice());
+    still(MOTION_DUR_1MINUTE + 1); // It stays up while dim, and ends with the display.
+    assert(display_sleep_notice() && brightness == 0);
+    still(MOTION_DUR_1MINUTE);
+    assert(!display_sleep_notice() && idle_inhibited);
+    g_setting.image.auto_off = 4; // Never: no warning either.
+    for (int i = 0; i < 20 * MOTION_DUR_1MINUTE; i++) {
+        detect_motion(false);
+        assert(!display_sleep_notice());
+    }
     puts("panel idle and live video: passed");
     return 0;
 }

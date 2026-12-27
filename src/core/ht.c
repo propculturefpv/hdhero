@@ -102,10 +102,22 @@ static bool panel_has_live_video(void) {
     return true; // An unrecognized video path is not safe to blank.
 }
 
+// Set from the warning until the display goes off or something wakes it.
+static bool display_sleep_soon;
+
+const char *display_sleep_notice(void) {
+    return display_sleep_soon ? "Display will turn off. Move your head or press a button." : NULL;
+}
+
 static void detect_motion(bool is_moving) {
     static oled_motion_detect_state_t state = OLED_MD_DETECTING;
     static int cnt = 0;
 
+#ifdef FAST_SIM
+    const int dim_after = MOTION_DUR_1MINUTE * (g_setting.image.auto_off + 1);
+#else
+    const int dim_after = MOTION_DUR_1MINUTE * (g_setting.image.auto_off * 2 + 1);
+#endif
     const bool keep_awake = g_setting.image.auto_off == 4 || panel_has_live_video();
     if (keep_awake || is_moving) {
         // Debounce motion-only wake; a returning picture must wake immediately.
@@ -117,6 +129,7 @@ static void detect_motion(bool is_moving) {
             screen_set_inhibited(SCREEN_INHIBIT_IDLE, false);
         state = OLED_MD_DETECTING;
         cnt = 0;
+        display_sleep_soon = false;
         return;
     }
 
@@ -124,11 +137,9 @@ static void detect_motion(bool is_moving) {
     case OLED_MD_DETECTING:
         cnt++;
 
-#ifdef FAST_SIM
-        if (cnt > (MOTION_DUR_1MINUTE * (g_setting.image.auto_off + 1))) {
-#else
-        if (cnt > (MOTION_DUR_1MINUTE * (g_setting.image.auto_off * 2 + 1))) {
-#endif
+        if (cnt == dim_after - DISPLAY_SLEEP_WARN_S)
+            display_sleep_soon = true;
+        if (cnt > dim_after) {
             LOGI("OLED pre-OFF for protection.");
             screen.brightness(0);
             state = OLED_MD_PRE_OFF;
@@ -153,6 +164,7 @@ static void detect_motion(bool is_moving) {
             screen_set_inhibited(SCREEN_INHIBIT_IDLE, true);
             state = OLED_MD_OFF;
             cnt = 0;
+            display_sleep_soon = false;
         }
         break;
 

@@ -15,6 +15,7 @@ extern "C" {
 // (was 3000 at ±2000 dps; halving the range doubles LSB, so diff scales ×4).
 #define MOTION_GYRO_THR    12000
 #define MOTION_DUR_1MINUTE 60
+#define DISPLAY_SLEEP_WARN_S 15 // How long before dimming the warning shows.
 
 #include "bmi270/bmi2_defs.h"
 
@@ -52,6 +53,8 @@ typedef struct {
 
 } ht_data_t;
 
+// The message to show before the idle display turns off, or NULL.
+const char *display_sleep_notice(void);
 void ht_init();
 void ht_enable();
 void ht_disable();

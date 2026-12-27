@@ -25,6 +25,7 @@ SDL_mutex *global_sdl_mutex;
 #include "core/dvr.h"
 #include "core/common.hh"
 #include "core/elrs.h"
+#include "core/battery.h"
 #include "core/ht.h"
 #include "core/input_device.h"
 #include "core/osd.h"
@@ -342,24 +343,31 @@ int main(int argc, char *argv[]) {
     for (;;) {
         pthread_mutex_lock(&lvgl_mutex);
         dvr_poll();
-        static lv_obj_t *dvr_status;
-        static const char *dvr_previous;
-        const char *dvr_message = dvr_transition_status();
-        if (dvr_message && !dvr_status) {
-            dvr_status = lv_label_create(lv_layer_top());
-            lv_obj_set_style_bg_color(dvr_status, lv_color_black(), 0);
-            lv_obj_set_style_bg_opa(dvr_status, LV_OPA_90, 0);
-            lv_obj_set_style_text_color(dvr_status, lv_color_hex(0xffff70), 0);
-            lv_obj_align(dvr_status, LV_ALIGN_TOP_MID, 0, 30);
+        // One line at the top of the screen, over menus and live video alike.
+        static lv_obj_t *notice_label;
+        static const char *notice_previous;
+        const char *notice = dvr_transition_status();
+        if (!notice) notice = display_sleep_notice();
+        const bool notice_beeps = notice != NULL;
+        if (!notice) notice = battery_alert_notice();
+        if (notice && !notice_label) {
+            notice_label = lv_label_create(lv_layer_top());
+            lv_obj_set_style_bg_color(notice_label, lv_color_black(), 0);
+            lv_obj_set_style_bg_opa(notice_label, LV_OPA_90, 0);
+            lv_obj_set_style_text_color(notice_label, lv_color_hex(0xffff70), 0);
+            lv_obj_set_style_pad_all(notice_label, 12, 0);
+            // Clear of the status icons and the first OSD rows, above the centre.
+            lv_obj_align(notice_label, LV_ALIGN_TOP_MID, 0, lv_pct(22));
         }
-        if (dvr_status && dvr_previous != dvr_message) {
-            lv_label_set_text(dvr_status, dvr_message ? dvr_message : "");
-            if (dvr_message) {
-                lv_obj_clear_flag(dvr_status, LV_OBJ_FLAG_HIDDEN);
-                beep();
+        if (notice_label && notice_previous != notice) {
+            lv_label_set_text(notice_label, notice ? _lang(notice) : "");
+            if (notice) {
+                lv_obj_clear_flag(notice_label, LV_OBJ_FLAG_HIDDEN);
+                if (notice_beeps) beep();
+            } else {
+                lv_obj_add_flag(notice_label, LV_OBJ_FLAG_HIDDEN);
             }
-            else lv_obj_add_flag(dvr_status, LV_OBJ_FLAG_HIDDEN);
-            dvr_previous = dvr_message;
+            notice_previous = notice;
         }
         main_menu_update();
         rtc_persist_tick();

@@ -124,6 +124,11 @@ pages() {
     DRUN hdzero-dev python3 test/emulator/walk_pages.py build_emu_linux_g2/HDZGOGGLE emu-out/pages
 }
 
+scenes() {
+    ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
+    DRUN hdzero-dev python3 test/emulator/scenes.py build_emu_linux_g2/HDZGOGGLE emu-out/scenes
+}
+
 # Run the independent steps side by side, one log each, and report them all.
 check() {
     local logs="$REPO_ROOT/tmp/logs" failed=0 step pids=()
@@ -162,9 +167,10 @@ case "${1:-all}" in
     firmware-g2) firmware_g2 ;;
     test)        run_tests ;;
     pages)       pages ;;
+    scenes)      scenes ;;
     check)       check ;;
     windows)     windows ;;
     mac)         mac ;;
     all)         images; linux; windows; mac ;;
-    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|check|windows|mac|all}"; exit 2 ;;
+    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|check|windows|mac|all}"; exit 2 ;;
 esac

@@ -3,6 +3,9 @@
 # keeps climbing (26.04 => 2.43), which would make the binary fail with
 # "version GLIBC_x.y not found" on older hosts -- breaking the build-in-container,
 # run-natively promise. Windows/macOS outputs are PE/Mach-O and don't depend on this.
+FROM --platform=linux/x86_64 rust:1.100.1-slim-bookworm AS rust
+RUN rustup target add armv7-unknown-linux-musleabihf
+
 FROM --platform=linux/x86_64 mcr.microsoft.com/devcontainers/base:ubuntu-22.04
 
 # Firmware builds need cmake/build-essential/ninja + the Bootlin toolchain that
@@ -21,3 +24,8 @@ RUN export DEBIAN_FRONTEND=noninteractive && \
 # The goggles run their scripts with BusyBox, so the script tests do too.
 RUN apt-get update && apt-get -y install --no-install-recommends busybox && \
     rm -rf /var/lib/apt/lists/*
+
+# Parts of the firmware are Rust. Same version as rust/rust-toolchain.toml.
+COPY --from=rust /usr/local/rustup /usr/local/rustup
+COPY --from=rust /usr/local/cargo /usr/local/cargo
+ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo PATH=/usr/local/cargo/bin:$PATH

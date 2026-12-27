@@ -40,3 +40,6 @@ __pycache__/
 *.dSYM/
 /test/playback/test_clip_files
 /build_emu_mac/
+
+/rust/target/
+/target-rust/

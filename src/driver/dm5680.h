@@ -25,8 +25,6 @@ typedef struct {
 extern rx_status_t rx_status[2];
 extern atomic_int g_osd_update_cnt;
 
-void UART1_TX(uint8_t d);
-void UART2_TX(uint8_t d);
 
 int uart_init();
 
@@ -34,14 +32,12 @@ void DM5680_req_ver();
 void DM5680_get_ver(uint8_t sel, uint8_t *payload);
 
 void DM5680_SetFanSpeed(uint8_t sel, uint8_t speed); // sel=0/URART1/Right,sel=1/URART2/Left
-void DM5680_Beep(uint8_t on);
 
 void DM5680_SetFPS(uint8_t fps);
 void DM5680_SetBB(uint8_t on);
 void DM5680_ResetHDMI_RX(uint8_t on);
 void DM5680_ResetHDMI_TX(uint8_t on);
 void DM5680_ExternalAnalog_Power(uint8_t on);
-void DM5680_InternalAnalog_Power(uint8_t on);
 void DM5680_ResetRF(uint8_t on);
 void DM5680_SetBR(uint8_t on);
 
@@ -51,7 +47,6 @@ void DM5680_get_rssi(uint8_t sel, uint8_t *payload);
 void DM5680_WriteReg(uint8_t page, uint8_t addr, uint8_t wdat);
 void DM5680_ReadReg(uint8_t page, uint8_t addr);
 
-void DM5680_req_vtxinfo(uint8_t sel);
 void DM5680_get_vtxinfo(uint8_t sel, uint8_t *payload);
 
 void DM5680_req_vldflg();

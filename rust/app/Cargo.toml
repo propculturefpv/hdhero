@@ -12,6 +12,10 @@ name = "hdhero_app"
 [features]
 # The desktop build. It must never touch the computer it runs on.
 emulator = []
+# The product, exactly one of them.
+goggle = []
+goggle2 = []
+boxpro = []
 
 [dependencies]
 hdhero-common = { path = "../common" }

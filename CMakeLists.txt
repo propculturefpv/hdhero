@@ -121,15 +121,11 @@ file(GLOB SRC_FILES_PLATFORM "src/platform/*.c" "src/platform/*.h")
 # Per-target driver swaps: the emulator provides its own implementations of certain
 # hardware drivers (src/emulator/*), so drop the goggle versions to avoid duplicate
 # symbols. Keeps the hardware drivers free of any #ifdef EMULATOR_BUILD.
-#   uart.c       -> emulator/uart_emu.c         (socketpair UART)
-#   i2c.c        -> emulator/i2c_emu.c          (no-op bus)
 #   rtc_hw.c     -> emulator/rtc_hw_emu.c       (in-memory clock; rtc.c shared)
 #   fbtools.c    -> (none)                      (SDL renders instead; not referenced)
 #   input_evdev.c-> emulator/input_device_emu.c (SDL keyboard; core/input_device.c shared)
 if(EMULATOR_BUILD)
 	list(REMOVE_ITEM SRC_FILES_DRIVER
-		"${CMAKE_CURRENT_SOURCE_DIR}/src/driver/uart.c"
-		"${CMAKE_CURRENT_SOURCE_DIR}/src/driver/i2c.c"
 		"${CMAKE_CURRENT_SOURCE_DIR}/src/driver/rtc_hw.c"
 		"${CMAKE_CURRENT_SOURCE_DIR}/src/driver/fbtools.c"
 		"${CMAKE_CURRENT_SOURCE_DIR}/src/driver/input_evdev.c")
@@ -185,15 +181,23 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 )
 
 # The part of the app that is Rust. Cargo itself knows what has to be rebuilt.
+if(HDZ_GOGGLE)
+	set(RUST_FEATURES goggle)
+elseif(HDZ_BOXPRO)
+	set(RUST_FEATURES boxpro)
+else()
+	set(RUST_FEATURES goggle2)
+endif()
+if(EMULATOR_BUILD)
+	string(APPEND RUST_FEATURES ,emulator)
+endif()
 if(NOT EMULATOR_BUILD)
 	set(RUST_TARGET armv7-unknown-linux-musleabihf)
 	set(RUST_LINKER CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER=${CMAKE_C_COMPILER})
 elseif(APPLE)
 	set(RUST_TARGET aarch64-apple-darwin)
-	set(RUST_FEATURES --features app/emulator)
 else()
 	set(RUST_TARGET ${CMAKE_HOST_SYSTEM_PROCESSOR}-unknown-linux-gnu)
-	set(RUST_FEATURES --features app/emulator)
 endif()
 set(RUST_ENV ${CMAKE_COMMAND} -E env CARGO_TARGET_DIR=${CMAKE_CURRENT_BINARY_DIR}/rust ${RUST_LINKER})
 set(RUST_FLAGS --release --locked --target ${RUST_TARGET})
@@ -201,7 +205,7 @@ set(RUST_OUT ${CMAKE_CURRENT_BINARY_DIR}/rust/${RUST_TARGET}/release)
 add_custom_target(rust-app
 	# The crate type is given here and not in Cargo.toml, where it would sit next
 	# to the one for tests and turn link-time optimization off.
-	COMMAND ${RUST_ENV} cargo rustc ${RUST_FLAGS} --package app ${RUST_FEATURES} --crate-type staticlib
+	COMMAND ${RUST_ENV} cargo rustc ${RUST_FLAGS} --package app --features ${RUST_FEATURES} --crate-type staticlib
 	BYPRODUCTS ${RUST_OUT}/libhdhero_app.a
 	WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/rust
 	VERBATIM

@@ -3,10 +3,28 @@
 mod clip_files;
 mod filesystem;
 mod math;
+mod quote;
 mod random_password;
 mod sdcard;
-mod shell;
 mod system;
 mod time;
 mod update_monitor;
 mod wav_info;
+
+pub use filesystem::write_text;
+#[cfg(not(feature = "goggle"))]
+pub use system::{execute, shell};
+
+/// The whole number that a text starts with, like C's `atoi`: 0 if there is none.
+pub fn leading_number(text: &str) -> i32 {
+    let text = text.trim_ascii_start();
+    let sign = text.starts_with(['-', '+']) as usize;
+    let digits = text[sign..].bytes().take_while(u8::is_ascii_digit).count();
+    text[..sign + digits].parse().unwrap_or(0)
+}
+
+#[test]
+fn numbers_like_atoi() {
+    let texts = ["12", " 7\n", "-3x", "+4", "x1", "", "-", "99999999999"];
+    assert_eq!(texts.map(leading_number), [12, 7, -3, 4, 0, 0, 0, 0]);
+}

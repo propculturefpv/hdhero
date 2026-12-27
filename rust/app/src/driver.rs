@@ -1,0 +1,28 @@
+//! The chips in the goggles.
+
+mod beep;
+mod dm5680;
+mod fans;
+mod gpadc;
+mod gpio;
+mod i2c;
+mod it66021;
+mod it66121;
+mod mcp3021;
+mod nct75;
+mod rtc6715;
+mod screen_control;
+mod tp2825;
+mod uart;
+
+use std::time::Duration;
+
+fn sleep_us(us: u64) {
+    std::thread::sleep(Duration::from_micros(us));
+}
+
+/// The number at the start of a small file, 0 if it holds something else.
+fn number_in(path: &str) -> Option<i32> {
+    let text = std::fs::read_to_string(path).ok()?;
+    Some(crate::util::leading_number(&text))
+}

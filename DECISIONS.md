@@ -119,3 +119,14 @@ Newest last. Each can be reversed on its own.
     Two empty files also no longer count as a verified VTX update.
 11. **The Windows emulator is not built on this branch.** It did not compile
     before the port either: `lib/log` uses message queues, which Windows lacks.
+12. **Drivers are compared by what they do to the chips.** `test/drivers` is a
+    fake pair of goggles below the drivers: I2C, serial ports, GPIO, register
+    tools and sleeps. `expected/` holds what the C drivers did for each of the
+    three products, and the Rust drivers must do exactly the same: every register,
+    value, order and delay. Only G2 is released; the others are kept working.
+    `host-tested`, `needs-hardware`. Intended differences, which are not in there:
+    - A receiver packet of 127 bytes or more overran a buffer on the stack. Now
+      any length works, and an empty or short packet is dropped.
+    - If a receiver's port fails, its thread waits 0.1 s before it tries again. It
+      used to keep a processor core busy.
+    - Functions that nothing called are gone.

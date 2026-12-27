@@ -37,7 +37,7 @@ unsafe extern "C" fn fs_filesize(path: *const c_char) -> c_long {
 
 /// Whether the file could be opened, not whether it took the text: a GPIO that
 /// is exported already refuses to be exported again, and that is fine.
-fn write_text(path: &Path, text: &[u8]) -> bool {
+pub fn write_text(path: &Path, text: &[u8]) -> bool {
     let Ok(mut file) = fs::File::create(path) else { return false };
     let _ = file.write_all(text);
     true

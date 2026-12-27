@@ -43,3 +43,5 @@ __pycache__/
 
 /rust/target/
 /target-rust/
+/test/drivers/drive_*
+/test/drivers/got_*

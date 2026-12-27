@@ -60,7 +60,9 @@ builds. The closed libraries, FFmpeg and LVGL stay C behind bindings.
 - [ ] The app, `HDZGOGGLE`, module by module. The Rust part is a library,
       `rust/app`, that is linked into the C app.
   - [x] `src/util` and `src/platform/paths.c`. `host-tested`, `emulator-tested`, `needs-hardware`
-  - [ ] `src/driver`, `src/core`, `src/player`, `src/ui`, `src/lang`, `src/emulator`, `lib/log`
+  - [x] Drivers for the buses, video chips, receivers, sensors, fans and beeper.
+        `host-tested`, `emulator-tested`, `needs-hardware`
+  - [ ] The rest of `src/driver`, `src/core`, `src/player`, `src/ui`, `src/lang`, `src/emulator`, `lib/log`
   - Stays C, because it is not ours: LVGL, FFmpeg, the closed libraries,
     `lib/esp-loader`, `lib/minIni`, and Bosch's driver in `src/bmi270`
 - [ ] Nix build: it has no Rust yet, so `nix/app.nix` cannot build this branch

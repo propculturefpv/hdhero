@@ -7,7 +7,7 @@ use std::mem::ManuallyDrop;
 use std::os::fd::FromRawFd;
 use std::path::Path;
 
-use super::shell;
+use super::quote::quote;
 use crate::c;
 use crate::log::{error, info};
 
@@ -102,10 +102,7 @@ fn run(command: &CStr) -> UpdateResult {
 /// A file that is missing or damaged counts as 0. The script empties it before
 /// it writes the next value.
 fn number(file: &Path) -> c_int {
-    let text = std::fs::read_to_string(file).unwrap_or_default();
-    let text = text.trim_start();
-    let end = text.find(|c: char| !c.is_ascii_digit()).unwrap_or(text.len());
-    text[..end].parse().unwrap_or(0)
+    super::leading_number(&std::fs::read_to_string(file).unwrap_or_default()).max(0)
 }
 
 #[no_mangle]
@@ -138,7 +135,7 @@ unsafe extern "C" fn update_command_append(command: *mut c_char, size: usize, te
     // another C string.
     unsafe {
         let used = c::bytes(command).len();
-        let argument = shell::quote(c::bytes(text));
+        let argument = quote(c::bytes(text));
         if used + 1 + argument.len() + 1 > size {
             *command = 0;
             return -1;

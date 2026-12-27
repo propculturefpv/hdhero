@@ -14,18 +14,12 @@ fn random_text(length: usize) -> io::Result<Vec<u8>> {
     Ok(text)
 }
 
-/// False, with `buffer` untouched, if there is no source of random numbers.
-#[no_mangle]
-unsafe extern "C" fn random_password(buffer: *mut c_char, size: usize) -> bool {
-    if !(2..=65).contains(&size) {
-        return false;
-    }
-    let Ok(text) = random_text(size - 1) else { return false };
-    // SAFETY: the caller passes a buffer of `size` bytes.
-    unsafe {
-        buffer.copy_from_nonoverlapping(text.as_ptr().cast(), text.len());
-        *buffer.add(text.len()) = 0;
-    }
+/// Fills the buffer with a C string. False, with `buffer` untouched, if there is no
+/// source of random numbers.
+pub fn random_password(buffer: &mut [c_char]) -> bool {
+    let Some(last) = buffer.len().checked_sub(1) else { return false };
+    let Ok(text) = random_text(last) else { return false };
+    buffer.iter_mut().zip(text.into_iter().chain([0])).for_each(|(to, from)| *to = from as c_char);
     true
 }
 

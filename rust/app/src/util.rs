@@ -12,6 +12,7 @@ mod update_monitor;
 mod wav_info;
 
 pub use filesystem::write_text;
+pub use random_password::random_password;
 pub use system::execute;
 #[cfg(not(feature = "goggle"))]
 pub use system::shell;

@@ -8,13 +8,15 @@ use std::fmt::Arguments;
 pub enum Level {
     Debug = -2,
     Info = 0,
+    Warn = 1,
     Error = 2,
 }
 
 macro_rules! debug { ($($arg:tt)*) => { $crate::log::write($crate::log::Level::Debug, file!(), module_path!(), line!(), format_args!($($arg)*)) } }
 macro_rules! info { ($($arg:tt)*) => { $crate::log::write($crate::log::Level::Info, file!(), module_path!(), line!(), format_args!($($arg)*)) } }
+macro_rules! warning { ($($arg:tt)*) => { $crate::log::write($crate::log::Level::Warn, file!(), module_path!(), line!(), format_args!($($arg)*)) } }
 macro_rules! error { ($($arg:tt)*) => { $crate::log::write($crate::log::Level::Error, file!(), module_path!(), line!(), format_args!($($arg)*)) } }
-pub(crate) use {debug, error, info};
+pub(crate) use {debug, error, info, warning};
 
 #[cfg(not(test))]
 pub fn write(level: Level, file: &str, module: &str, line: u32, message: Arguments) {

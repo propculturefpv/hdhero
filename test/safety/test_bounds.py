@@ -99,76 +99,23 @@ int main(int argc, char **argv) {
 }
 """
 
-settings = prelude + r"""
-#define SETTING_INI "unused"
-#define SETTING_SOURCES_HDZERO_BAND_RACEBAND 0
-#define SETTING_SOURCES_HDZERO_BAND_LOWBAND 1
+names = prelude + r"""
 #define BASE_CH_NUM 12
 #define ANALOG_CHANNEL_NUM 48
-#define HDZERO_CHANNEL_NUM (g_setting.source.hdzero_band ? 8 : BASE_CH_NUM)
-struct settings {
-    struct { uint8_t channel; } scan;
-    struct { uint8_t analog_module, analog_format, analog_auto, analog_ratio;
-        uint8_t hdzero_band, hdzero_bw, analog_channel, auto_protocol_detect;
-        uint8_t analog_scan_band, scan_mode_initial; } source;
-};
-static struct settings g_setting;
-static const struct settings g_setting_defaults = {.scan.channel = 1, .source.analog_channel = 33};
-static long band, scan, analog;
-static long ini_getl(const char *section, const char *key, long fallback, const char *path) {
-    (void)section; (void)path;
-    if (!strcmp(key, "hdzero_band")) return band;
-    if (!strcmp(key, "channel")) return scan;
-    if (!strcmp(key, "analog_channel")) return analog;
-    return fallback;
-}
-static bool settings_get_bool(const char *section, const char *key, bool fallback) {
-    (void)section; (void)key; return fallback;
-}
+#define SETTING_SOURCES_HDZERO_BAND_RACEBAND 0
+#define SETTING_SOURCES_HDZERO_BAND_LOWBAND 1
 """
-settings_source = (ROOT / "src/core/settings.c").read_text()
-if "static long settings_get_long_bounded(" in settings_source:
-    settings += function("src/core/settings.c", "static long settings_get_long_bounded(")
-load = function("src/core/settings.c", "void settings_load(")
-# Exercise the channel-loading statements in their original order.
-early_scan = load[load.index("// scan"):load.index("// fans")] if "// scan\n" in load else ""
-settings += "static void load_channels(void) {\n" + early_scan
-settings += load[load.index("// source"):load.index("// autoscan")] + "}\n"
-settings += function("src/core/osd.c", "char *channel2str(")
-settings += r"""
-int main(int argc, char **argv) {
-    assert(argc == 2);
-    if (!strcmp(argv[1], "settings")) {
-        long invalid[] = {-1, 0, 49, 257, 65537};
-        for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); i++) {
-            band = 0; scan = 2; analog = invalid[i]; load_channels();
-            assert(g_setting.source.analog_channel == 33);
-            assert(g_setting.scan.channel == 2);
-        }
-        long bad_bands[] = {-1, 2, 256, 257};
-        for (unsigned i = 0; i < sizeof(bad_bands) / sizeof(bad_bands[0]); i++) {
-            band = bad_bands[i]; scan = 12; analog = 48; load_channels();
-            assert(g_setting.source.hdzero_band == 0);
-            assert(g_setting.scan.channel == 12);
-            assert(g_setting.source.analog_channel == 48);
-        }
-        long bad_scan[] = {-1, 0, 9, 257, 65537};
-        for (unsigned i = 0; i < sizeof(bad_scan) / sizeof(bad_scan[0]); i++) {
-            band = 1; scan = bad_scan[i]; analog = 1; load_channels();
-            assert(g_setting.scan.channel == 1);
-        }
-        band = 1; scan = 8; analog = 1; load_channels();
-        assert(g_setting.scan.channel == 8 && g_setting.source.analog_channel == 1);
-    } else {
-        assert(!strcmp(channel2str(0, 0, 0), "--"));
-        assert(!strcmp(channel2str(0, 0, 49), "--"));
-        assert(!strcmp(channel2str(0, 0, 255), "--"));
-        assert(!strcmp(channel2str(0, 0, 1), "A1"));
-        assert(!strcmp(channel2str(0, 0, 48), "L8"));
-        assert(!strcmp(channel2str(1, 0, 12), "F4"));
-        assert(!strcmp(channel2str(1, 1, 8), "L8"));
-        assert(!strcmp(channel2str(1, 255, 1), "--"));
-    }
+names += function("src/core/osd.c", "char *channel2str(")
+names += r"""
+int main(void) {
+    assert(!strcmp(channel2str(0, 0, 0), "--"));
+    assert(!strcmp(channel2str(0, 0, 49), "--"));
+    assert(!strcmp(channel2str(0, 0, 255), "--"));
+    assert(!strcmp(channel2str(0, 0, 1), "A1"));
+    assert(!strcmp(channel2str(0, 0, 48), "L8"));
+    assert(!strcmp(channel2str(1, 0, 12), "F4"));
+    assert(!strcmp(channel2str(1, 1, 8), "L8"));
+    assert(!strcmp(channel2str(1, 255, 1), "--"));
     return 0;
 }
 """
@@ -177,7 +124,7 @@ failed = []
 with tempfile.TemporaryDirectory(prefix="memory-bounds-") as directory:
     path = Path(directory)
     for name, source, cases in [("elrs", parser, ["parser", "osd"]),
-                                ("settings", settings, ["settings", "names"])]:
+                                ("names", names, ["names"])]:
         cases = [case for case in cases if not sys.argv[1:] or case in sys.argv[1:]]
         if not cases:
             continue

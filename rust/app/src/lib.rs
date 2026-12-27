@@ -21,6 +21,7 @@ mod esp_port;
 )]
 mod ffi;
 mod head_tracker;
+mod language;
 mod log;
 mod paths;
 mod self_test;

@@ -16,8 +16,6 @@
 int log_printf(const char *file, const char *func, int line, const int level, const char *fmt, ...) { return 0; }
 bool log_file_open(const char *path) { return false; }
 void dvr_trace_set_enabled(bool enabled) {}
-bool language_config(void) { return false; }
-int system_exec(const char *command) { return system(command); }
 
 static void boot(const char *contents) {
     unlink(SETTING_INI);
@@ -114,6 +112,22 @@ int main(void) {
                  "[osd]\nelement_channel_pos_16_9_x=%s\n", n, n, n, n, n, n, n, n, n, n, n, n, n);
         boot(ini);
         check_sane();
+    }
+
+    // The channels of a band. Numbers are not cut down to a byte first.
+    const struct { long band, scan, analog; int band_is, scan_is, analog_is; } channels[] = {
+        {0, 2, -1, 0, 2, 33}, {0, 2, 0, 0, 2, 33}, {0, 2, 49, 0, 2, 33}, {0, 2, 257, 0, 2, 33}, {0, 2, 65537, 0, 2, 33},
+        {-1, 12, 48, 0, 12, 48}, {2, 12, 48, 0, 12, 48}, {256, 12, 48, 0, 12, 48}, {257, 12, 48, 0, 12, 48},
+        {1, -1, 1, 1, 1, 1}, {1, 0, 1, 1, 1, 1}, {1, 9, 1, 1, 1, 1}, {1, 257, 1, 1, 1, 1}, {1, 65537, 1, 1, 1, 1},
+        {1, 8, 1, 1, 8, 1},
+    };
+    for (size_t i = 0; i < sizeof(channels) / sizeof(channels[0]); i++) {
+        char ini[200];
+        snprintf(ini, sizeof(ini), "[settings]\nfile_version=1\n[scan]\nchannel=%ld\n[source]\nhdzero_band=%ld\nanalog_channel=%ld\n",
+                 channels[i].scan, channels[i].band, channels[i].analog);
+        boot(ini);
+        assert(g_setting.source.hdzero_band == channels[i].band_is && g_setting.scan.channel == channels[i].scan_is);
+        assert(g_setting.source.analog_channel == channels[i].analog_is);
     }
 
     // Cut short, empty, and not text at all.

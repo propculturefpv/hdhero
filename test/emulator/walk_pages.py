@@ -49,6 +49,8 @@ class Emulator:
             recording.truncate(6 << 20)
         # Boot to the menu. The default is to boot into a channel scan.
         settings = re.sub(r"(?ms)^\[autoscan\].*?(?=^\[|\Z)", "", settings)
+        if "file_version" not in settings:  # The app resets a file without it.
+            settings = "[settings]\nfile_version=1\n" + settings
         (self.work / "setting.ini").write_text(settings + "\n[autoscan]\nstatus=2\n" +
                                                ("" if notice else "[notice]\nunofficial_seen=true\n"))
         self.env = dict(os.environ, DISPLAY=display, HDZ_APP_ROOT=str(ROOT / "mkapp/app"),

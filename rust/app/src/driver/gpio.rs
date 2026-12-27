@@ -48,3 +48,13 @@ extern "C" fn gpio_open(port: c_int) {
 extern "C" fn gpio_set(port: c_int, high: bool) {
     set(port as u32, high);
 }
+
+/// The level of an input. None if it cannot be read.
+#[cfg(all(feature = "boxpro", not(feature = "emulator")))]
+pub fn read(port: u32) -> Option<bool> {
+    write_text("/sys/class/gpio/export".as_ref(), port.to_string().as_bytes());
+    write_text(format!("/sys/class/gpio/gpio{port}/direction").as_ref(), b"in");
+    super::sleep_us(100_000);
+    let value = std::fs::read_to_string(format!("/sys/class/gpio/gpio{port}/value"));
+    value.ok().map(|value| crate::util::leading_number(&value) != 0)
+}

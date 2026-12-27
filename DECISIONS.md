@@ -142,3 +142,10 @@ Newest last. Each can be reversed on its own.
     Now the channels stay where they are until the calibration is done. The rest
     of the head tracker is compared with the C version, 90 seconds of movement.
     `host-tested`, `needs-hardware`. rc1 still has the fault.
+14. **Two small faults in settings and languages are gone in the Rust version.**
+    A missing language file crashed the app if that language was selected; now
+    the menu is English. The settings that are saved by the analog driver went to
+    `/mnt/app` in the emulator too; now they go to its own file.
+    "Reset settings" did nothing in the emulator; now it resets that file.
+    `host-tested`, `emulator-tested`.
+    rc1 has the first fault, but its package has all the files.

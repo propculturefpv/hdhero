@@ -595,7 +595,6 @@ pub const RTC6715_FREQ_STEP_MHZ: u32 = 2;
 pub const MIN_SCREEN_BRIGHTNESS: u32 = 0;
 pub const MAX_SCREEN_BRIGHTNESS: u32 = 12;
 pub const UART_PORTS: u32 = 4;
-pub const TRANSLATE_STRING_NUM: u32 = 384;
 pub const LANG_FOLDER: &[u8; 18] = b"/mnt/app/language\0";
 pub const MAX_pathLEN: u32 = 128;
 pub const LOCKFILE: &[u8; 16] = b"/tmp/record.pid\0";
@@ -20964,37 +20963,11 @@ pub const LANG_JAPANESE: lang_e = 4;
 pub const LANG_GERMAN: lang_e = 5;
 pub const LANG_END: lang_e = 6;
 pub type lang_e = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct translate_t {
-    pub in_english: *const ::core::ffi::c_char,
-    pub translate: *const ::core::ffi::c_char,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of translate_t"][::core::mem::size_of::<translate_t>() - 8usize];
-    ["Alignment of translate_t"][::core::mem::align_of::<translate_t>() - 4usize];
-    ["Offset of field: translate_t::in_english"][::core::mem::offset_of!(translate_t, in_english) - 0usize];
-    ["Offset of field: translate_t::translate"][::core::mem::offset_of!(translate_t, translate) - 4usize];
-};
-impl Default for translate_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
 unsafe extern "C" {
     pub fn language_init();
 }
 unsafe extern "C" {
     pub fn translate_string(str_: *const ::core::ffi::c_char, lang: lang_e) -> *const ::core::ffi::c_char;
-}
-unsafe extern "C" {
-    pub fn language_config() -> bool;
 }
 pub const MTYPE_NONE: GoggleMsgType_e = 0;
 pub const MTYPE_RECORD: GoggleMsgType_e = 1;

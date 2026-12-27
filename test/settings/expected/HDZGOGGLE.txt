@@ -1,0 +1,1434 @@
+== 0
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 1 0 1 1 1 0 8 10 4 3 0 0 6 40 0 0 8 1 39 28 25 39 28 25 0 120 0 0 0 0 0 0 0 1300 5 1 0 0 0 1 0 0 0 0 0 '' 'HDZero' 'MySSID' 'abcdefgh' 'MyPassword' 1 '192.168.2.122' '255.255.255.0' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 1 200 0 40 0 1 240 0 80 0 1 280 0 120 0 1 320 0 160 0 1 360 0 200 0 0 360 24 200 24 0 580 24 420 24 1 580 0 580 0 1 840 0 1000 0 1 880 0 1040 0 1 960 0 1120 0 1 920 0 1080 0 1 1040 0 1200 0 1 1000 0 1160 0 1 960 14 1120 14 1 170 50 170 50 1 270 50 270 50 1 370 50 370 50 2023 3 28 12 30 30 0 0 0 1 2 6 3 0 0 0 0 1600 2100 1
+[settings]
+file_version=1
+[fans]
+[source]
+[scan]
+[autoscan]
+[osd]
+is_visible=true
+[power]
+[record]
+[image]
+[ht]
+gyr_x=0
+gyr_y=0
+gyr_z=0
+gyr_cal_range_idx=1
+[elrs]
+[clock]
+[inputs]
+[wifi]
+ap_passwd=abcdefgh
+root_pw=abcdefgh
+[storage]
+[analog_rssi]
+[language]
+== 1
+ 1 0 4 0 5 5 0 0 4 0 4079 3700 1 2 0 6 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 0 0 0 0 0 7 7 0 0 6 40 30 0 8 1 28 5 219 236 6 56 0 0 0 12 6 16 0 0 0 1300 5 1 0 0 0 1 0 0 0 0 0 '-15' '-29' '-35' 'abcdefgh' '8' 0 '2' '15' '0x10' '25' 8 'abcdefgh' 0 2 0 0 1 0 0 0 0 0 1 200 0 4 3 0 0 0 80 9 1 16 0 120 8 1 320 0 160 0 0 360 10 200 12 0 360 0 156 8 0 8 29 420 4 0 580 0 580 0 0 840 0 1000 0 1 880 0 1040 10 1 960 0 1120 0 0 11 10 1080 0 1 1040 0 1200 0 1 1000 0 1160 4 0 0 14 1120 14 1 170 49 170 50 0 270 6 270 5 1 370 50 0 3 7 3 28 6 0 30 0 0 0 1 2 6 3 0 0 0 0 65525 2100 1
+0 0
+[settings]
+file_version=1
+[fans]
+auto=false
+right_speed=2887
+[source]
+analog_module=6
+analog_format=true
+analog_auto=7
+analog_ratio=222
+hdzero_band=3995
+scan_mode_initial=3604
+[scan]
+channel=234
+[autoscan]
+status=-35
+source=4
+load_from_boot=false
+[osd]
+embedded_mode=6
+startup_visibility=3534
+element_topfan_speed_show=false
+element_topfan_speed_pos_4_3_x=0
+element_latency_lock_pos_16_9_x=4
+element_latency_lock_pos_16_9_y=3
+element_vtx_temp_show=2
+element_vtx_temp_pos_4_3_x=true
+element_vtx_temp_pos_4_3_y=false
+element_vtx_temp_pos_16_9_y=9
+element_vrx_temp_pos_4_3_x=0x10
+element_vrx_temp_pos_16_9_y=8
+element_battery_low_pos_4_3_y=-13
+element_battery_low_pos_16_9_x=-8
+element_battery_voltage_show=-34
+element_battery_voltage_pos_4_3_y=10
+element_battery_voltage_pos_16_9_y=12
+element_clock_date_show=178
+element_clock_date_pos_4_3_y=true
+element_clock_date_pos_16_9_x=156
+element_clock_date_pos_16_9_y=8
+element_clock_time_pos_4_3_x=8
+element_clock_time_pos_4_3_y=29
+element_clock_time_pos_16_9_x=2900
+element_clock_time_pos_16_9_y=4
+element_channel_show=4
+element_sd_rec_show=1
+element_vlq_pos_16_9_y=3
+element_ant1_show=9
+element_ant1_pos_4_3_x=11
+element_ant1_pos_4_3_y=10
+element_ant2_pos_4_3_y=false
+element_ant2_pos_16_9_y=true
+element_ant3_pos_16_9_y=4
+element_goggle_temp_top_pos_4_3_y=49
+element_goggle_temp_left_show=7
+element_goggle_temp_left_pos_4_3_y=6
+element_goggle_temp_left_pos_16_9_y=5
+element_goggle_temp_right_pos_4_3_y=3031
+element_goggle_temp_right_pos_16_9_x=true
+element_goggle_temp_right_pos_16_9_y=3
+element_analog_rssi_bar_show=3
+element_analog_rssi_bar_pos_4_3_x="in quotes"
+element_analog_rssi_bar_pos_16_9_x=-31
+is_visible=true
+element_vlq_show=true
+element_vlq_pos_4_3_x=200
+element_vlq_pos_16_9_x=4
+element_vlq_pos_4_3_y=0
+[power]
+voltage_mv=4079
+voltage_gradual_mv=yes
+cell_count=6
+osd_display_mode=true
+power_ana_rx=-27
+[record]
+format_ts=false
+rc_mode=4
+vbr_quality=-8
+osd=126
+osd_subtitles=140
+audio=113
+audio_source=3114
+audio_volume=3775
+dvr_audio_volume_v2=false
+dvr_audio_volume=123
+live_audio_volume=12
+mic_gain=239
+linein_gain=12
+stop_delay_seconds=197
+rolling=11
+[image]
+brightness=5
+saturation=false
+contrast=7
+analog_brightness=28
+analog_saturation=5
+analog_contrast=-37
+hdzero_brightness=-20
+hdzero_saturation=6
+hdzero_contrast=56
+[ht]
+enable=3
+max_angle=false
+acc_y=12 words
+acc_z=6
+gyr_x=0x10
+gyr_cal_range_idx=3743
+alarm_state=8
+[elrs]
+enable=3263
+vtx_send_enable=true
+vtx_sent_osd=false
+vtx_sent_style=3944
+[clock]
+year=7
+month=-18
+day=0
+hour=6
+min=true
+sec=-13
+[inputs]
+roller=-13
+left_click=2834
+left_press=1
+[wifi]
+enable=8
+clientid=-15
+ap_ssid=-29
+ap_passwd=abcdefgh
+sta_ssid=-35
+sta_passwd=8
+dhcp=3
+ip_addr=2
+netmask=15
+gateway=0x10
+dns=25
+rf_channel=8
+root_pw=abcdefgh
+[storage]
+[analog_rssi]
+calib_min=-11
+[language]
+lang=8
+== 2
+ 6 0 5 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 0 0 0 0 0 1 1 0 8 10 4 7 0 0 0 15 30 0 5 1 39 11 0 176 11 0 1 120 10 0 7 0 10 0 2 1300 5 1 0 0 0 0 0 0 0 0 0 '3' 'HDZero' '0' 'abcdefgh' '2' 1 '192.168.2.122' '255.255.255.0' '192.168.2.1' '3491' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 1 3 0 6 6 1 240 0 80 0 1 0 0 198 0 1 5 0 16 0 0 360 7 0 0 0 360 0 200 24 0 2 24 420 24 0 580 0 580 0 1 97 0 3 0 1 93 9 12 21 1 960 12 1120 10 0 2 3 1080 0 1 5 0 1200 0 1 1000 0 1160 0 1 960 14 1120 14 1 0 50 170 50 1 270 50 270 50 0 9 50 370 50 189 3 28 12 7 30 0 0 0 0 2 0 3 0 0 0 0 0 7 1
+== 3
+ 1 0 4 1 5 5 0 0 1 0 3358 3700 1 0 0 6 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 1 0 0 0 7 4 7 7 0 0 6 40 0 0 8 1 2 12 11 39 0 25 0 12 8 0 0 24 10 24 0 1300 5 1 0 0 0 0 0 0 0 0 0 '' 'HDZero' '5' 'abcdefgh' '0x10' 0 '9' '6' 'true' '-38' 11 'abcdefgh' 0 2 0 2 1 0 160 0 0 0 0 0 0 40 0 0 240 0 80 0 0 219 0 120 0 0 12 0 160 0 1 3 0 0 0 0 360 24 200 0 0 580 0 420 24 0 1 5 4 0 1 177 0 9 0 1 880 0 1040 0 1 960 0 1120 0 0 920 12 1080 0 1 6 0 9 113 0 0 208 1160 0 1 960 0 1120 14 1 5 0 170 0 0 270 50 270 50 0 370 11 0 4 -38 4 6 10 30 10 0 0 5 1 6 6 3 0 0 0 0 0 12 1
+== 4
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 1 0 1 0 0 10 7 3 1 0 0 40 0 0 0 1 0 28 0 5 142 0 0 120 3 3267 -9 0 0 3199 0 1300 5 1 0 0 1 0 0 0 0 0 0 'true' 'HDZero' 'MySSID' 'abcdefgh' '9' 1 '192.168.2.122' 'false' '4' 'true' 11 'abcdefgh' 0 2 0 1 0 0 160 0 0 0 0 200 0 40 0 0 240 0 12 0 1 280 12 120 0 1 0 0 160 0 1 9 0 200 0 0 360 24 200 24 0 580 24 420 24 0 580 147 580 0 1 840 0 3 120 1 8 0 2 0 0 2 0 7 12 0 10 0 1080 0 1 1040 0 1200 116 0 1000 241 1160 0 0 960 16 1120 14 1 170 50 170 50 1 270 6 270 50 1 370 143 1 126 2023 3 28 12 30 30 0 0 0 10 2 6 11 0 0 0 0 65502 4112 1
+== 5
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 3 0 0 1 0 0 0 33 0 4 2 0 1 0 0 0 0 0 0 4 4 3 0 0 0 8 16 0 3 0 0 4 12 10 12 3 0 0 0 2914 0 24 0 0 0 1300 5 1 0 0 0 0 0 0 0 1 0 'false' 'HDZero' '4' 'abcdefgh' '3' 1 '242' '255.255.255.0' '192.168.2.1' '192.168.2.1' 4 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 1 4 11 40 0 0 3 0 80 0 0 280 0 120 0 0 320 5 5 0 1 62 0 132 0 0 6 24 10 0 0 580 12 0 24 1 72 4 16 0 0 0 0 30 6 1 880 6 1040 3 1 960 0 1120 0 0 0 0 6 169 1 1 0 60 0 1 9 0 1160 0 1 10 14 0 14 0 170 9 170 8 0 270 50 270 4 1 370 0 370 12 2023 3 28 12 30 0 0 0 0 1 3 6 8 0 0 0 0 0 2100 1
+== 6
+ 1 0 4 1 7 5 0 0 1 0 3500 3700 1 2 1 2 0 0 12 0 0 1 0 0 0 33 0 4 2 0 0 0 1 0 0 0 0 0 0 3 0 0 6 2 0 0 8 0 6 9 25 6 9 16 0 12 0 113 0 430 2 22 0 12 5 1 0 0 0 1 0 0 0 0 0 '0' 'HDZero' '-11' 'abcdefgh' '3395' 0 '192.168.2.122' '10' 'false' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 0 200 0 40 0 1 240 7 0 0 0 280 0 0 251 1 320 0 160 37 0 360 0 200 0 0 10 0 10 25 0 6 24 0 24 0 4 0 12 0 1 0 0 1000 0 1 1 0 0 0 1 1 0 1120 0 1 5 0 10 231 1 1040 0 162 0 0 1000 0 1160 0 0 6 14 1 14 0 9 50 170 50 1 270 50 270 50 1 370 50 370 131 -1 8 28 12 0 6 0 0 5 1 2 6 3 0 0 0 0 3715 11 1
+== 7
+ 1 0 4 0 5 5 0 0 0 0 4108 3700 1 2 0 2 0 1 7 0 0 1 0 0 0 33 0 5 2 0 1 0 1 1 0 0 4 8 4 3 0 0 6 0 0 0 8 1 60 28 25 0 0 0 0 120 0 0 -12 0 0 0 0 -12 5 1 0 0 1 0 0 0 0 0 0 '47' 'HDZero' '7' 'abcdefgh' 'MyPassword' 1 '192.168.2.122' '3634' '3771' '12 words' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 12 0 200 0 0 4 1 240 3 80 0 1 280 16 120 0 1 320 0 160 0 1 2 0 200 6 0 0 24 12 24 0 580 24 420 16 0 0 0 580 0 0 840 0 1000 0 0 880 0 1040 0 1 3 0 1120 0 1 9 0 3 1 1 1040 0 1200 0 0 1000 0 1160 4 1 960 10 1120 0 0 170 1 170 50 1 270 50 270 0 1 4 50 370 50 12 3 28 12 10 8 0 0 3 1 2 2 3 0 0 0 0 1600 2100 1
+== 8
+ 1 0 5 0 2 5 0 0 1 0 3500 3700 1 2 0 2 0 1 227 0 0 1 0 0 0 8 0 0 2 0 1 0 0 0 1 0 2 0 7 3 0 0 6 0 30 0 0 0 8 52 0 12 3 0 0 0 0 0 0 0 1 9 0 -21 5 1 0 0 0 0 0 0 0 0 0 '215' '8' 'MySSID' 'abcdefgh' '0' 1 '192.168.2.122' '7' '192.168.2.1' '2925' 11 'abcdefgh' 0 0 0 0 1 0 160 16 0 0 0 180 0 40 0 1 240 0 80 0 1 9 0 120 0 1 320 0 160 0 0 108 11 200 0 0 360 24 200 24 0 12 24 420 24 0 580 0 580 0 1 0 2 0 16 1 880 0 1040 8 0 960 0 1120 0 1 920 0 1080 0 1 1040 41 1200 4 0 1000 0 1160 0 0 960 100 1120 14 0 0 50 170 8 1 270 50 270 50 1 0 50 370 50 0 3 28 8 1 30 0 0 0 1 2 11 3 0 0 0 1 0 6 1
+== 9
+ 1 0 4 0 4 5 0 0 3 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 8 0 4 2 0 1 0 1 0 0 0 8 10 7 7 0 0 2 40 0 0 8 1 39 0 248 7 7 248 0 120 0 5 0 0 165 -5 0 1300 5 1 0 0 0 1 0 0 0 0 0 '11' 'false' 'MySSID' 'abcdefgh' '0' 0 '205' '9' '-13' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 160 0 6 0 1 200 0 2 10 1 240 0 80 0 0 0 0 4 182 0 320 0 160 0 1 0 0 3 0 0 360 24 4 24 0 580 24 420 24 1 0 0 580 12 0 0 0 1000 0 0 4 4 1040 11 1 960 12 3 0 1 920 0 12 0 1 1040 11 242 5 0 1000 0 1160 0 1 960 12 1120 10 1 170 50 0 50 0 270 50 182 50 1 370 0 370 0 -21 3 1 12 12 30 0 0 0 4 2 6 0 0 0 0 0 0 0 1
+== 10
+ 1 0 3 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 -9 0 0 1 0 0 0 33 0 4 2 0 1 0 0 0 0 0 0 10 4 0 0 0 6 40 0 0 8 4 0 1 11 11 28 0 0 1 -14 11 0 -27 -27 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 'true' 'HDZero' '3332' 'abcdefgh' '-3' 0 '192.168.2.122' '3319' '175' '4' 9 'abcdefgh' 0 2 0 0 1 0 12 0 0 0 0 200 0 40 0 1 0 0 118 0 1 280 2 120 0 1 6 0 0 0 0 360 6 0 4 0 360 24 200 24 0 580 24 12 24 0 580 0 0 0 1 7 0 1000 159 1 880 0 1040 1 1 960 12 0 0 1 920 0 1080 0 1 1040 0 9 0 1 10 0 1160 0 1 960 14 1120 171 1 170 50 170 50 1 4 102 2 12 1 370 50 370 50 31 3 28 0 30 30 0 0 0 1 0 6 0 0 0 0 0 1600 1 1
+== 11
+ 1 0 4 0 5 5 0 0 0 0 3500 3163 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 1 0 0 0 0 0 3 10 0 3 0 0 2 1 30 0 8 1 39 3 12 11 172 209 0 120 3865 0 8 8 5 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 '11' 'true' 'yes' 'abcdefgh' 'MyPassword' 0 'false' '3381' '12 words' '-6' 11 'abcdefgh' 0 2 0 0 1 0 160 11 0 3 1 200 12 91 0 0 31 0 80 0 1 0 0 120 0 1 320 4 115 196 1 0 0 0 112 0 360 24 200 7 0 0 7 420 134 0 580 4 16 0 0 10 0 6 4 1 7 0 1040 0 1 960 0 1120 0 1 920 0 1080 0 1 1040 0 1200 0 1 1000 0 167 0 1 4 14 1120 14 0 170 50 8 50 1 270 50 270 50 1 10 3 370 50 2023 3 28 12 52 11 0 1 0 11 2 6 3 0 0 0 0 0 65520 1
+== 12
+ 1 0 4 1 5 5 0 2 1 0 3500 3700 1 0 0 2 0 1 107 0 0 1 0 0 0 10 0 4 2 0 0 0 0 1 0 0 4 0 5 7 0 0 6 0 2 0 0 1 104 28 25 104 148 238 0 9 0 0 137 0 0 7 0 2846 5 1 0 0 0 1 0 0 0 0 0 '' '12' 'MySSID' 'abcdefgh' 'MyPassword' 0 '7' 'true' '192.168.2.1' '74' 11 'abcdefgh' 0 2 0 0 1 1 11 0 0 0 0 200 0 40 0 0 0 0 8 0 0 12 10 3 0 0 320 0 160 0 0 360 0 200 0 0 0 24 200 24 0 580 7 2 24 1 0 12 0 0 0 0 0 5 0 0 880 1 0 27 1 0 0 1120 0 0 118 0 0 0 1 1040 0 0 5 0 1000 203 1160 0 0 185 14 1120 0 0 0 50 12 50 1 25 1 270 50 1 0 50 9 50 6 3 28 0 30 3 0 0 0 1 2 6 3 0 0 0 0 1600 165 1
+== 13
+ 2 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 9 0 0 1 0 0 0 33 1 0 2 0 0 0 1 1 0 0 7 0 7 0 0 0 6 40 30 0 4 1 224 197 1 230 208 0 0 120 1 0 -28 0 0 0 0 1300 5 1 0 0 0 0 0 1 0 0 0 '-31' '0' '17' 'abcdefgh' 'true' 1 '192.168.2.122' '2993' '3306' '155' 7 'abcdefgh' 0 2 0 0 1 1 6 3 0 0 1 5 0 40 0 1 10 0 80 0 1 280 0 120 0 1 320 3 12 0 1 360 0 200 177 0 0 24 16 75 0 580 24 8 24 1 580 0 11 0 0 1 0 0 0 1 880 2 0 0 0 960 3 9 0 0 9 0 1080 0 1 0 5 1200 75 1 1000 0 8 0 1 960 247 1120 14 1 170 12 0 0 0 270 4 8 50 0 11 50 370 50 -13 3 2 11 30 0 0 0 0 1 0 6 5 0 0 0 0 4 3 1
+== 14
+ 1 0 4 0 5 5 0 0 0 0 3500 3700 1 0 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 0 1 0 8 5 4 7 0 0 9 40 0 0 8 1 39 55 1 237 75 6 0 0 0 5 0 0 -27 12 0 1300 5 1 0 0 0 1 0 0 0 0 0 '-9' 'HDZero' '0' 'abcdefgh' '91' 1 '192.168.2.122' '-27' '148' '192.168.2.1' 11 'abcdefgh' 0 2 0 1 0 0 160 8 0 0 1 200 0 10 0 0 240 0 12 0 1 9 7 4 0 0 320 2 160 2 1 360 10 200 0 0 360 125 0 24 0 580 24 420 24 0 580 0 580 0 1 840 101 3 0 1 880 0 1040 5 0 960 0 0 0 1 920 0 1080 1 1 1040 0 1200 0 0 1000 0 1160 0 1 12 14 1120 14 1 0 0 170 8 0 270 50 270 5 0 2 0 370 50 2023 3 28 4 30 6 0 0 0 11 2 0 3 0 0 0 0 1600 2100 1
+== 15
+ 1 0 4 1 6 5 0 0 0 1 3500 3700 1 2 0 2 0 1 0 0 0 0 0 0 0 33 0 4 2 0 0 0 1 1 1 0 0 0 7 3 0 0 2 40 9 0 8 1 1 235 0 1 28 25 1 120 0 0 12 0 3 4 0 1300 5 1 0 0 0 0 0 0 0 0 0 '-3' 'HDZero' '3' 'abcdefgh' 'MyPassword' 1 '192.168.2.122' '255.255.255.0' '9' '192.168.2.1' 4 'abcdefgh' 0 2 0 0 1 0 160 0 0 5 0 200 0 0 0 1 4 3 9 0 1 280 0 120 0 1 320 0 160 0 0 360 8 6 2 0 360 24 200 24 0 580 9 420 35 1 0 0 16 0 0 840 0 7 0 0 12 0 1040 9 0 960 213 5 0 0 920 0 1080 4 0 1040 8 1200 0 0 1000 0 6 0 0 960 5 1120 14 1 170 50 170 8 1 219 0 270 50 1 2 50 370 50 0 3 28 12 5 30 0 2 0 1 2 6 3 0 0 0 0 0 2100 1
+== 16
+ 3 0 4 1 6 5 0 0 1 0 3500 3700 1 2 0 2 0 1 -36 0 0 1 0 0 0 33 1 0 2 0 0 1 0 0 0 0 0 10 7 0 2 0 6 40 30 0 8 1 4 0 25 21 0 25 0 4 0 3471 115 0 -21 214 0 -22 5 1 0 0 0 1 1 0 0 0 0 '35' 'HDZero' '-5' 'abcdefgh' '4055' 0 '2' '2' 'false' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 0 0 0 3 1 200 0 40 0 1 240 0 80 240 1 6 0 5 0 1 320 9 160 0 0 360 0 200 0 0 360 8 200 24 0 580 24 420 24 0 580 3 3 0 0 840 0 1000 0 1 880 0 1040 0 1 0 0 1120 0 0 920 0 1080 0 0 0 0 1200 10 0 12 0 1160 0 1 960 14 11 10 1 170 50 148 50 0 270 50 16 1 0 370 50 8 50 2023 10 28 6 30 30 0 0 0 1 11 8 0 0 0 0 0 65507 10 1
+[settings]
+file_version=1
+[fans]
+auto=true
+top_speed=201
+left_speed=6
+right_speed=
+[source]
+analog_module=9
+analog_format=5
+analog_auto=-22
+hdzero_band=8
+hdzero_bw=0
+analog_channel=230
+auto_protocol_detect=true
+analog_scan_band=0
+[scan]
+channel=3
+[autoscan]
+status=-8
+last_source=-19
+load_from_boot=2
+[osd]
+orbit=6
+startup_visibility=0
+element_topfan_speed_pos_4_3_x=true
+element_topfan_speed_pos_16_9_y=3
+element_latency_lock_pos_16_9_y=true
+element_vtx_temp_pos_4_3_x=3244
+element_vtx_temp_pos_16_9_y=240
+element_vrx_temp_pos_4_3_x=6
+element_vrx_temp_pos_4_3_y=4249
+element_vrx_temp_pos_16_9_x=5
+element_battery_low_pos_4_3_y=9
+element_battery_low_pos_16_9_y=true
+element_battery_voltage_show=7
+element_clock_date_show=-3
+element_clock_date_pos_4_3_y=8
+element_clock_time_show=134
+element_clock_time_pos_4_3_x=3203
+element_clock_time_pos_16_9_x=-15
+element_channel_show=10
+element_channel_pos_4_3_y=3
+element_channel_pos_16_9_x=3
+element_sd_rec_show=2878
+element_sd_rec_pos_16_9_y=true
+element_ant0_pos_4_3_x=0
+element_ant0_pos_16_9_y=-35
+element_ant1_show=3701
+element_ant1_pos_4_3_x=3823
+element_ant2_show=203
+element_ant2_pos_4_3_x=true
+element_ant2_pos_16_9_y=10
+element_ant3_show=3814
+element_ant3_pos_4_3_x=12 words
+element_goggle_temp_top_pos_16_9_x=148
+element_goggle_temp_left_show="in quotes"
+element_goggle_temp_left_pos_4_3_x=-39
+element_goggle_temp_left_pos_16_9_x=0x10
+element_goggle_temp_left_pos_16_9_y=1
+element_goggle_temp_right_show=114
+element_goggle_temp_right_pos_16_9_x=8
+element_analog_rssi_bar_show=true
+element_analog_rssi_bar_pos_4_3_x=
+element_analog_rssi_bar_pos_16_9_x=11
+element_analog_rssi_bar_pos_16_9_y=10
+is_visible=true
+[power]
+voltage_mv=7
+voltage_gradual_mv=false
+warning_type=4
+cell_count_mode=217
+external_analog_power_auto=
+calibration_offset_mv=-36
+[record]
+mode_manual=8
+format_ts=-9
+bitrate_scale=1
+rc_mode=4015
+osd=false
+osd_subtitles=-13
+audio=9
+audio_source=true
+audio_volume=3441
+dvr_audio_volume_v2="in quotes"
+dvr_audio_volume=false
+mic_gain=2770
+linein_gain=yes
+naming=2
+stop_delay_seconds=214
+[image]
+oled=3284
+auto_off=7
+brightness=2837
+saturation=true
+analog_brightness=4
+analog_saturation=false
+[ht]
+enable=12
+max_angle=4
+acc_x=true
+acc_y=3471
+acc_z=115
+gyr_y=-21
+gyr_z=214
+gyr_cal_range_idx=3801
+alarm_state=3110
+alarm_angle=-22
+[elrs]
+enable=3857
+auto_send_vtx=true
+vtx_sent_osd=-37
+[clock]
+month=10
+day=3185
+hour=6
+format=true
+[inputs]
+roller=8
+left_press=3335
+right_click=11
+right_press=8
+right_double_click=0
+[wifi]
+enable=0
+clientid=35
+ap_passwd=abcdefgh
+sta_ssid=-5
+sta_passwd=4055
+dhcp=111
+ip_addr=2
+netmask=2
+gateway=false
+rf_channel=false
+root_pw=abcdefgh
+ssh=2
+[storage]
+logging=7
+[analog_rssi]
+calib_min=-29
+calib_max=10
+[language]
+lang=7
+== 17
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 35 0 0 0 0 0 0 33 0 4 2 0 0 1 0 0 1 0 0 10 7 3 0 0 6 40 11 0 8 1 39 8 8 0 115 8 0 203 0 11 8 141 0 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 '' '12 words' 'MySSID' 'abcdefgh' 'MyPassword' 0 '3327' '-23' '-17' '3955' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 0 200 0 3 0 0 240 0 80 0 0 125 0 0 2 1 320 4 160 0 0 360 0 10 0 0 0 24 0 24 0 580 24 420 24 1 580 0 2 0 1 840 0 156 0 1 880 0 1040 0 0 960 9 8 197 0 12 0 9 0 1 1040 0 1200 0 1 1000 0 1160 0 1 960 0 1120 14 0 170 50 170 5 1 1 0 0 64 1 370 50 12 50 0 3 28 12 2 30 0 0 0 0 2 0 3 0 0 0 5 4 2100 1
+[settings]
+file_version=1
+[fans]
+auto=-31
+top_speed=-28
+left_speed=11
+right_speed=-20
+[source]
+analog_module=4
+analog_auto=false
+analog_ratio=
+hdzero_band=2
+analog_scan_band=3757
+[scan]
+channel=yes
+[autoscan]
+load_from_boot=247
+[osd]
+embedded_mode=-17
+is_visible=true
+element_topfan_speed_pos_16_9_y=4254
+element_latency_lock_show=3699
+element_latency_lock_pos_16_9_x=3
+element_latency_lock_pos_16_9_y=-29
+element_vtx_temp_show=0
+element_vtx_temp_pos_4_3_y=true
+element_vrx_temp_show=245
+element_vrx_temp_pos_4_3_x=125
+element_vrx_temp_pos_4_3_y=-38
+element_vrx_temp_pos_16_9_x=true
+element_vrx_temp_pos_16_9_y=2
+element_battery_low_pos_4_3_y=4
+element_battery_voltage_show=123
+element_battery_voltage_pos_4_3_x=-6
+element_battery_voltage_pos_16_9_x=10
+element_battery_voltage_pos_16_9_y=0
+element_clock_date_show=3887
+element_clock_date_pos_4_3_x=false
+element_clock_date_pos_4_3_y=-7
+element_clock_date_pos_16_9_x=yes
+element_clock_time_show=-7
+element_clock_time_pos_4_3_x=3626
+element_channel_pos_16_9_x=2
+element_sd_rec_pos_16_9_x=156
+element_ant0_show=false
+element_ant0_pos_4_3_y=9
+element_ant0_pos_16_9_x=8
+element_ant0_pos_16_9_y=197
+element_ant1_show=0x10
+element_ant1_pos_4_3_x=12
+element_ant1_pos_16_9_x=9
+element_ant2_pos_16_9_y=0
+element_ant3_pos_4_3_y=false
+element_goggle_temp_top_show=194
+element_goggle_temp_top_pos_16_9_x=3213
+element_goggle_temp_top_pos_16_9_y=5
+element_goggle_temp_left_pos_4_3_x=1
+element_goggle_temp_left_pos_4_3_y=false
+element_goggle_temp_left_pos_16_9_x=true
+element_goggle_temp_left_pos_16_9_y=64
+element_goggle_temp_right_pos_4_3_x=3657
+element_goggle_temp_right_pos_4_3_y=-37
+element_goggle_temp_right_pos_16_9_x=12
+element_analog_rssi_bar_pos_4_3_y=true
+[power]
+voltage_mv=12
+cell_count_mode=true
+cell_count=true
+osd_display_mode=11
+power_ana_rx=5
+external_analog_power_auto=175
+calibration_offset_mv=35
+[record]
+mode_manual=-23
+format_ts=false
+bitrate_scale=1
+rc_mode=true
+vbr_max_qp=2975
+osd=-14
+osd_subtitles=3249
+audio_source=-4
+dvr_audio_volume=false
+mic_gain=10
+stop_delay_seconds=11
+rolling=-39
+[image]
+auto_off=3905
+saturation=115
+analog_saturation=8
+analog_contrast=8
+hdzero_brightness=yes
+hdzero_contrast=8
+[ht]
+enable=1
+max_angle=203
+acc_y=11
+acc_z=8
+gyr_x=141
+gyr_z=true
+gyr_cal_range_idx=6
+[elrs]
+enable=2
+vtx_send_enable=100
+vtx_sent_osd=true
+vtx_sent_style=2798
+[clock]
+year=yes
+month=false
+day=100
+min=2
+format=7
+[inputs]
+roller=true
+left_click=-38
+left_press=yes
+right_press=false
+right_double_click=3413
+[wifi]
+enable=3785
+mode=true
+ap_ssid=12 words
+ap_passwd=abcdefgh
+dhcp=-35
+ip_addr=3327
+netmask=-23
+gateway=-17
+dns=3955
+root_pw=abcdefgh
+[storage]
+[analog_rssi]
+calib_min=4
+[language]
+lang=5
+== 18
+ 1 0 4 1 4 5 0 3 0 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 0 0 0 0 0 0 1 2 8 10 7 3 0 0 6 40 0 0 9 1 7 9 149 237 0 10 0 12 0 5 4220 -28 50 0 0 0 5 1 0 0 0 0 0 0 0 0 0 'false' '-3' '10' 'abcdefgh' '113' 0 '4' '255.255.255.0' '7' '192.168.2.1' 12 'abcdefgh' 0 2 0 0 1 0 160 12 0 10 0 200 1 12 3 0 240 0 80 0 1 280 111 7 0 1 320 0 0 0 1 360 0 200 0 0 10 24 200 24 0 0 24 420 24 1 0 0 580 0 1 840 0 1000 0 1 880 1 1040 1 0 960 0 179 12 1 920 0 4 0 1 27 176 6 0 0 1000 0 1160 0 0 960 14 1120 14 0 0 57 170 50 1 12 50 150 0 0 370 50 370 50 3 3 28 4 30 12 0 1 0 1 9 6 3 0 0 0 0 3971 111 1
+== 19
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 0 -7 0 0 1 0 0 0 33 0 4 2 0 1 0 1 0 1 0 8 5 4 0 0 0 0 12 30 0 8 1 15 0 12 0 249 146 0 6 126 0 0 0 0 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 'true' 'HDZero' 'MySSID' 'abcdefgh' '102' 0 '9' '255.255.255.0' '4085' '11' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 1 10 1 40 0 0 240 0 80 0 1 7 0 120 109 0 320 4 160 4 1 360 0 0 0 0 360 24 6 24 0 580 24 420 24 0 0 226 580 0 1 840 0 1000 58 0 880 0 1040 0 1 11 0 1120 0 1 0 0 1080 0 1 1040 0 1200 0 0 0 0 131 0 0 960 14 1120 196 0 170 50 170 50 1 270 0 270 50 1 10 50 0 50 -31 3 28 12 30 0 0 0 0 1 2 3 3 0 0 0 3 12 2100 1
+== 20
+ 4 0 4 0 5 5 0 3 1 0 3500 3700 1 2 0 2 0 0 0 0 0 1 0 0 0 33 0 0 2 0 0 0 0 0 0 0 2 0 4 0 0 0 0 40 30 0 8 1 76 5 11 0 5 140 0 120 3861 170 4 20 6628 20 0 0 5 1 0 0 0 1 0 0 0 0 0 'true' '10' 'MySSID' 'abcdefgh' '' 0 '-18' 'in quotes' '4232' '3138' 11 'abcdefgh' 1 2 0 0 1 0 16 0 0 0 0 200 0 40 3 0 240 0 16 0 1 280 0 120 0 1 320 0 160 0 0 360 0 0 0 0 12 24 0 2 0 580 24 420 8 0 580 0 580 0 1 840 5 1000 0 0 880 0 1040 0 0 241 10 1120 168 1 920 51 1080 0 0 0 0 1200 0 0 1000 0 1160 0 0 0 14 0 14 1 9 50 0 3 1 270 0 270 0 1 0 50 370 50 0 2 3 1 30 30 1 0 3 0 8 6 3 0 0 0 0 1600 2100 1
+== 21
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 0 -34 0 0 1 0 0 0 33 0 1 2 0 1 0 0 1 1 0 8 4 4 0 2 0 6 40 30 0 8 1 39 6 225 39 11 1 0 120 10 236 0 18 8 0 0 3080 5 1 0 0 0 0 0 0 0 0 0 '1' 'HDZero' '1' 'abcdefgh' '7' 0 '165' '-4' '192.168.2.1' '126' 11 'abcdefgh' 0 2 0 0 1 1 160 12 0 12 0 11 0 0 1 0 240 0 0 0 1 280 0 120 0 1 12 0 1 0 0 360 0 9 5 0 360 0 200 9 0 580 24 0 24 1 580 0 1 0 0 840 0 1000 0 1 880 0 1040 4 0 2 0 1120 0 0 920 0 1 82 1 1040 0 2 0 1 1000 0 1160 1 0 12 14 1120 14 1 170 3 170 50 1 270 50 270 4 0 9 7 370 50 3543 9 28 12 30 2 0 0 0 1 2 6 3 0 0 0 0 0 2 1
+0 0
+== 22
+ 3 0 4 0 5 3 0 0 1 0 3500 3700 1 2 0 2 0 0 0 0 0 1 0 0 0 33 0 0 2 0 0 0 0 0 0 1 8 2 0 0 0 0 6 0 0 0 8 0 0 28 11 235 28 0 0 6 16 0 10 0 0 -3 0 16 5 1 0 0 0 1 1 0 0 0 0 '' 'HDZero' '12' 'abcdefgh' 'MyPassword' 0 '-2' '255.255.255.0' '9' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 4 0 7 0 0 200 0 40 5 0 240 0 80 0 0 280 12 11 0 1 320 0 2 231 0 360 0 200 0 0 360 0 10 24 0 580 24 420 8 0 580 0 157 11 1 840 0 1000 0 0 233 0 0 0 1 960 0 1120 0 0 920 0 1080 0 1 1040 1 4 0 0 1000 0 7 0 0 960 2 18 14 0 170 50 170 253 1 270 50 68 50 0 370 50 370 50 4246 3 28 12 30 30 1 0 0 6 2 6 3 0 0 0 0 0 6 1
+== 23
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 1 0 0 1 1 0 0 33 0 0 2 0 0 0 0 0 1 0 3 10 4 0 0 0 6 40 0 0 8 0 0 222 6 12 1 57 0 0 179 0 10 7430 0 2 0 3231 5 1 0 0 0 0 0 0 0 0 0 '' 'false' '3' 'abcdefgh' '12' 1 '114' '-33' '9' '11' 5 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 0 200 0 40 0 0 0 0 80 83 1 0 0 120 0 0 320 0 160 0 1 1 0 200 0 1 360 0 139 24 0 10 24 420 24 1 0 0 580 12 0 840 0 3 2 1 12 16 1040 0 1 960 0 12 1 1 920 0 1080 0 0 1040 0 1200 0 0 1000 0 11 0 1 960 14 1120 14 0 170 50 0 50 0 270 7 6 50 1 370 50 370 4 12 3 28 8 30 30 0 0 0 1 0 6 3 0 0 0 0 0 0 1
+== 24
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 4 0 0 1 0 0 0 33 0 4 2 0 1 0 0 0 0 0 0 0 0 1 0 0 6 40 16 0 0 2 39 5 25 39 5 25 0 120 10 0 0 0 88 0 0 -4 5 1 0 0 0 0 0 0 0 0 0 '7' '-6' '10' 'abcdefgh' 'MyPassword' 0 '-22' '46' 'false' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 6 100 237 0 1 200 0 40 0 1 240 0 80 8 0 280 0 120 0 0 320 0 160 0 0 360 0 0 0 0 12 24 200 24 0 0 24 65 24 0 0 0 0 0 1 840 0 0 24 0 880 8 12 4 0 960 0 1120 0 0 0 0 1080 0 1 1040 2 3 0 1 84 44 0 228 1 960 14 0 14 0 170 50 170 50 0 270 50 270 50 1 370 247 0 50 2023 10 3 12 30 30 0 0 2 3 2 6 0 0 0 0 0 2 2100 1
+== 25
+ 1 0 4 0 5 5 0 0 1 1 3500 3952 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 0 0 1 0 1 1 0 0 1 10 4 7 0 0 6 11 30 0 8 1 7 0 25 5 193 12 0 215 0 4 4039 0 8296 0 0 1 5 1 0 0 0 0 0 0 0 0 0 '' '9' '2834' 'abcdefgh' 'MyPassword' 0 '-38' '255.255.255.0' '12 words' '1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 0 200 0 40 113 1 5 0 80 0 0 12 0 3 9 1 320 0 2 0 0 360 0 200 12 0 360 24 201 24 0 580 24 420 0 0 580 0 580 0 1 840 0 0 0 1 880 0 1040 0 0 960 5 11 0 0 0 0 1080 0 0 1040 0 142 202 1 0 0 0 0 0 12 14 0 14 0 170 219 170 2 0 270 50 270 50 1 370 50 370 10 -21 3 28 8 30 30 0 0 0 1 2 6 8 0 0 0 0 1600 65521 1
+== 26
+ 1 0 2 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 1 0 1 0 0 0 8 10 7 3 0 0 6 16 0 0 8 0 12 0 243 243 222 2 0 2 74 0 3 49 12 0 0 0 5 1 0 0 0 0 0 0 0 0 0 '0' '0' 'MySSID' 'abcdefgh' 'true' 0 '192.168.2.122' '4' 'true' '74' 11 'abcdefgh' 0 0 0 0 1 0 160 0 0 0 0 3 0 40 12 1 4 0 80 0 1 280 0 32 0 1 320 0 0 4 1 12 0 200 0 1 360 8 200 24 0 580 24 420 24 1 580 0 580 0 0 840 0 0 0 1 880 0 1040 0 1 239 0 1120 5 0 119 6 1080 248 0 1040 0 1200 0 1 10 0 12 12 1 9 14 2 14 0 170 50 10 50 0 270 50 0 50 1 370 50 370 50 2023 3 28 12 0 30 0 0 0 1 0 0 3 0 0 0 0 1600 2100 1
+== 27
+ 3 0 4 0 5 5 0 0 1 0 3500 3700 1 0 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 1 1 0 0 5 10 7 0 0 0 0 40 0 0 8 0 0 0 232 0 123 82 0 0 11 0 1 0 0 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 '3362' 'HDZero' '1' 'abcdefgh' '7' 0 '252' '10' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 1 0 1 160 45 0 0 0 200 0 40 0 0 223 6 80 5 0 280 5 120 0 1 214 0 160 0 0 0 1 181 0 0 360 8 200 24 0 7 11 420 0 1 580 0 580 0 0 840 0 1000 0 0 4 0 0 0 0 960 0 1120 0 1 12 0 0 0 1 0 0 12 0 0 8 0 1160 0 1 960 0 1120 14 1 1 50 170 50 1 270 0 270 10 1 370 50 10 50 0 3 28 6 30 30 0 0 0 1 2 6 10 0 0 0 0 1600 0 1
+== 28
+ 1 0 4 1 5 5 0 0 0 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 12 0 4 2 0 0 0 0 1 1 0 0 0 0 3 0 0 6 23 0 0 8 1 0 88 139 195 27 0 0 5 0 7 2 12 8158 0 0 1300 5 1 0 0 1 0 0 0 0 0 0 '2816' '-28' '6' 'abcdefgh' '-34' 1 '192.168.2.122' '3' 'false' 'yes' 7 'abcdefgh' 0 2 0 0 1 1 160 0 2 0 1 6 9 11 0 0 240 5 80 0 0 280 0 5 0 0 16 0 160 0 1 360 0 200 5 0 360 24 200 24 0 580 24 420 24 1 580 0 580 0 1 840 0 1000 0 1 0 0 1040 0 0 0 5 1 10 1 10 9 1080 3 1 1040 0 10 8 1 1000 0 12 0 0 11 0 1120 14 0 0 50 170 50 1 270 4 270 0 1 10 50 103 4 2023 3 28 12 0 30 0 0 0 1 2 6 3 0 0 0 0 65530 8 1
+== 29
+ 1 0 4 1 7 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 1 4 2 0 1 0 1 1 0 0 0 0 6 7 0 0 9 40 30 0 8 1 10 91 51 7 241 144 0 120 0 0 0 1 0 8 0 2 5 1 0 0 0 1 0 0 0 0 0 '2' '3446' '3' 'abcdefgh' '3585' 0 '5' '3350' '192.168.2.1' 'in quotes' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 10 1 196 0 40 0 0 0 0 7 0 1 280 0 0 0 0 320 11 160 0 0 360 0 200 10 0 360 24 200 0 0 580 147 420 0 1 580 0 7 0 0 5 7 1000 0 1 880 0 1040 0 0 960 0 1120 0 0 0 174 1080 0 1 1040 0 8 6 1 1000 0 1160 6 1 7 3 140 14 0 170 50 16 50 0 6 50 270 50 0 0 50 370 50 2023 3 28 12 30 30 0 0 0 1 2 6 3 0 0 0 0 3471 65503 1
+== 30
+ 1 0 4 1 5 2 0 0 1 0 3500 3700 1 0 0 2 1 1 12 0 0 1 0 0 0 11 0 0 2 0 0 0 0 1 0 0 8 0 7 7 0 0 9 12 0 0 8 0 11 0 7 39 63 235 1 120 0 0 0 0 0 0 0 -31 5 1 0 0 0 0 0 0 0 0 0 '' '12 words' 'MySSID' 'abcdefgh' '-19' 0 '192.168.2.122' '255.255.255.0' '9' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 0 200 0 40 0 0 240 0 0 0 1 280 0 3 9 1 320 2 145 8 0 360 7 200 0 0 8 24 9 24 0 580 24 420 24 1 580 0 580 0 1 840 68 163 0 0 880 6 1040 240 0 0 9 1120 0 0 920 0 9 0 0 1040 1 1200 0 0 1000 0 1160 0 1 0 12 2 224 0 6 16 170 50 0 270 50 270 50 1 370 50 4 191 11 2 28 11 30 10 0 0 0 0 2 6 3 0 0 0 0 4 6 1
+== 31
+ 1 0 4 1 5 5 0 0 0 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 0 0 1 0 0 1 1 0 8 0 4 7 0 0 6 0 0 0 8 1 220 10 252 0 0 252 0 26 2729 11 118 0 4 -7 2 -35 5 1 0 0 0 1 0 0 0 0 0 '' '9' 'MySSID' 'abcdefgh' 'MyPassword' 0 'false' '1' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 0 200 0 40 249 0 240 12 80 0 1 280 0 120 0 0 320 0 160 205 0 6 0 200 0 0 7 24 0 24 0 580 24 420 0 0 580 8 16 0 0 840 8 1000 0 1 0 0 1040 0 0 960 0 1120 0 1 920 0 1080 0 1 9 0 1200 0 0 3 196 1 35 0 960 14 5 14 0 148 16 170 5 1 0 50 270 0 1 370 50 3 50 12 3 28 11 0 4 0 0 0 1 0 6 3 0 0 0 0 42 3183 1
+== 32
+ 1 0 4 1 5 5 0 0 1 0 3500 3652 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 1 0 0 0 1 0 4 0 4 0 0 0 6 40 0 1 8 1 230 12 153 230 0 6 0 120 0 0 0 0 0 0 0 2903 5 1 0 0 0 0 0 0 0 0 0 '3171' 'HDZero' 'yes' 'abcdefgh' 'MyPassword' 1 '192.168.2.122' '-5' '192.168.2.1' 'false' 11 'abcdefgh' 0 1 0 0 1 1 160 0 0 0 0 200 0 40 0 1 241 0 80 0 1 2 0 13 0 1 320 5 0 0 0 360 16 200 0 0 4 24 200 24 0 580 24 420 0 1 580 0 580 3 1 840 0 1000 0 1 0 8 1040 2 0 0 0 1120 0 0 920 10 1080 0 0 0 12 1200 0 0 0 0 1160 0 0 960 7 1120 48 1 10 50 16 50 1 270 50 270 50 0 370 182 370 50 0 3 28 12 30 30 0 0 11 1 0 0 3 0 0 0 0 11 3119 1
+[settings]
+file_version=1
+[fans]
+left_speed=10
+[source]
+analog_module=false
+analog_format=12
+analog_channel=-7
+auto_protocol_detect=180
+analog_scan_band=52
+[scan]
+channel=-36
+[autoscan]
+status=3
+load_from_boot=1
+[osd]
+orbit=1
+embedded_mode=12
+startup_visibility=5
+element_topfan_speed_show=true
+element_topfan_speed_pos_16_9_y=-18
+element_latency_lock_show=false
+element_vtx_temp_pos_4_3_x=241
+element_vtx_temp_pos_16_9_y=0
+element_vrx_temp_pos_4_3_x=2
+element_vrx_temp_pos_16_9_x=13
+element_battery_low_pos_4_3_x=-21
+element_battery_low_pos_4_3_y=5
+element_battery_low_pos_16_9_x=true
+element_battery_low_pos_16_9_y=true
+element_battery_voltage_show=6
+element_battery_voltage_pos_4_3_y=0x10
+element_battery_voltage_pos_16_9_y=-23
+element_clock_date_show=false
+element_clock_date_pos_4_3_x=4
+element_clock_time_pos_4_3_y=4117
+element_clock_time_pos_16_9_x=3377
+element_clock_time_pos_16_9_y=false
+element_channel_pos_4_3_y=-25
+element_channel_pos_16_9_y=3
+element_vlq_pos_4_3_x=true
+element_vlq_pos_4_3_y=8
+element_vlq_pos_16_9_y=2
+element_ant0_show=3122
+element_ant0_pos_4_3_x=yes
+element_ant0_pos_16_9_x=3767
+element_ant1_show=40
+element_ant1_pos_4_3_x=3053
+element_ant1_pos_4_3_y=10
+element_ant1_pos_16_9_y=true
+element_ant2_show=
+element_ant2_pos_4_3_x=true
+element_ant2_pos_4_3_y=12 words
+element_ant2_pos_16_9_y=false
+element_ant3_show=4231
+element_ant3_pos_4_3_x="in quotes"
+element_ant3_pos_4_3_y=3414
+element_ant3_pos_16_9_y=-38
+element_goggle_temp_top_show=true
+element_goggle_temp_top_pos_4_3_x=10
+element_goggle_temp_top_pos_16_9_x=0x10
+element_goggle_temp_right_show=12
+element_goggle_temp_right_pos_4_3_x=-21
+element_goggle_temp_right_pos_4_3_y=182
+element_analog_rssi_bar_show=12
+element_analog_rssi_bar_pos_4_3_y=7
+element_analog_rssi_bar_pos_16_9_x=4272
+element_analog_rssi_bar_pos_16_9_y=48
+is_visible=true
+[power]
+voltage_mv=yes
+voltage_gradual_mv=3652
+warning_type=129
+cell_count_mode=7
+cell_count=true
+osd_display_mode=false
+power_ana_rx=10
+[record]
+mode_manual=10
+bitrate_scale=true
+rc_mode=10
+vbr_quality=117
+osd=133
+osd_subtitles="in quotes"
+audio_volume=3
+dvr_audio_volume_v2=4
+dvr_audio_volume=11
+live_audio_volume=false
+linein_gain=false
+rolling=true
+[image]
+brightness=-26
+saturation=7
+contrast=6
+analog_saturation=12
+analog_contrast=4249
+hdzero_saturation="in quotes"
+[ht]
+gyr_z=0
+gyr_cal_range_idx=1
+alarm_state="in quotes"
+alarm_angle=2903
+gyr_x=0
+gyr_y=0
+[elrs]
+enable=2
+vtx_send_enable=false
+auto_send_vtx=false
+vtx_sent_osd=true
+vtx_sent_style=70
+[clock]
+year=false
+day=-26
+format=7
+[inputs]
+left_click=11
+right_click="in quotes"
+right_press="in quotes"
+[wifi]
+enable=5
+clientid=3171
+ap_passwd=abcdefgh
+sta_ssid=yes
+netmask=-5
+dns=false
+rf_channel=2980
+root_pw=abcdefgh
+ssh=10
+[storage]
+logging=4
+[analog_rssi]
+calib_min=11
+calib_max=3119
+[language]
+lang=
+== 33
+ 1 0 4 0 5 5 0 0 1 0 3500 2872 1 2 0 6 0 1 1 0 0 1 0 0 0 33 1 4 2 0 1 1 1 1 1 0 8 10 0 7 0 0 6 40 30 0 8 3 39 0 9 12 10 196 1 120 7 10 1 16 12 0 0 -19 5 1 0 0 0 0 0 0 0 0 0 '' '8' 'MySSID' 'abcdefgh' 'true' 0 '192.168.2.122' 'false' '8' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 0 0 0 69 0 0 0 0 80 0 1 280 5 120 0 0 12 0 160 0 0 360 0 12 0 0 0 24 31 24 0 580 3 420 222 1 0 0 580 0 1 840 0 1000 0 0 880 0 1040 0 0 960 0 1 0 1 5 12 229 0 1 0 5 0 0 1 1000 3 4 174 0 960 14 4 12 1 170 50 137 50 1 42 50 270 50 1 370 0 370 7 12 12 28 12 2 30 0 0 0 2 2 6 11 0 0 0 0 1600 65509 1
+[settings]
+file_version=1
+[fans]
+auto=1
+top_speed=0
+[source]
+analog_module=11
+analog_auto=4154
+hdzero_band=208
+hdzero_bw=0
+analog_channel=194
+auto_protocol_detect=true
+analog_scan_band=228
+[scan]
+channel=3904
+[autoscan]
+source=171
+last_source=3591
+[osd]
+orbit=142
+startup_visibility=86
+is_visible=true
+element_topfan_speed_pos_16_9_x=2742
+element_latency_lock_show="in quotes"
+element_latency_lock_pos_4_3_x="in quotes"
+element_latency_lock_pos_16_9_x=69
+element_vtx_temp_show=3687
+element_vtx_temp_pos_4_3_x=true
+element_vrx_temp_pos_4_3_y=5
+element_battery_low_show="in quotes"
+element_battery_low_pos_4_3_x=12
+element_battery_voltage_show=-11
+element_battery_voltage_pos_16_9_x=12 words
+element_clock_date_pos_4_3_x=true
+element_clock_date_pos_16_9_x=31
+element_clock_time_pos_4_3_x=2770
+element_clock_time_pos_4_3_y=3
+element_clock_time_pos_16_9_y=222
+element_channel_pos_4_3_x=false
+element_channel_pos_4_3_y=-4
+element_channel_pos_16_9_y=false
+element_sd_rec_pos_4_3_x=4200
+element_sd_rec_pos_4_3_y=-39
+element_sd_rec_pos_16_9_y=-18
+element_vlq_show=81
+element_ant0_show=6
+element_ant0_pos_16_9_x=1
+element_ant0_pos_16_9_y=3687
+element_ant1_pos_4_3_x=5
+element_ant1_pos_4_3_y=12
+element_ant1_pos_16_9_x=229
+element_ant1_pos_16_9_y=3841
+element_ant2_pos_4_3_x=0
+element_ant2_pos_4_3_y=5
+element_ant2_pos_16_9_x=true
+element_ant2_pos_16_9_y=-13
+element_ant3_pos_4_3_y=3
+element_ant3_pos_16_9_x=4
+element_ant3_pos_16_9_y=174
+element_goggle_temp_top_pos_4_3_y=4266
+element_goggle_temp_top_pos_16_9_x=137
+element_goggle_temp_top_pos_16_9_y=2784
+element_goggle_temp_left_pos_4_3_x=42
+element_goggle_temp_left_pos_16_9_x=3488
+element_goggle_temp_right_pos_4_3_y=true
+element_goggle_temp_right_pos_16_9_y=7
+element_analog_rssi_bar_show=143
+element_analog_rssi_bar_pos_4_3_y=-13
+element_analog_rssi_bar_pos_16_9_x=4
+element_analog_rssi_bar_pos_16_9_y=12 words
+[power]
+voltage_gradual_mv=2872
+cell_count=6
+osd_display_mode=7
+power_ana_rx=4096
+calibration_offset_mv=1
+[record]
+format_ts=true
+bitrate_scale=1
+vbr_quality=-4
+dvr_audio_volume_v2=3976
+mic_gain=false
+linein_gain=3276
+naming=10
+stop_delay_seconds=-34
+rolling=0
+[image]
+oled=-32
+auto_off=3
+saturation=true
+contrast=3087
+analog_brightness=
+analog_contrast=9
+hdzero_brightness=12 words
+hdzero_saturation=10
+hdzero_contrast=196
+[ht]
+enable=true
+acc_x=7
+acc_y=10
+acc_z=1
+gyr_x=16
+gyr_y=12
+alarm_angle=-19
+gyr_z=0
+gyr_cal_range_idx=1
+[elrs]
+enable=false
+vtx_send_enable=
+auto_send_vtx=8
+[clock]
+year=12 words
+month=12 words
+min=2
+format="in quotes"
+[inputs]
+roller=8
+left_click=3183
+left_press=2
+right_press=-32
+right_double_click=11
+[wifi]
+mode=3884
+ap_ssid=8
+ap_passwd=abcdefgh
+sta_passwd=true
+dhcp=-28
+netmask=false
+gateway=8
+root_pw=abcdefgh
+ssh=false
+[storage]
+logging=-8
+[analog_rssi]
+calib_max=-27
+[language]
+lang=-13
+== 34
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 3 0 2 0 1 -26 0 0 1 0 0 0 6 0 4 2 0 1 0 1 1 0 0 8 0 2 1 0 0 6 40 0 0 8 1 16 249 39 39 7 8 0 120 0 12 0 0 0 10 0 12 5 1 0 0 0 0 0 0 0 0 0 '' '-17' 'MySSID' 'abcdefgh' 'true' 0 '1' '255.255.255.0' '192.168.2.1' 'true' 4 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 0 239 0 40 9 1 240 0 12 0 1 280 1 120 0 0 4 0 1 0 1 360 5 200 0 0 360 24 200 24 0 580 5 55 10 1 580 0 580 0 1 840 0 0 0 1 880 12 1040 0 0 960 0 1 0 0 920 0 1080 5 0 1040 0 1200 0 0 1000 0 3 0 0 960 14 1120 14 0 0 50 6 50 1 8 2 270 50 1 6 50 370 50 4 3 8 12 0 12 0 0 0 0 5 6 3 0 0 0 0 49 8 1
+== 35
+ 3 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 11 0 0 1 0 0 1 33 0 4 2 0 1 0 1 1 1 0 0 0 4 3 0 0 0 8 0 0 8 1 171 10 12 225 104 188 0 120 0 7 0 3179 0 0 0 11 5 1 0 0 0 0 0 0 0 0 0 '' 'HDZero' 'false' 'abcdefgh' 'MyPassword' 1 '43' '255.255.255.0' '6' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 0 200 0 0 0 1 10 6 80 0 0 280 0 9 0 0 320 11 190 0 1 360 0 200 0 0 0 0 200 11 0 580 0 420 0 1 12 4 0 0 0 840 4 1000 0 0 880 0 1040 0 0 960 0 1120 11 1 920 0 10 0 1 1040 0 1200 10 0 1000 0 12 0 0 0 12 3 14 0 170 0 170 50 0 270 50 270 50 0 9 0 370 0 2023 3 11 12 0 0 0 0 3 0 2 6 3 0 0 0 0 234 6 1
+== 36
+ 3 0 4 0 5 5 0 0 0 0 3500 3700 1 0 0 2 0 1 0 0 0 1 0 0 0 33 1 4 2 0 0 0 0 0 0 0 8 5 0 3 0 0 6 5 0 0 7 1 5 12 248 1 252 221 0 0 0 0 3733 402 0 7970 0 27 5 1 0 0 0 1 0 0 0 0 0 '' '7' 'in quotes' 'abcdefgh' '2' 1 '192.168.2.122' '255.255.255.0' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 0 0 2 0 1 160 0 0 0 0 0 0 1 0 0 240 3 80 0 1 280 12 120 0 0 320 0 12 16 1 360 0 200 2 0 360 24 200 24 0 580 12 420 24 1 580 0 580 0 0 840 105 1000 0 0 8 8 1040 0 0 84 5 1120 0 0 10 0 9 0 1 1040 9 1200 0 1 12 57 1160 0 0 960 14 31 14 1 0 50 197 50 0 270 0 270 50 1 370 50 370 50 2023 3 28 12 0 0 0 0 0 0 2 6 3 0 0 0 0 5 65526 1
+== 37
+ 1 0 4 1 4 5 0 0 1 0 3500 3700 1 0 0 2 0 0 0 0 1 1 0 0 0 12 1 3 2 0 1 0 0 0 1 0 3 3 5 3 0 0 9 40 30 0 8 1 4 8 0 0 16 219 0 120 -20 0 0 -13 -37 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 'in quotes' '11' 'MySSID' 'abcdefgh' 'MyPassword' 0 'true' '8' '192.168.2.1' '-18' 11 'abcdefgh' 0 2 0 0 1 1 11 0 0 0 1 200 0 2 0 1 9 0 80 0 0 280 0 4 0 0 320 0 160 0 0 8 9 200 0 0 0 24 200 24 0 580 24 420 24 1 580 5 0 9 1 840 0 11 0 1 880 0 0 0 0 7 0 1120 0 1 920 11 0 0 1 0 7 1200 3 1 10 0 1 0 1 960 14 1120 5 1 170 50 170 10 0 270 4 7 3 0 370 50 8 50 0 3 28 12 30 30 0 0 0 1 2 7 3 0 0 0 0 10 10 1
+== 38
+ 1 0 4 1 5 5 0 0 0 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 4 1 1 1 0 0 0 0 3 0 0 0 40 0 0 6 1 12 127 176 10 245 101 0 0 11 0 2 3148 2 0 0 151 5 1 0 0 0 1 0 0 0 0 0 '3685' '4126' '2' 'abcdefgh' 'MyPassword' 1 '-11' 'yes' 'true' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 0 200 0 40 0 1 240 119 80 0 1 280 0 16 9 0 320 0 160 0 0 5 12 0 2 0 5 24 42 24 0 12 7 40 24 0 580 0 12 0 0 840 0 236 0 1 880 11 1040 174 0 960 0 1120 230 1 920 5 1080 0 0 7 0 0 0 0 12 0 108 244 1 960 2 1120 14 1 172 237 1 50 0 270 50 9 0 1 370 4 5 0 2023 3 28 12 30 30 0 0 4 1 9 6 3 0 0 0 3 1600 2100 1
+== 39
+ 1 0 4 0 5 5 0 0 1 0 3500 3421 1 2 0 2 0 1 185 0 0 1 0 0 0 7 0 0 0 0 0 0 1 0 0 0 8 10 4 0 0 0 6 40 0 0 0 1 217 28 149 100 28 1 0 120 7 0 0 0 0 12 0 4 5 1 0 0 0 0 0 0 0 0 0 '' '7' 'MySSID' 'abcdefgh' 'MyPassword' 0 '192.168.2.122' '11' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 11 0 0 8 0 0 12 40 0 0 240 0 0 0 1 280 0 120 10 1 320 1 69 194 0 360 2 200 2 0 360 117 0 24 0 0 4 7 0 1 3 0 580 3 1 12 0 1000 0 1 0 0 1040 0 0 1 5 1120 0 1 920 7 1080 0 0 0 0 1200 0 1 8 0 11 0 1 960 44 1120 14 0 170 0 16 50 0 9 50 270 50 0 370 0 248 50 3098 3 28 1 30 30 0 0 10 1 0 0 0 0 0 0 0 12 0 1
+== 40
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 12 0 4 2 0 1 0 1 0 1 0 7 10 7 0 0 0 6 40 30 0 9 1 6 12 25 238 204 1 0 0 255 2950 -36 6 18 0 0 0 5 1 0 0 0 0 0 0 0 0 0 '-11' 'true' 'MySSID' 'abcdefgh' '16' 1 '192.168.2.122' '170' '1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 10 0 3 0 0 200 0 0 0 0 240 0 0 0 0 280 9 178 0 1 320 0 160 0 1 360 0 200 0 0 360 0 200 24 1 10 24 420 16 1 0 0 580 0 0 840 0 1000 0 0 5 232 0 0 1 960 0 95 0 0 11 0 1080 0 0 1040 0 1200 0 1 2 0 1 0 1 960 0 1120 0 0 170 8 170 4 0 270 1 9 7 1 370 4 370 8 0 12 28 12 30 30 0 0 0 1 2 6 3 0 0 0 0 8 2100 1
+== 41
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 0 1 0 8 10 2 1 0 0 6 10 12 0 3 1 0 204 0 110 9 218 0 120 10 0 0 0 0 -27 0 1300 5 1 0 0 0 0 0 0 0 0 0 '' '4' '5' 'abcdefgh' '4238' 0 '192.168.2.122' 'true' '176' 'true' 4 'abcdefgh' 0 0 0 0 1 0 5 5 6 0 0 0 9 40 2 1 240 0 7 0 1 11 0 0 0 1 320 9 0 0 0 11 193 12 0 0 360 12 200 24 0 580 11 32 24 0 580 0 580 0 0 840 0 11 3 1 880 0 1040 0 0 960 0 1120 251 1 8 3 12 0 0 1040 0 1200 0 1 118 168 0 0 0 960 12 1120 14 1 170 68 170 0 0 9 50 9 50 1 370 50 12 0 236 3 4 12 30 30 0 0 0 0 2 10 3 0 0 0 0 5 2100 1
+0 0
+== 42
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 0 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 0 0 0 0 0 1 7 0 0 0 40 30 0 8 0 39 123 10 39 123 5 0 5 0 4122 9 -60 0 0 0 0 5 1 0 0 0 0 0 0 0 0 0 '' 'HDZero' '3' 'abcdefgh' 'MyPassword' 1 '192.168.2.122' '-5' '2732' '3378' 11 'abcdefgh' 0 2 0 0 1 0 8 0 0 10 1 200 0 0 8 0 240 0 80 10 1 280 0 120 5 0 0 0 113 0 1 360 7 0 0 0 6 9 200 0 0 127 24 0 0 1 3 0 580 0 1 0 38 1000 0 1 880 0 3 0 0 960 0 1120 0 1 920 0 1080 0 1 6 0 1200 0 1 1000 0 0 0 0 960 16 1120 14 1 170 50 8 50 1 12 7 57 50 0 370 50 370 50 114 3 9 12 5 30 0 0 0 4 5 6 3 0 0 0 0 1600 11 1
+== 43
+ 1 0 4 0 5 5 0 0 0 0 3500 3700 1 0 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 1 0 1 0 8 0 4 6 0 0 6 40 30 0 8 0 0 0 105 6 81 0 0 0 1 7 2 0 3912 -10 0 1300 5 1 0 0 1 0 0 0 0 0 0 '0' 'HDZero' '147' 'abcdefgh' '3358' 0 '3272' 'false' '8' '191' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 1 200 0 40 0 1 240 11 80 0 0 4 0 0 6 1 320 0 160 0 0 17 0 200 0 0 88 24 200 24 0 0 0 420 1 1 7 0 580 0 1 0 9 49 0 1 0 0 9 0 0 7 0 1120 235 1 920 0 0 0 0 1040 7 1200 2 0 1000 16 0 0 0 960 14 1120 14 1 170 50 170 50 1 164 50 270 50 1 370 50 370 50 2023 3 28 12 30 12 0 0 0 1 2 6 0 0 0 0 0 1600 2100 1
+== 44
+ 1 0 4 0 5 5 0 0 2 0 3500 3700 1 0 0 2 0 1 16 0 0 1 0 0 0 33 0 4 2 0 1 3 1 0 0 0 8 4 3 0 0 0 6 40 0 0 6 1 176 202 16 251 6 0 0 0 12 0 3507 8 4 0 0 6 5 1 0 0 0 0 0 0 0 0 0 '-17' '3908' 'MySSID' 'abcdefgh' '4' 0 '192.168.2.122' '255.255.255.0' '0x10' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 5 0 0 0 1 200 0 40 0 1 240 10 80 3 1 251 5 214 0 0 320 2 160 0 1 360 0 200 5 0 0 24 12 6 0 0 3 420 24 0 580 0 7 0 0 4 0 11 0 1 880 3 10 3 1 960 7 1120 12 1 920 7 1080 0 0 3 0 195 0 1 1000 16 1160 11 1 960 14 1120 14 1 136 50 170 50 0 22 0 270 50 1 4 50 0 50 0 3 28 12 2 1 0 0 0 1 2 6 3 0 0 0 0 10 2 1
+== 45
+ 1 0 4 0 5 9 0 0 1 0 3500 3700 1 2 0 2 0 1 10 0 0 1 0 0 0 33 0 4 2 0 1 0 1 1 1 0 8 0 7 3 0 0 0 40 0 0 8 1 133 237 0 54 0 9 0 10 3398 238 0 0 0 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 '' '2' 'true' 'abcdefgh' '-25' 0 'true' 'in quotes' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 8 0 200 0 40 4 0 240 0 80 7 1 180 0 0 5 1 320 0 160 0 0 0 0 149 0 0 0 24 200 24 0 0 5 3 10 1 78 0 0 0 1 840 8 1000 3 0 880 0 1 0 1 960 7 1120 0 1 0 0 1080 0 1 1040 0 3 3 1 0 12 1160 0 0 960 3 1120 14 1 170 50 170 50 0 270 6 12 50 0 370 50 370 50 243 6 28 12 30 30 0 0 0 1 2 6 5 0 0 0 0 10 0 1
+== 46
+ 1 0 4 0 2 2 1 0 1 1 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 1 0 0 1 0 0 0 1 0 0 8 0 7 0 0 5 40 30 0 6 1 39 245 255 0 240 25 0 120 0 0 0 0 11 0 0 3465 5 1 0 0 0 0 0 0 0 0 0 '' 'HDZero' '12' 'abcdefgh' 'MyPassword' 0 '12' '255.255.255.0' '192.168.2.1' '4' 11 'abcdefgh' 0 2 0 0 1 0 160 5 0 9 1 200 0 40 0 0 0 0 0 0 0 280 0 120 0 0 0 0 11 9 1 0 0 200 0 0 12 24 200 24 0 580 214 0 7 1 580 0 580 0 1 9 39 1000 0 1 6 0 1 106 1 960 0 1120 0 0 920 0 1080 82 1 1040 143 1200 0 1 11 31 1160 0 1 12 54 1120 14 1 170 50 170 50 0 270 50 270 50 1 14 0 370 50 0 2 28 12 12 30 0 0 4 1 6 6 3 0 0 0 0 65508 2100 1
+== 47
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 0 0 2 0 1 -28 0 1 1 0 0 0 5 0 4 2 0 0 0 0 1 0 0 8 10 4 7 0 0 6 9 0 0 8 1 0 64 58 0 64 252 0 5 4 0 0 0 169 124 0 1 5 1 0 0 0 0 0 0 0 0 0 '3261' 'false' 'MySSID' 'abcdefgh' '10' 0 '192.168.2.122' 'true' '192.168.2.1' 'yes' 11 'abcdefgh' 0 2 0 0 1 1 0 0 2 1 0 200 16 40 0 0 6 113 80 12 0 280 0 119 12 0 0 0 8 2 0 360 0 200 0 0 16 1 92 24 0 580 24 16 24 1 580 0 580 0 0 9 0 1000 2 1 880 0 1040 0 1 960 0 2 0 0 920 0 16 5 1 1040 0 12 130 1 11 11 6 9 0 960 0 0 14 1 170 0 170 50 0 270 7 270 0 0 370 50 370 0 2023 3 28 12 2 30 0 0 7 1 7 10 3 0 0 0 0 65527 5 1
+== 48
+ 10 0 4 0 5 5 0 0 1 0 3500 3700 1 1 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 1 0 0 0 0 0 3 0 0 8 0 0 0 8 1 39 7 0 39 7 9 0 120 0 0 9 0 0 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 '' 'HDZero' '12' 'abcdefgh' 'MyPassword' 1 '8' '255.255.255.0' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 0 11 0 8 0 200 0 40 0 1 240 0 80 0 0 0 0 120 0 0 320 0 160 0 1 360 9 200 0 0 360 24 200 24 0 0 24 420 9 0 580 0 580 8 1 113 0 1000 2 0 880 0 16 0 0 2 12 1120 39 1 920 0 1080 0 0 1040 6 1200 0 1 1000 2 5 0 0 152 14 1120 14 1 144 50 0 50 1 270 0 0 0 0 370 50 370 12 2023 3 28 12 30 30 0 0 11 5 2 0 3 0 0 0 0 3655 5 1
+[settings]
+file_version=1
+[fans]
+auto=12
+top_speed=52
+left_speed=113
+[source]
+analog_format=-10
+analog_ratio=45
+hdzero_bw=12
+auto_protocol_detect=11
+analog_scan_band=2701
+scan_mode_initial=0x10
+[scan]
+channel=10
+[autoscan]
+status=181
+last_source=173
+load_from_boot=3382
+[osd]
+orbit=
+embedded_mode=false
+element_topfan_speed_show=9
+element_topfan_speed_pos_4_3_x=true
+element_topfan_speed_pos_4_3_y=11
+element_topfan_speed_pos_16_9_x=-23
+element_topfan_speed_pos_16_9_y=8
+element_latency_lock_show=1
+element_latency_lock_pos_4_3_x=-13
+element_vtx_temp_pos_16_9_x=3241
+element_vtx_temp_pos_16_9_y=-28
+element_vrx_temp_show=-24
+element_vrx_temp_pos_4_3_x=false
+element_battery_low_show=4277
+element_battery_low_pos_4_3_y=-36
+element_battery_voltage_pos_4_3_y=9
+element_clock_date_pos_16_9_x=3157
+element_clock_time_show=false
+element_clock_time_pos_4_3_x=false
+element_clock_time_pos_16_9_y=9
+element_channel_show=2
+element_channel_pos_16_9_y=8
+element_sd_rec_pos_4_3_x=113
+element_sd_rec_pos_16_9_y=2
+element_vlq_show=3
+element_vlq_pos_16_9_x=0x10
+element_ant0_show=-19
+element_ant0_pos_4_3_x=2
+element_ant0_pos_4_3_y=12 words
+element_ant0_pos_16_9_y=39
+element_ant1_pos_16_9_x=-5
+element_ant2_show=false
+element_ant2_pos_4_3_y=6
+element_ant2_pos_16_9_x=
+element_ant3_pos_4_3_y=2
+element_ant3_pos_16_9_x=5
+element_goggle_temp_top_pos_4_3_x=144
+element_goggle_temp_top_pos_16_9_x=yes
+element_goggle_temp_left_pos_4_3_y=0
+element_goggle_temp_left_pos_16_9_x="in quotes"
+element_goggle_temp_left_pos_16_9_y=false
+element_goggle_temp_right_show=false
+element_goggle_temp_right_pos_16_9_y=12
+element_analog_rssi_bar_show=-34
+element_analog_rssi_bar_pos_4_3_x=152
+is_visible=true
+[power]
+voltage_mv=false
+voltage_gradual_mv=9
+warning_type=1
+cell_count_mode=true
+cell_count=138
+osd_display_mode=2776
+power_ana_rx=12
+[record]
+mode_manual=12 words
+format_ts=47
+bitrate_scale=3767
+rc_mode=2
+vbr_quality=8
+vbr_max_qp=false
+osd=-14
+audio=96
+audio_source=3854
+audio_volume=false
+dvr_audio_volume_v2=-7
+dvr_audio_volume=-24
+live_audio_volume=-21
+mic_gain=-23
+naming=yes
+rolling=0x10
+[image]
+saturation=7
+analog_contrast=true
+hdzero_saturation=
+hdzero_contrast=9
+[ht]
+acc_z=9
+gyr_z=false
+gyr_cal_range_idx=1
+alarm_state=3
+[elrs]
+enable=0
+vtx_send_enable=11
+vtx_sent_osd=-13
+vtx_sent_style=2999
+[clock]
+min=-6
+format=true
+[inputs]
+left_click=11
+left_press=5
+right_press=true
+[wifi]
+enable=6
+ap_passwd=abcdefgh
+sta_ssid=12
+ip_addr=8
+rf_channel=3512
+root_pw=abcdefgh
+ssh=false
+[storage]
+logging=11
+[analog_rssi]
+calib_min=3655
+calib_max=5
+[language]
+lang=0
+== 49
+ 1 0 4 0 5 5 0 0 2 0 3500 3700 1 2 0 2 0 1 11 0 0 1 0 0 0 33 0 3 2 0 0 0 0 1 0 0 8 10 7 3 0 0 6 40 30 0 9 1 8 2 6 3 12 0 0 120 3414 0 0 0 0 0 0 1300 5 1 0 0 0 1 0 0 0 0 0 '2' '6' 'MySSID' 'abcdefgh' '-5' 1 '248' '9' '76' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 9 0 1 200 0 40 2 1 240 0 80 8 0 280 0 120 8 0 320 56 10 0 1 3 0 0 9 0 8 24 149 0 0 580 24 420 29 0 580 0 12 12 1 840 3 1000 0 0 880 0 0 0 0 960 0 1120 0 0 9 0 1080 12 0 1040 21 1200 0 1 0 0 1160 0 1 4 14 89 14 1 0 12 170 50 1 0 50 3 50 0 5 50 370 50 2023 3 28 12 6 0 0 0 0 5 9 6 9 0 0 0 0 1600 5 1
+[settings]
+file_version=1
+[fans]
+auto=8
+top_speed=7
+right_speed=140
+[source]
+analog_auto=-9
+hdzero_bw=7
+auto_protocol_detect="in quotes"
+analog_scan_band=3587
+[scan]
+channel=true
+[autoscan]
+status=10
+source=2
+last_source=121
+[osd]
+orbit=3209
+embedded_mode=6
+startup_visibility=3330
+element_topfan_speed_show=29
+element_topfan_speed_pos_16_9_x=9
+element_latency_lock_pos_16_9_x=4150
+element_latency_lock_pos_16_9_y=2
+element_vtx_temp_pos_4_3_x=-21
+element_vtx_temp_pos_4_3_y=3540
+element_vtx_temp_pos_16_9_y=8
+element_vrx_temp_show=-20
+element_vrx_temp_pos_16_9_y=8
+element_battery_low_show=3
+element_battery_low_pos_4_3_y=56
+element_battery_low_pos_16_9_x=10
+element_battery_voltage_pos_4_3_x=3
+element_battery_voltage_pos_16_9_x=0
+element_battery_voltage_pos_16_9_y=9
+element_clock_date_pos_4_3_x=8
+element_clock_date_pos_16_9_x=149
+element_clock_date_pos_16_9_y=yes
+element_clock_time_pos_16_9_y=29
+element_channel_show=11
+element_channel_pos_16_9_x=12
+element_channel_pos_16_9_y=12 words
+element_sd_rec_pos_4_3_x=-9
+element_sd_rec_pos_4_3_y=3
+element_sd_rec_pos_16_9_x=-26
+element_vlq_show=-5
+element_vlq_pos_16_9_x=true
+element_vlq_pos_16_9_y=true
+element_ant0_show=3918
+element_ant0_pos_4_3_x=2907
+element_ant0_pos_4_3_y=2784
+element_ant0_pos_16_9_y=3415
+element_ant1_show=3081
+element_ant1_pos_4_3_x=9
+element_ant1_pos_4_3_y=0
+element_ant1_pos_16_9_y=12
+element_ant2_show=5
+element_ant2_pos_4_3_y=21
+element_ant2_pos_16_9_x=-30
+element_ant2_pos_16_9_y=4179
+element_ant3_pos_4_3_x=false
+element_ant3_pos_16_9_x=2807
+element_goggle_temp_top_pos_4_3_x=true
+element_goggle_temp_top_pos_4_3_y=12
+element_goggle_temp_left_pos_4_3_x=0
+element_goggle_temp_left_pos_16_9_x=3
+element_goggle_temp_right_show=175
+element_goggle_temp_right_pos_4_3_x=5
+element_goggle_temp_right_pos_16_9_y=3902
+element_analog_rssi_bar_show=true
+element_analog_rssi_bar_pos_4_3_x=4
+element_analog_rssi_bar_pos_4_3_y=
+element_analog_rssi_bar_pos_16_9_x=89
+is_visible=true
+[power]
+voltage_mv=-24
+cell_count_mode=253
+cell_count=true
+external_analog_power_auto=11
+calibration_offset_mv=11
+[record]
+mode_manual=2
+format_ts=120
+rc_mode=false
+vbr_quality=-17
+osd=255
+audio="in quotes"
+audio_source=78
+audio_volume=176
+dvr_audio_volume_v2=24
+dvr_audio_volume=27
+live_audio_volume=2714
+mic_gain=11
+linein_gain=3
+stop_delay_seconds=122
+rolling=218
+[image]
+oled=9
+brightness=6
+saturation=true
+contrast="in quotes"
+analog_brightness=8
+analog_saturation=2
+analog_contrast=6
+hdzero_brightness=3
+hdzero_saturation=12
+[ht]
+acc_x=3414
+acc_z=false
+gyr_x=0
+gyr_y=0
+gyr_cal_range_idx=1
+alarm_state=254
+gyr_z=0
+[elrs]
+enable=9
+auto_send_vtx=-23
+vtx_sent_osd=9
+vtx_sent_style=9
+[clock]
+day=2992
+hour=4181
+min=6
+sec=true
+format=7
+[inputs]
+roller=0x10
+left_press=5
+right_click=9
+right_double_click=9
+[wifi]
+clientid=2
+ap_ssid=6
+ap_passwd=abcdefgh
+sta_passwd=-5
+ip_addr=248
+netmask=9
+gateway=76
+rf_channel=true
+root_pw=abcdefgh
+[storage]
+[analog_rssi]
+calib_max=5
+[language]
+lang=3101
+== 50
+ 11 0 4 0 5 6 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 1 1 0 0 0 7 7 0 0 0 9 6 0 8 1 7 4 25 231 28 8 0 120 0 0 0 0 0 2 0 1300 5 1 0 0 0 1 0 0 0 0 0 '2' '4298' 'MySSID' 'abcdefgh' 'false' 1 '0' '-2' '192.168.2.1' '197' 11 'abcdefgh' 0 2 0 0 1 1 5 0 0 0 0 7 0 40 0 0 240 0 80 0 1 280 0 120 0 1 5 255 9 0 0 0 9 200 3 0 360 6 200 24 0 580 24 420 24 1 580 0 4 0 1 12 118 1000 0 0 185 0 1040 0 0 960 0 1120 0 0 920 8 1080 0 0 0 0 9 4 0 129 0 1160 0 0 960 1 0 14 0 170 50 0 10 1 270 0 270 50 0 370 50 11 50 3356 3 28 1 30 0 0 0 1 0 2 6 3 0 0 0 3 0 2100 1
+== 51
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 12 0 0 1 0 0 0 33 0 4 2 0 0 0 0 1 0 0 5 10 2 7 0 0 6 2 30 0 0 1 175 231 206 220 0 12 0 120 12 0 5 0 3053 0 0 3 5 1 0 0 0 0 0 0 0 0 0 '3341' '172' 'MySSID' 'abcdefgh' '0' 0 '192.168.2.122' '3990' '3197' 'false' 11 'abcdefgh' 0 2 0 0 1 0 160 11 0 160 1 200 0 10 16 0 240 0 16 0 0 280 0 120 0 1 320 0 160 0 0 360 0 200 0 0 10 24 16 24 0 580 24 240 24 1 0 0 5 0 0 840 0 1000 0 1 880 0 12 0 0 12 0 1120 0 1 920 78 1080 6 0 1040 0 1200 35 1 1000 0 6 4 1 0 14 1120 14 1 170 50 170 5 0 178 50 0 50 1 7 50 370 50 245 3 12 2 11 30 0 0 0 7 10 1 3 0 0 0 0 1 0 1
+== 52
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 0 9 0 0 1 0 1 0 33 0 1 2 0 1 0 0 1 0 0 8 10 0 7 0 0 6 12 4 0 8 1 0 21 6 3 240 102 0 120 42 85 12 0 -17 0 0 104 5 1 0 0 0 0 0 0 0 0 0 '6' 'HDZero' 'MySSID' 'abcdefgh' 'MyPassword' 1 '192.168.2.122' '255.255.255.0' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 6 1 200 0 40 12 0 240 0 80 8 0 280 8 120 0 1 320 4 4 0 0 360 10 200 0 1 360 9 200 24 0 580 0 420 0 0 580 143 0 0 0 110 0 12 4 1 880 0 1040 0 1 84 0 1120 0 1 169 10 12 0 0 1040 0 1200 0 1 1000 12 1160 0 0 0 14 1120 14 1 170 188 11 50 0 270 50 270 50 1 370 50 370 50 3 3 28 5 7 11 0 0 11 1 0 0 10 0 0 0 0 65516 6 1
+== 53
+ 1 0 4 0 5 5 2 0 1 1 3500 3700 1 1 0 2 0 1 0 0 0 1 0 0 0 33 0 1 2 0 1 0 1 0 1 0 8 5 7 0 0 0 11 40 30 0 8 1 0 0 0 39 0 25 0 16 7 0 3093 8416 0 0 0 0 5 1 0 0 0 0 0 0 0 0 0 '3' '4007' '3837' 'abcdefgh' '4' 0 '192.168.2.122' '4' 'true' 'true' 11 'abcdefgh' 0 2 0 0 1 1 0 0 0 0 1 0 0 40 191 1 240 203 80 0 1 280 4 120 0 0 320 0 0 0 0 2 2 200 0 0 0 24 200 10 0 0 105 420 0 0 155 0 580 11 0 840 0 1000 0 1 880 0 1040 0 1 960 0 1120 0 1 920 0 0 0 1 10 4 1200 0 1 0 0 0 0 1 960 14 1120 14 0 170 50 5 50 1 270 12 270 50 0 370 194 370 2 2023 4 28 5 10 3 0 0 0 1 4 6 3 0 0 0 0 1600 2100 1
+== 54
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 5 0 0 1 0 0 0 33 0 0 2 0 1 0 0 0 0 1 5 10 0 0 0 0 6 10 5 0 1 1 9 28 25 9 64 25 1 120 16 0 -14 56 0 18 0 1 5 1 0 0 0 0 0 0 0 0 0 '28' '1' 'MySSID' 'abcdefgh' '1' 1 '192.168.2.122' '2942' '4053' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 5 16 0 3 0 200 0 40 0 1 240 0 0 0 1 0 0 120 0 0 0 11 4 215 1 360 0 200 0 0 6 3 0 24 0 8 180 420 24 0 580 0 7 0 1 0 0 1000 0 0 880 0 0 0 1 960 0 1120 12 1 920 0 1080 0 1 6 0 1200 0 1 1000 4 0 0 0 960 4 0 14 1 170 50 170 50 1 270 0 270 50 0 370 50 8 50 9 3 11 0 30 0 0 0 0 1 0 6 3 0 0 0 0 6 6 1
+== 55
+ 7 0 4 0 4 5 0 0 1 0 3500 3700 1 0 0 2 0 1 -38 0 0 1 0 0 0 33 0 4 2 0 0 0 1 1 1 0 3 10 4 7 0 0 6 9 30 0 3 1 7 11 0 1 6 8 0 120 5 0 3 174 0 0 0 -32 5 1 0 0 0 0 0 0 0 0 0 '180' '4' 'false' 'abcdefgh' '2946' 1 '192.168.2.122' '255.255.255.0' '3340' '5' 11 'abcdefgh' 0 2 0 0 1 0 186 0 0 0 0 200 0 0 10 1 240 0 80 12 0 10 0 11 0 1 320 12 0 0 1 360 10 200 0 0 360 24 8 16 0 580 197 420 0 1 580 0 580 0 1 840 0 1000 0 1 880 0 6 0 1 960 0 7 0 0 920 1 2 0 0 1040 12 0 9 0 1000 0 4 0 0 6 14 0 14 0 166 66 1 9 0 8 50 10 50 1 370 50 1 4 9 9 28 12 30 30 0 0 0 8 0 6 3 0 0 0 0 0 2100 1
+== 56
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 3 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 0 1 0 1 5 0 2 0 0 0 0 30 0 8 1 12 17 99 39 4 25 0 120 0 5 0 -32 0 0 0 7 5 1 0 0 1 1 1 0 0 0 0 '12' 'false' '12' 'abcdefgh' 'MyPassword' 0 '1' '131' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 0 160 0 151 0 0 10 0 40 0 1 16 0 80 0 0 10 0 120 0 1 185 0 160 0 1 360 4 200 132 0 360 9 0 24 0 580 2 2 9 0 0 0 6 0 1 840 0 1000 0 1 880 11 1040 48 0 11 0 0 0 0 0 16 1080 0 0 9 11 4 4 0 1000 5 1160 0 1 960 48 6 14 1 170 50 170 50 0 270 0 31 50 1 43 50 370 50 16 3 9 12 11 30 0 0 0 6 0 10 9 0 0 0 0 1600 65508 1
+== 57
+ 1 0 4 1 5 5 0 0 3 0 3500 3700 1 2 0 3 0 1 -11 0 0 1 0 0 0 33 0 3 2 0 0 0 0 1 1 0 8 10 1 4 0 0 6 0 0 0 8 1 5 28 235 8 9 0 0 27 11 0 0 -76 2 0 0 0 5 1 0 0 0 1 0 0 0 0 0 '' '3589' 'false' 'abcdefgh' 'MyPassword' 1 '192.168.2.122' '3686' 'false' 'false' 11 'abcdefgh' 0 0 0 0 1 1 0 0 10 11 0 7 0 40 0 0 240 9 10 0 0 12 0 120 10 1 320 0 160 6 1 360 0 200 0 0 3 0 200 24 0 580 24 420 113 1 580 16 580 0 0 60 9 1000 0 1 8 0 9 12 0 16 0 1120 0 0 8 0 1080 0 0 1040 0 1200 0 0 1000 0 1160 0 0 960 14 1120 7 1 170 50 170 4 1 270 50 270 50 1 370 50 370 50 2023 3 28 12 30 26 0 0 0 1 2 2 3 0 0 0 0 88 0 1
+== 58
+ 1 0 4 0 5 5 0 0 1 1 3500 3700 1 2 0 2 0 1 8 0 0 1 0 0 0 33 0 5 2 0 1 0 0 1 0 0 0 0 0 7 0 0 6 7 2 0 8 1 231 3 7 0 0 6 0 1 0 0 4 2823 0 0 0 193 5 1 0 0 0 0 0 0 0 0 0 '3663' '117' 'MySSID' 'abcdefgh' '3945' 0 '3894' '11' '192.168.2.1' 'yes' 11 'abcdefgh' 0 0 0 0 1 1 12 0 0 4 0 200 12 40 0 0 240 0 80 2 0 280 0 24 0 0 320 0 160 0 1 360 0 200 0 0 360 24 200 0 0 0 24 420 3 0 580 0 10 10 1 840 3 1000 0 0 880 12 1040 2 0 1 0 1120 0 1 920 12 1 0 1 0 0 72 0 1 1000 0 0 0 1 76 14 1120 0 0 170 50 170 50 0 270 2 270 50 0 178 0 0 50 0 3 28 5 30 30 0 0 0 1 2 0 3 0 0 0 0 3451 65530 1
+== 59
+ 9 0 4 1 5 5 0 0 1 0 2824 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 0 1 0 8 10 4 7 0 0 6 0 30 0 0 1 39 105 25 39 28 73 0 3 0 -18 11 0 0 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 '' '9' 'MySSID' 'abcdefgh' '6' 1 '11' '-36' '192.168.2.1' 'false' 11 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 0 2 0 40 8 0 13 0 80 0 1 280 0 120 8 0 320 10 160 0 1 360 0 200 0 0 221 24 200 0 0 580 0 420 6 0 159 2 83 0 0 840 0 1000 0 0 880 0 8 0 1 960 0 16 9 1 920 0 1080 0 1 5 0 1200 0 0 1000 0 11 0 0 12 11 1 14 1 170 50 9 50 1 3 50 270 50 1 370 50 10 50 0 3 28 12 30 30 0 0 0 1 2 6 2 0 0 0 0 11 65504 1
+== 60
+ 1 0 4 1 5 5 0 1 1 0 3500 3700 1 2 0 2 0 1 0 1 0 1 1 0 0 33 0 4 2 0 0 4 1 0 0 0 8 10 4 7 0 0 2 40 2 0 4 0 16 4 0 0 0 236 0 120 0 1 0 0 0 -2 0 1300 5 1 0 0 0 0 0 0 0 0 0 '9' 'true' 'MySSID' 'abcdefgh' '9' 0 '192.168.2.122' '63' '185' '192.168.2.1' 11 'abcdefgh' 1 0 0 0 1 1 1 8 0 0 0 200 12 0 2 0 240 61 245 0 1 280 3 120 0 0 320 0 3 202 0 360 0 82 0 0 120 24 200 24 0 580 24 420 9 0 580 170 21 0 1 840 5 12 0 1 880 0 0 8 1 960 0 16 0 1 920 51 1080 225 0 1040 0 1200 0 1 1000 0 1160 0 0 960 14 9 9 1 170 50 170 0 0 270 50 270 6 1 370 50 370 50 2023 3 28 4 30 0 0 0 0 1 0 2 0 0 0 0 0 1600 229 1
+== 61
+ 1 0 4 1 5 5 0 0 3 0 3500 3700 1 2 0 2 0 1 10 0 0 0 0 0 0 33 0 4 2 0 0 0 1 1 0 0 0 0 0 3 2 0 6 40 0 0 12 3 9 7 6 49 16 252 0 120 0 5 1 0 75 7 0 1300 5 1 0 0 0 1 0 0 0 0 0 '5' 'HDZero' 'MySSID' 'abcdefgh' '2848' 0 '192.168.2.122' '-24' 'true' '192.168.2.1' 4 'abcdefgh' 0 0 0 0 1 0 160 0 0 11 0 200 0 0 0 0 240 0 124 0 0 280 159 120 0 1 320 0 160 0 1 360 0 200 7 0 7 3 9 24 0 580 3 420 24 1 580 0 580 0 1 840 0 1000 0 1 880 0 0 0 1 47 0 1120 0 1 1 0 1080 4 0 1040 0 78 1 1 1000 0 1 0 1 960 14 1 7 0 170 50 8 8 0 270 50 270 50 1 370 50 370 50 3 3 28 12 30 46 0 0 0 1 2 6 3 0 0 0 0 2 1 1
+0 0
+== 62
+ 1 0 4 1 5 5 2 0 1 0 3500 3700 1 0 0 2 0 1 0 0 0 1 0 0 0 33 0 4 0 0 1 0 0 1 0 0 8 0 4 3 0 0 6 1 0 0 8 0 2 28 0 8 198 0 0 120 2775 0 0 32 20 20 0 1300 5 1 0 0 0 0 0 0 0 0 0 'true' '5' '1' 'abcdefgh' 'MyPassword' 0 '2' 'in quotes' '192.168.2.1' 'false' 11 'abcdefgh' 0 0 0 0 1 1 6 0 0 0 0 200 0 40 0 1 240 0 80 5 0 280 0 2 0 1 320 0 160 0 0 12 0 200 0 0 360 10 200 24 0 580 24 420 24 1 580 0 580 11 1 145 0 1000 0 1 3 0 1040 0 1 5 0 1120 0 0 6 2 1080 0 1 1040 0 1200 2 1 1000 12 1160 0 0 960 14 16 2 0 1 50 170 50 0 270 50 270 0 0 370 50 370 50 0 3 28 12 30 30 0 0 0 1 0 6 0 0 0 0 0 89 0 1
+== 63
+ 1 0 4 0 7 5 0 0 2 0 3500 3700 1 2 0 2 0 1 -25 1 0 1 0 0 0 9 0 4 2 0 1 0 0 0 0 0 8 10 0 6 0 0 12 40 0 0 0 1 0 240 25 212 2 0 0 120 0 0 0 0 0 10 0 5 5 1 0 0 0 0 0 0 0 0 0 '' '151' '175' 'abcdefgh' 'MyPassword' 1 'in quotes' '255.255.255.0' '1' '3391' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 1 6 0 8 0 0 240 5 80 0 1 280 0 16 90 1 0 0 160 0 0 360 0 200 21 0 198 4 2 24 0 580 0 420 24 1 580 0 5 6 0 2 0 1000 0 1 880 0 1040 0 0 960 0 1120 3 0 6 9 1080 194 1 1 0 1200 105 0 1000 0 0 0 1 960 1 1120 9 0 170 50 170 50 0 0 50 270 50 0 370 123 16 50 216 10 28 0 30 30 0 0 0 3 2 6 3 0 0 0 0 210 2100 1
+== 64
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 0 0 2 0 1 1 0 0 1 0 0 2 33 0 4 2 0 0 0 1 0 1 0 8 10 4 3 2 0 6 40 30 0 9 1 4 4 12 220 0 204 0 120 0 0 0 10 0 0 2 12 5 1 0 0 0 1 0 0 0 0 0 'false' '8' '10' 'abcdefgh' 'MyPassword' 0 '10' '3' '192.168.2.1' '4' 1 'abcdefgh' 0 2 0 0 1 1 160 0 0 10 1 200 0 40 0 0 240 12 0 2 1 181 248 120 10 1 320 0 3 0 1 360 0 0 0 0 360 16 200 24 0 580 10 420 24 0 5 0 580 0 1 840 0 43 0 1 149 0 7 0 0 960 0 0 0 1 920 0 1080 0 1 10 0 1200 0 1 0 0 1160 0 1 0 14 1120 14 0 170 3 170 34 1 270 50 270 50 0 370 111 370 50 -27 3 28 12 10 4 0 0 0 1 2 6 0 0 0 0 0 1600 2100 1
+[settings]
+file_version=1
+[fans]
+auto=6
+top_speed=12 words
+left_speed=true
+right_speed=255
+[source]
+analog_module=6
+analog_format=
+analog_ratio=true
+hdzero_band=228
+hdzero_bw=2
+auto_protocol_detect=0
+analog_scan_band=6
+scan_mode_initial=7
+[scan]
+channel=-31
+[autoscan]
+status=2709
+last_source=false
+[osd]
+embedded_mode=
+startup_visibility=-13
+element_topfan_speed_pos_16_9_y=10
+element_latency_lock_pos_4_3_y=-27
+element_vtx_temp_show=158
+element_vtx_temp_pos_4_3_y=12 words
+element_vtx_temp_pos_16_9_x=true
+element_vtx_temp_pos_16_9_y=2
+element_vrx_temp_pos_4_3_x=181
+element_vrx_temp_pos_4_3_y=248
+element_vrx_temp_pos_16_9_y=10
+element_battery_low_pos_16_9_x=3
+element_battery_voltage_pos_4_3_x=-8
+element_battery_voltage_pos_4_3_y=2763
+element_battery_voltage_pos_16_9_x=false
+element_battery_voltage_pos_16_9_y=true
+element_clock_date_pos_4_3_y=0x10
+element_clock_date_pos_16_9_y=3891
+element_clock_time_pos_4_3_y=10
+element_channel_show=0
+element_channel_pos_4_3_x=5
+element_sd_rec_pos_4_3_y=true
+element_sd_rec_pos_16_9_x=43
+element_sd_rec_pos_16_9_y=yes
+element_vlq_pos_4_3_x=149
+element_vlq_pos_16_9_x=7
+element_ant0_show=-27
+element_ant0_pos_4_3_y=-20
+element_ant0_pos_16_9_x=false
+element_ant1_pos_4_3_y=true
+element_ant1_pos_16_9_y=true
+element_ant2_pos_4_3_x=10
+element_ant3_show=true
+element_ant3_pos_4_3_x=false
+element_goggle_temp_top_show=false
+element_goggle_temp_top_pos_4_3_y=3
+element_goggle_temp_top_pos_16_9_x=-26
+element_goggle_temp_top_pos_16_9_y=34
+element_goggle_temp_left_pos_16_9_y=-18
+element_goggle_temp_right_show=false
+element_goggle_temp_right_pos_4_3_x=-4
+element_goggle_temp_right_pos_4_3_y=111
+element_analog_rssi_bar_pos_4_3_x=false
+element_analog_rssi_bar_pos_4_3_y=-12
+is_visible=true
+[power]
+voltage_mv=false
+voltage_gradual_mv=true
+warning_type="in quotes"
+cell_count=96
+osd_display_mode=-5
+power_ana_rx=3887
+external_analog_power_auto=4
+calibration_offset_mv=1
+[record]
+format_ts=2774
+bitrate_scale=true
+rc_mode=false
+osd_subtitles=6
+audio=true
+audio_source=90
+dvr_audio_volume_v2=220
+naming=2
+stop_delay_seconds=-32
+[image]
+oled=9
+brightness=-16
+contrast=12
+analog_brightness=4
+analog_saturation=4
+hdzero_brightness=-36
+hdzero_saturation=0
+hdzero_contrast=3276
+[ht]
+enable=6
+max_angle=-29
+acc_z="in quotes"
+gyr_x=10
+gyr_cal_range_idx=1
+alarm_state=2
+alarm_angle=12
+gyr_y=0
+gyr_z=0
+[elrs]
+auto_send_vtx=4235
+vtx_sent_osd=130
+[clock]
+year=-27
+month=4267
+day=84
+hour=3923
+min=10
+sec=4
+[inputs]
+roller=10
+left_press=3734
+right_click=2972
+right_press=123
+right_double_click=0
+[wifi]
+mode=3
+clientid=false
+ap_ssid=8
+ap_passwd=abcdefgh
+sta_ssid=10
+dhcp=false
+ip_addr=10
+netmask=3
+dns=4
+rf_channel=1
+root_pw=abcdefgh
+ssh=3237
+[storage]
+logging=8
+[analog_rssi]
+[language]
+lang=9
+== 65
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 0 0 0 0 0 0 1 0 7 0 0 3 0 0 0 40 11 0 8 1 5 7 1 0 12 11 0 120 0 0 3190 131 0 0 0 1300 5 1 0 0 0 0 0 0 0 0 0 '0x10' 'false' 'MySSID' 'abcdefgh' '-13' 0 'true' '255.255.255.0' '52' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 160 0 6 0 1 3 0 40 0 0 240 59 0 0 0 134 0 120 0 0 0 0 160 0 1 360 0 1 9 0 360 24 200 24 0 580 24 420 6 1 580 0 580 0 0 840 0 1000 11 1 880 0 1040 0 1 0 0 1120 6 0 920 0 11 0 1 12 0 1200 16 1 1000 0 16 0 0 960 14 1120 14 1 170 1 170 50 1 270 0 16 5 0 370 50 370 2 12 3 28 12 7 30 0 0 6 3 2 6 3 0 0 0 0 12 0 1
+[settings]
+file_version=1
+[fans]
+top_speed=152
+left_speed=147
+right_speed=10
+[source]
+analog_module=5
+analog_format=false
+analog_auto=78
+hdzero_band=11
+hdzero_bw=3
+analog_channel=0
+scan_mode_initial=0
+[scan]
+channel=1
+[autoscan]
+status=157
+source=7
+last_source=69
+load_from_boot=3632
+[osd]
+embedded_mode=0
+is_visible=true
+element_topfan_speed_pos_16_9_x=6
+element_topfan_speed_pos_16_9_y="in quotes"
+element_latency_lock_pos_4_3_x=3
+element_latency_lock_pos_4_3_y=2791
+element_vtx_temp_show=0x10
+element_vtx_temp_pos_4_3_x=
+element_vtx_temp_pos_4_3_y=59
+element_vtx_temp_pos_16_9_x=true
+element_vtx_temp_pos_16_9_y=
+element_vrx_temp_show=false
+element_vrx_temp_pos_4_3_x=134
+element_battery_low_show=-7
+element_battery_low_pos_4_3_x=yes
+element_battery_low_pos_4_3_y=3594
+element_battery_voltage_pos_16_9_x=1
+element_battery_voltage_pos_16_9_y=9
+element_clock_date_show=3
+element_clock_date_pos_16_9_y=3080
+element_clock_time_pos_16_9_y=6
+element_channel_pos_16_9_y=-37
+element_sd_rec_show=118
+element_sd_rec_pos_16_9_y=11
+element_vlq_show=true
+element_vlq_pos_4_3_y=2828
+element_vlq_pos_16_9_y=-15
+element_ant0_pos_4_3_x=true
+element_ant0_pos_16_9_y=6
+element_ant1_show=9
+element_ant1_pos_4_3_y=true
+element_ant1_pos_16_9_x=11
+element_ant2_pos_4_3_x=12
+element_ant2_pos_4_3_y=-23
+element_ant2_pos_16_9_y=0x10
+element_ant3_pos_4_3_x=-18
+element_ant3_pos_16_9_x=0x10
+element_goggle_temp_top_pos_4_3_x=3525
+element_goggle_temp_top_pos_4_3_y=1
+element_goggle_temp_top_pos_16_9_y=4125
+element_goggle_temp_left_pos_4_3_y="in quotes"
+element_goggle_temp_left_pos_16_9_x=0x10
+element_goggle_temp_left_pos_16_9_y=5
+element_goggle_temp_right_show=0x10
+element_goggle_temp_right_pos_16_9_x=3661
+element_goggle_temp_right_pos_16_9_y=2
+element_analog_rssi_bar_show=5
+[power]
+cell_count_mode=false
+cell_count=1
+osd_display_mode=9
+power_ana_rx=3
+external_analog_power_auto=false
+calibration_offset_mv=3371
+[record]
+format_ts=12 words
+bitrate_scale=12
+vbr_quality="in quotes"
+osd=4
+osd_subtitles=141
+audio_source=3
+audio_volume=5
+dvr_audio_volume_v2=-21
+dvr_audio_volume=7
+live_audio_volume=12 words
+mic_gain=true
+stop_delay_seconds=11
+rolling=2
+[image]
+brightness=5
+saturation=7
+contrast=4
+analog_contrast=1
+hdzero_brightness=false
+hdzero_saturation=12
+hdzero_contrast=11
+[ht]
+enable=-11
+acc_z=3190
+gyr_x=131
+gyr_y=false
+gyr_z=false
+gyr_cal_range_idx=2
+[elrs]
+enable=-30
+vtx_send_enable=-32
+auto_send_vtx=0
+vtx_sent_osd=199
+vtx_sent_style=7
+[clock]
+year=12
+month="in quotes"
+min=7
+sec=3164
+format=12 words
+[inputs]
+roller=5
+left_click=6
+left_press=3
+right_press=-21
+right_double_click=12
+[wifi]
+mode=132
+clientid=0x10
+ap_ssid=false
+ap_passwd=abcdefgh
+sta_passwd=-13
+dhcp=
+ip_addr=true
+gateway=52
+rf_channel=false
+root_pw=abcdefgh
+ssh=6
+[storage]
+[analog_rssi]
+calib_min=12 words
+calib_max=false
+[language]
+== 66
+ 1 0 4 1 5 5 0 1 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 5 0 4 2 0 0 0 0 0 0 0 8 10 4 3 0 0 6 40 0 0 12 1 232 0 162 8 172 1 0 0 4 0 5 7 0 9 0 1300 5 1 0 0 0 0 0 0 0 0 0 '' 'HDZero' '10' 'abcdefgh' 'true' 0 '203' 'true' '192.168.2.1' 'true' 11 'abcdefgh' 0 2 0 0 1 1 160 11 0 0 0 200 167 0 0 1 0 0 0 0 1 12 0 120 0 1 320 0 160 0 1 360 202 200 0 0 360 24 200 24 0 0 218 12 24 0 580 0 3 0 1 840 0 207 137 0 880 0 1040 22 0 1 0 1120 0 1 920 0 0 0 1 1040 0 1200 0 1 1000 5 1160 0 1 960 14 1120 144 1 170 11 7 50 0 270 16 270 50 0 370 0 370 50 0 3 28 2 30 30 0 0 0 1 0 6 3 0 0 0 0 1600 2100 1
+== 67
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 1 0 0 33 0 4 2 0 0 0 0 0 1 0 0 0 4 3 0 0 12 40 0 0 8 1 12 207 9 235 31 16 0 120 0 0 0 -26 0 -32 0 247 5 1 0 0 0 0 0 0 0 0 0 '-18' 'HDZero' 'MySSID' 'abcdefgh' '3786' 1 '192.168.2.122' '10' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 4 1 1 0 40 7 1 240 0 2 0 1 5 0 0 0 1 320 7 160 7 0 7 0 200 5 0 360 24 200 7 0 580 0 1 1 0 580 0 580 0 0 840 0 0 0 0 880 0 4 0 0 960 4 1 0 1 10 0 1080 0 0 1040 0 1200 0 1 1000 0 11 0 0 960 0 1120 14 0 170 0 4 50 1 12 50 8 50 1 370 50 370 50 3 3 28 12 0 0 0 0 5 1 2 2 3 0 0 0 0 0 2100 1
+== 68
+ 1 0 4 1 6 5 0 0 1 0 3500 3700 1 2 0 5 0 0 16 0 0 1 0 0 0 33 0 4 2 0 0 0 1 0 0 0 8 0 0 7 0 0 6 8 30 0 8 1 4 0 7 10 4 25 0 10 208 0 0 0 0 4061 0 3270 5 1 0 0 0 1 0 0 0 0 0 '9' 'HDZero' '6' 'abcdefgh' '1' 0 '2' '255.255.255.0' '192.168.2.1' '192.168.2.1' 12 'abcdefgh' 0 2 0 1 0 0 160 0 12 11 0 65 0 40 0 0 240 0 80 0 0 280 0 24 0 0 320 0 160 0 1 360 0 200 0 0 360 70 200 24 0 580 0 420 24 1 0 0 8 0 1 840 0 1000 0 0 16 7 1040 0 0 960 213 1120 0 0 920 0 11 0 1 0 0 1200 0 1 1000 12 1160 0 1 960 14 1120 14 0 170 50 1 50 1 10 50 270 10 1 370 50 121 50 10 5 28 12 30 30 0 0 0 0 10 6 3 0 0 0 0 1600 2100 1
+== 69
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 0 0 0 1 33 1 4 2 0 0 0 0 1 0 0 8 0 5 3 0 0 6 12 0 0 1 4 234 248 186 209 12 8 0 120 0 12 0 0 144 0 0 3137 5 1 0 0 0 1 0 0 0 0 0 '' 'in quotes' '-8' 'abcdefgh' '8' 0 '192.168.2.122' '255.255.255.0' 'false' '4' 3 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 1 200 0 6 0 1 240 0 80 0 1 280 0 120 0 1 320 2 160 0 0 227 16 200 0 0 10 24 200 24 0 16 2 7 24 0 580 0 580 0 1 840 0 1 0 1 12 0 1040 0 1 960 0 1120 0 0 920 0 162 0 1 1040 0 1200 0 0 1000 5 16 0 1 960 4 1120 14 0 129 50 170 212 0 270 50 12 50 1 5 50 370 50 2023 3 28 12 30 16 0 0 4 1 2 6 3 0 0 0 0 10 164 1
+== 70
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 0 0 1 0 0 8 10 4 3 0 0 12 0 8 0 8 1 10 28 3 39 0 6 0 120 242 -28 3 0 0 0 0 1300 5 1 0 0 0 1 0 0 0 0 0 '' 'HDZero' 'true' 'abcdefgh' '1' 1 '192.168.2.122' '-16' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 0 0 0 1 1 1 9 0 0 1 0 173 170 11 1 240 0 12 0 1 2 0 11 0 0 8 0 160 0 0 360 0 200 0 0 360 24 200 8 0 580 1 2 24 0 12 0 9 0 1 0 0 1000 0 0 880 0 1040 0 0 4 0 6 0 0 97 0 138 0 0 1040 2 1200 191 0 1000 0 1160 0 1 11 14 1120 14 1 0 50 4 0 0 270 50 0 42 1 370 16 370 1 2023 3 28 11 0 30 0 0 1 1 2 6 3 0 0 0 1 7 4 1
+== 71
+ 1 0 4 1 5 5 0 0 1 0 3500 2857 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 0 3 0 1 1 0 8 10 4 3 0 0 0 40 0 0 7 1 39 10 16 0 0 50 0 120 9 5 119 0 14 0 0 5 5 1 0 0 0 0 0 0 0 0 0 '6' 'HDZero' '56' 'abcdefgh' 'MyPassword' 0 '192.168.2.122' 'false' '192.168.2.1' 'false' 5 'abcdefgh' 0 2 0 0 1 1 160 0 171 1 0 200 0 3 0 1 240 94 80 0 1 280 243 1 0 0 320 0 0 0 1 360 4 9 0 0 11 24 6 7 0 0 24 420 51 1 9 0 9 0 1 840 8 1000 0 1 0 0 1040 0 1 87 0 1120 0 0 920 61 8 12 0 48 1 1200 6 0 1000 4 1160 3 1 960 206 0 0 0 31 81 170 50 1 270 50 270 50 1 370 50 370 50 9 5 28 12 3 30 0 0 0 1 2 6 3 0 0 0 0 1600 2100 1
+== 72
+ 1 0 4 1 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 0 0 1 0 0 0 1 0 0 0 7 0 0 0 8 40 0 0 8 1 8 4 177 93 121 9 0 7 -8 0 -33 7520 0 0 0 183 5 1 0 0 0 0 0 0 0 0 0 '6' '-3' '10' 'abcdefgh' '11' 1 '192.168.2.122' '255.255.255.0' '192.168.2.1' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 160 0 2 0 0 200 66 40 0 1 0 0 8 41 0 280 0 120 0 1 320 7 160 0 1 2 0 200 0 0 2 9 0 24 0 580 24 0 184 0 580 0 580 0 1 840 0 1000 0 0 6 10 77 0 0 960 0 1120 34 1 920 0 0 0 1 1040 0 1200 6 0 6 12 1160 0 0 12 14 1120 14 0 170 50 170 50 0 270 50 270 50 1 370 50 370 50 0 3 1 8 4 11 0 3 8 4 2 6 1 0 0 0 0 1600 2100 1
+== 73
+ 6 0 4 0 5 7 0 0 1 0 3500 3700 1 2 0 3 0 0 0 0 0 1 0 0 0 33 0 4 2 0 1 4 0 1 1 0 8 10 4 3 0 0 6 40 0 0 8 1 135 180 25 1 180 25 0 8 2842 205 0 0 5448 7002 0 1300 5 1 0 0 0 0 1 0 0 0 0 '' 'true' '12 words' 'abcdefgh' 'MyPassword' 0 '12 words' '255.255.255.0' '3' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 0 104 250 0 0 200 234 40 0 1 240 0 0 0 0 280 0 120 0 1 320 0 6 4 0 360 0 200 0 0 360 0 11 24 0 580 250 8 0 1 580 0 0 0 0 840 0 4 0 0 880 0 1 6 1 7 3 12 0 0 920 0 1080 0 0 0 0 1 0 1 1000 0 1160 0 0 960 14 107 14 0 170 3 97 50 0 270 50 270 8 0 370 0 370 50 2023 3 28 4 12 30 0 0 0 0 2 6 0 0 0 0 0 1600 0 1
+== 74
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 3 0 1 7 0 0 1 0 0 0 33 0 4 2 0 1 0 1 0 1 0 8 0 7 0 0 0 4 40 0 0 9 1 154 28 1 39 5 1 0 12 0 9 0 11 0 12 0 -2 5 1 0 0 0 1 0 0 0 0 0 '' '5' 'MySSID' 'abcdefgh' '-1' 1 '107' '176' '3844' '125' 11 'abcdefgh' 0 0 0 0 1 0 160 0 0 0 1 200 0 40 0 0 240 0 53 9 1 10 0 120 0 1 320 0 160 0 1 8 0 200 0 0 360 8 0 24 0 580 24 0 24 0 0 0 580 0 0 0 10 12 0 1 6 0 1040 11 0 960 0 1120 0 0 2 0 0 0 1 0 0 6 0 1 1000 0 1160 0 0 960 14 1120 50 1 0 50 170 0 0 270 12 270 50 0 0 50 370 50 2831 3 16 12 0 11 0 0 11 1 0 6 3 0 0 0 2 7 0 1
+== 75
+ 1 0 4 1 6 5 0 0 1 0 3500 3700 1 2 0 2 0 1 72 0 0 0 0 0 0 8 0 4 0 0 0 0 0 0 1 0 8 10 6 3 0 0 3 40 0 0 8 1 9 0 0 0 242 0 0 120 8 159 0 0 -70 0 0 0 5 1 0 0 0 1 0 0 0 0 0 '3551' 'true' 'true' 'abcdefgh' 'true' 0 '2838' '255.255.255.0' '6' '41' 11 'abcdefgh' 0 2 0 0 1 0 6 105 186 0 1 200 0 40 0 1 12 0 80 0 1 10 12 120 0 0 11 0 6 0 1 12 0 200 201 0 6 24 200 0 0 101 4 420 24 1 242 0 0 0 0 840 0 2 2 1 0 0 1040 9 0 960 0 1120 0 1 920 0 1080 0 1 1 5 1200 0 1 1000 0 1160 74 0 960 6 1120 12 1 170 50 170 50 0 270 11 270 50 1 4 50 10 50 10 3 28 12 30 10 0 0 0 0 2 6 6 0 0 0 0 12 3332 1
+== 76
+ 1 0 4 0 5 5 0 0 1 0 3500 3700 1 2 0 2 0 1 8 0 0 1 0 1 0 33 0 0 2 0 0 0 1 0 0 0 3 7 4 7 0 0 8 40 30 0 8 1 16 9 25 0 12 9 0 9 2 0 11 0 0 1 0 15 5 1 0 0 0 0 0 0 0 0 0 '10' '12 words' 'MySSID' 'abcdefgh' '10' 1 'false' '12 words' '57' '7' 9 'abcdefgh' 0 2 0 0 1 0 160 0 0 0 0 9 0 40 11 1 240 0 80 12 1 4 0 120 4 0 320 0 8 1 1 0 0 200 7 0 360 0 200 24 1 580 24 4 24 0 580 0 580 29 0 840 0 1000 0 1 0 0 1040 0 1 62 6 1120 0 1 920 0 1080 0 1 1040 0 1200 0 0 1000 0 1160 0 0 960 9 1120 9 0 170 50 4 50 0 4 50 270 4 1 0 50 9 50 0 3 12 12 7 0 0 0 7 1 2 6 3 0 0 0 0 1600 2100 1
+== 77
+ 1 0 4 0 5 5 0 0 0 0 3500 2846 1 2 0 2 0 0 -9 0 0 1 0 0 0 33 0 4 2 0 1 0 1 0 1 0 8 10 5 3 0 0 0 8 0 0 8 1 1 0 11 0 0 12 0 120 0 0 8 0 7592 0 0 10 5 1 0 0 0 1 0 0 0 0 0 '' 'HDZero' 'false' 'abcdefgh' '2' 0 '192.168.2.122' '255.255.255.0' '192.168.2.1' '2' 11 'abcdefgh' 0 2 0 0 1 0 0 0 0 0 0 1 0 40 0 1 0 0 80 0 0 0 0 120 0 1 0 0 8 3 0 0 0 200 0 0 0 7 200 24 0 580 24 0 105 1 580 0 580 0 1 0 0 1000 0 1 245 0 4 0 1 960 0 1120 0 1 920 0 1080 0 0 1040 0 1200 0 1 12 16 1160 1 1 0 14 5 213 0 1 50 170 50 1 270 50 6 50 1 143 50 370 50 3227 3 28 0 30 0 0 0 0 1 1 6 3 0 0 0 0 1600 2100 1
+== 78
+ 1 0 4 0 5 2 0 0 1 0 3500 3700 1 2 0 2 0 1 0 0 0 1 0 0 0 33 0 4 2 0 1 0 0 0 0 0 5 0 2 0 0 0 3 14 30 0 1 1 0 0 13 0 8 43 0 120 0 0 0 0 14 0 0 6 5 1 0 0 0 0 0 0 0 0 0 '' '3' '0x10' 'abcdefgh' 'false' 0 '3184' '255.255.255.0' 'false' '-33' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 0 0 0 0 40 0 1 240 0 80 0 0 280 0 120 113 1 320 0 0 0 1 360 0 200 0 0 98 245 200 0 0 0 0 1 0 0 12 0 580 0 0 840 0 1000 0 1 880 11 16 70 1 960 0 1120 5 1 920 1 5 0 1 1040 0 1200 0 1 5 0 1160 0 1 960 14 1 14 0 161 50 170 50 1 104 50 270 50 0 0 0 12 50 2023 3 28 0 30 1 0 0 8 1 2 6 3 0 0 0 0 1600 2100 1
+== 79
+ 1 0 4 1 5 5 0 0 0 1 3099 3700 1 2 0 2 0 1 5 1 0 1 0 0 0 33 0 0 2 0 1 0 0 1 1 0 0 0 0 3 0 0 6 40 8 0 8 0 0 29 11 2 217 45 0 9 -9 0 11 16 18 2 0 12 5 1 0 0 0 0 0 0 0 0 0 'false' '9' 'MySSID' 'abcdefgh' '3509' 0 '12' '0x10' '155' '192.168.2.1' 11 'abcdefgh' 0 2 0 0 1 1 160 0 0 10 1 200 0 0 5 0 240 6 80 0 1 0 0 2 0 0 320 0 160 0 1 360 0 6 0 0 360 24 200 24 0 580 24 420 24 0 0 0 4 0 0 840 0 8 0 0 880 0 0 1 1 9 0 44 0 1 5 0 1080 0 1 1040 6 1200 4 1 1000 0 5 3 0 30 5 1120 0 1 170 50 8 50 0 270 50 270 50 0 370 87 153 50 4 3 28 2 0 30 0 0 0 0 5 6 3 0 0 0 0 3 0 1
+1 10

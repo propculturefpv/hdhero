@@ -9,6 +9,7 @@
 
 setting_t g_setting;
 int log_printf(const char *file, const char *func, int line, const int level, const char *format, ...) { return 0; }
+void log_line(const char *file, const char *func, int line, int level, const char *text) {}
 
 // The files are in the source tree here. One of them is missing.
 static const char *source(const char *path) {

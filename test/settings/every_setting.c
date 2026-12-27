@@ -15,6 +15,7 @@
 #define TEXT(field)   printf(" '%s'", g_setting.field)
 
 int log_printf(const char *file, const char *func, int line, const int level, const char *format, ...) { return 0; }
+void log_line(const char *file, const char *func, int line, int level, const char *text) {}
 bool log_file_open(const char *path) { return false; }
 void dvr_trace_set_enabled(bool enabled) {}
 

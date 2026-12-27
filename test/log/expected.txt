@@ -1,0 +1,39 @@
+open: 0
+nowhere: 0
+one: 1 1
+== one
+[DEBUG][test_log.c:main:72] debug 1
+[VERBOSE][test_log.c:main:73] verbose two
+[INFO][test_log.c:main:74] info 3.00
+[WARN][test_log.c:main:75] 100% axb
+[ERROR][test_log.c:main:76] bytes ÿþ kept
+[FATAL][c.c:f:7] fatal
+[INFO][c.c:f:7] 
+0 bad
+two: 1
+== one again
+[DEBUG][test_log.c:main:72] debug 1
+[VERBOSE][test_log.c:main:73] verbose two
+[INFO][test_log.c:main:74] info 3.00
+[WARN][test_log.c:main:75] 100% axb
+[ERROR][test_log.c:main:76] bytes ÿþ kept
+[FATAL][c.c:f:7] fatal
+[INFO][c.c:f:7] 
+0 bad
+== two
+[INFO][test_log.c:main:89] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+0 bad
+open: 0
+== one after the flood
+[DEBUG][test_log.c:main:72] debug 1
+[VERBOSE][test_log.c:main:73] verbose two
+[INFO][test_log.c:main:74] info 3.00
+[WARN][test_log.c:main:75] 100% axb
+[ERROR][test_log.c:main:76] bytes ÿþ kept
+[FATAL][c.c:f:7] fatal
+[INFO][c.c:f:7] 
+[logger] dropped 1047622 bytes (buffer full or write failed)
+403 from: [INFO][t.c:f:1097] flood 1097 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+to: [INFO][t.c:f:1499] flood 1499 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+0 bad
+0

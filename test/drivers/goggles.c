@@ -430,3 +430,4 @@ int log_printf(const char *file, const char *func, int line, const int level, co
     }
     return 0;
 }
+void log_line(const char *file, const char *func, int line, int level, const char *text) { log_printf(file, func, line, level, "%s", text); }

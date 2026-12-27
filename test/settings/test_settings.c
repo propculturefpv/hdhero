@@ -14,6 +14,7 @@
 #include "ui/page_common.h"
 
 int log_printf(const char *file, const char *func, int line, const int level, const char *fmt, ...) { return 0; }
+void log_line(const char *file, const char *func, int line, int level, const char *text) {}
 bool log_file_open(const char *path) { return false; }
 void dvr_trace_set_enabled(bool enabled) {}
 

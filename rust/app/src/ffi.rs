@@ -21367,6 +21367,15 @@ unsafe extern "C" {
     pub fn sdcard_filesystem_dirty() -> bool;
 }
 unsafe extern "C" {
+    pub fn log_line(
+        file: *const ::core::ffi::c_char,
+        func: *const ::core::ffi::c_char,
+        line: ::core::ffi::c_int,
+        level: ::core::ffi::c_int,
+        text: *const ::core::ffi::c_char,
+    );
+}
+unsafe extern "C" {
     pub fn log_file_opened() -> bool;
 }
 unsafe extern "C" {

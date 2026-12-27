@@ -55,6 +55,7 @@ static void words(const char *what, const void *data, size_t size) {
     putchar('\n');
 }
 int log_printf(const char *file, const char *func, int line, const int level, const char *format, ...) { return 0; }
+void log_line(const char *file, const char *func, int line, int level, const char *text) {}
 void dvr_mute_live_audio(void) { say("live audio off"); }
 void dvr_restore_live_audio(void) { say("live audio on"); }
 void dvr_set_dvr_audio_volume(uint8_t volume) { say("volume %d", volume); }

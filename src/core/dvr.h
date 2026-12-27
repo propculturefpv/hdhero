@@ -24,8 +24,11 @@ typedef enum {
 extern dvr_atomic_bool dvr_is_recording;
 extern dvr_atomic_bool record_pending;
 
-void dvr_update_status();
 void dvr_init(void);
+// The log of what the recorder and the app say to each other, dvr_dbg.log on the
+// card. Start its writer once, before the other threads.
+void dvr_trace_init(void);
+void dvr_trace_set_enabled(bool enabled);
 void dvr_poll(void);
 void dvr_stop_live(void);
 // True defers this whole transition until a matched recorder STOP acknowledgment,

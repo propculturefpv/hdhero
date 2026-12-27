@@ -1,4 +1,4 @@
-//! The DVR process, `record`. The app (`src/core/dvr.c`) tells it what to do.
+//! The DVR process, `record`. The app (`rust/app/src/dvr.rs`) tells it what to do.
 //!
 //! `clips` to `status` are plain logic with tests that run
 //! anywhere. The others drive the goggles' closed media libraries.

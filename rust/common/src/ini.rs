@@ -143,6 +143,12 @@ impl Ini {
         }
     }
 
+    pub fn text(&self) -> String {
+        let mut text = self.lines.join("\n");
+        text.push('\n');
+        text
+    }
+
     /// Replace the file in one step, so that losing power leaves the old file or
     /// the new one, never half of one.
     pub fn save(&self, path: impl AsRef<Path>) -> Result<()> {
@@ -150,10 +156,8 @@ impl Ini {
         let mut name = path.file_name().ok_or(ErrorKind::InvalidInput)?.to_owned();
         name.push("~");
         let temporary: PathBuf = path.with_file_name(name);
-        let mut text = self.lines.join("\n");
-        text.push('\n');
         let file = fs::File::create(&temporary)?;
-        std::io::Write::write_all(&mut &file, text.as_bytes())?;
+        std::io::Write::write_all(&mut &file, self.text().as_bytes())?;
         file.sync_all()?;
         fs::rename(&temporary, path)
     }

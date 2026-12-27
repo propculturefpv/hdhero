@@ -1,5 +1,7 @@
 // The rest of the app, as far as sources and channels are concerned. Every call
-// is printed, with a star if the mutex of LVGL is held.
+// is printed, with a star if the mutex of LVGL is held. A test of the recording
+// control defines OWN_DVR and brings the real one, and OWN_OSD does the same for
+// what is drawn over the video.
 #pragma once
 #include <stdarg.h>
 #include <stdio.h>
@@ -37,8 +39,12 @@
 
 pthread_mutex_t lvgl_mutex = PTHREAD_MUTEX_INITIALIZER;
 source_info_t g_source_info;
+#ifndef OWN_DVR
 dvr_atomic_bool dvr_is_recording, record_pending;
+#endif
+#ifndef OWN_OSD
 uint8_t channel_osd_mode;
+#endif
 static bool defer;
 static void (*go_on)(uintptr_t);
 static uintptr_t go_on_with;
@@ -60,6 +66,10 @@ static unsigned next(unsigned below) {
     return (state >> 16) % below;
 }
 
+#ifndef OWN_OSD
+void osd_detecting_show(bool on) { call("detecting %d", on); }
+#endif
+#ifndef OWN_DVR
 void dvr_select_audio_source(uint8_t source) { call("audio %d", source); }
 void dvr_enable_line_out(bool on) { call("line out %d", on); }
 bool dvr_defer_transition(void (*resume)(uintptr_t), uintptr_t argument) {
@@ -68,8 +78,8 @@ bool dvr_defer_transition(void (*resume)(uintptr_t), uintptr_t argument) {
     go_on_with = argument;
     return defer;
 }
-void osd_detecting_show(bool on) { call("detecting %d", on); }
 int ini_putl(const char *section, const char *key, long value, const char *file) {
     call("save %s %s %ld", section, key, value);
     return 1;
 }
+#endif

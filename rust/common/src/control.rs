@@ -1,17 +1,20 @@
 //! Requests from the app to the recorder, with an answer once the work is
-//! really done. Same layout as `lib/log/include/log/record_control.h`.
+//! really done.
 
 use std::io::{Error, Result};
+use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
 use crate::sysv;
 
-const KEY: libc::key_t = 0x4844_5203;
+/// Tests run next to those of the app, which use the real one.
+const KEY: libc::key_t = if cfg!(test) { 0x4844_52ff } else { 0x4844_5203 };
 const REQUEST: libc::c_long = 3;
 const MAGIC: u32 = 0x4844_5202;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u32)]
 pub enum Command {
-    Hello,
+    Hello = 1,
     Start,
     Stop,
     LiveStop,
@@ -75,10 +78,7 @@ impl Server {
     /// whatever the last one left behind.
     pub fn open() -> Result<Self> {
         if let Ok(old) = sysv::open(KEY, 0) {
-            // SAFETY: no arguments.
-            if sysv::owner(old)? != (unsafe { libc::geteuid() }, 0o600) {
-                return Err(Error::from_raw_os_error(libc::EACCES));
-            }
+            private(old)?;
             sysv::remove(old)?;
         }
         Ok(Self(sysv::open(KEY, libc::IPC_CREAT | libc::IPC_EXCL | 0o600)?))
@@ -112,6 +112,79 @@ impl Server {
 impl Drop for Server {
     fn drop(&mut self) {
         let _ = sysv::remove(self.0);
+    }
+}
+
+/// A request that the app is about to send. Only its own answer counts.
+pub struct Order(RawRequest);
+
+impl Order {
+    pub fn new(command: Command, config: &str, trace_enabled: bool) -> Self {
+        static SEQUENCE: AtomicU32 = AtomicU32::new(0);
+        let owner = std::process::id();
+        let mut raw = RawRequest {
+            kind: REQUEST,
+            magic: MAGIC,
+            owner,
+            cookie: (owner ^ crate::time::now() as u32).max(1),
+            sequence: SEQUENCE.fetch_add(1, Relaxed) + 1,
+            command: command as u32,
+            trace_enabled: trace_enabled.into(),
+            config: [0; 160],
+        };
+        let length = config.len().min(raw.config.len() - 1);
+        raw.config[..length].copy_from_slice(&config.as_bytes()[..length]);
+        Self(raw)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Answer {
+    /// The process that answered.
+    pub recorder: u32,
+    /// 0, or what went wrong.
+    pub error: i32,
+    pub recording: bool,
+}
+
+/// The app's end.
+pub struct Client(libc::c_int);
+
+impl Client {
+    pub fn open() -> Result<Self> {
+        let queue = sysv::open(KEY, 0)?;
+        private(queue)?;
+        Ok(Self(queue))
+    }
+
+    pub fn send(&self, order: &Order) -> Result<()> {
+        sysv::send(self.0, &order.0)
+    }
+
+    /// `None`: not yet. An answer to an earlier request is thrown away.
+    pub fn answer(&self, order: &Order) -> Result<Option<Answer>> {
+        let order = &order.0;
+        let (raw, n) = match sysv::receive::<RawReply>(self.0, order.owner as libc::c_long + 1024, libc::MSG_NOERROR) {
+            Err(e) if matches!(e.raw_os_error(), Some(libc::ENOMSG | libc::EINTR)) => return Ok(None),
+            received => received?,
+        };
+        let valid = n == <RawReply as sysv::Message>::PAYLOAD
+            && (raw.magic, raw.owner, raw.cookie, raw.sequence, raw.command)
+                == (MAGIC, order.owner, order.cookie, order.sequence, order.command)
+            && raw.recorder != 0
+            && matches!(raw.recording, 0 | 1)
+            && raw.error >= 0;
+        Ok(valid.then_some(Answer { recorder: raw.recorder, error: raw.error, recording: raw.recording == 1 }))
+    }
+}
+
+/// The queue must be ours alone.
+fn private(queue: libc::c_int) -> Result<()> {
+    // SAFETY: no arguments.
+    if sysv::owner(queue)? == (unsafe { libc::geteuid() }, 0o600) {
+        Ok(())
+    } else {
+        Err(Error::from_raw_os_error(libc::EACCES))
     }
 }
 
@@ -157,7 +230,7 @@ mod tests {
     }
 
     #[test]
-    fn sizes_match_the_c_header() {
+    fn sizes_stay_as_they_are() {
         let long = std::mem::size_of::<libc::c_long>();
         assert_eq!(std::mem::size_of::<RawRequest>(), long + 184);
         assert_eq!(std::mem::size_of::<RawReply>(), long + 32);
@@ -179,17 +252,59 @@ mod tests {
         assert!(parse(request(), RawRequest::PAYLOAD - 1).is_none());
     }
 
+    /// One test, as there is only one such queue.
     #[test]
     #[cfg(target_os = "linux")]
-    fn a_reply_carries_the_request_back() {
+    fn only_the_answer_to_this_request_counts() {
+        assert!(Client::open().is_err());
         let server = Server::open().unwrap();
-        sysv::send(server.0, &request()).unwrap();
+        let client = Client::open().unwrap();
+        assert_eq!(client.0, server.0);
+        let order = Order::new(Command::Stop, "/tmp/x", true);
+        client.send(&order).unwrap();
         let received = server.receive().unwrap();
+        assert_eq!(
+            (received.command, received.config.as_str(), received.trace_enabled()),
+            (Command::Stop, "/tmp/x", true)
+        );
+        assert_eq!(received.raw.sequence, order.0.sequence);
         assert!(server.receive().is_none());
-        server.reply(&received, 5, false).unwrap();
-        let (reply, n) = sysv::receive::<RawReply>(server.0, 7 + 1024, 0).unwrap();
-        assert_eq!(n, RawReply::PAYLOAD);
-        assert_eq!((reply.cookie, reply.sequence, reply.error, reply.recording), (77, 1, 5, 0));
-        assert_eq!(reply.recorder, std::process::id());
+        assert_eq!(client.answer(&order).unwrap(), None); // Received is not done.
+        for wrong in 0..3 {
+            let mut stale = Request { raw: received.raw, command: received.command, config: String::new() };
+            stale.raw.cookie += u32::from(wrong == 0);
+            stale.raw.sequence += u32::from(wrong == 1);
+            stale.raw.command += u32::from(wrong == 2);
+            server.reply(&stale, 0, false).unwrap();
+            assert_eq!(client.answer(&order).unwrap(), None);
+        }
+        server.reply(&received, libc::EIO, false).unwrap();
+        let answer = Answer { recorder: std::process::id(), error: libc::EIO, recording: false };
+        assert_eq!(client.answer(&order).unwrap(), Some(answer));
+
+        let mut bad = Order::new(Command::Stop, "", false);
+        bad.0.magic -= 1;
+        client.send(&bad).unwrap();
+        assert!(server.receive().is_none());
+        bad.0.magic = MAGIC;
+        bad.0.config = [b'x'; 160];
+        client.send(&bad).unwrap();
+        assert!(server.receive().is_none());
+        assert_ne!(Order::new(Command::Stop, &"x".repeat(200), false).0.sequence, order.0.sequence);
+        assert_eq!(Order::new(Command::Stop, &"x".repeat(200), false).0.config[159], 0);
+
+        // Room for one request only: the second does not wait.
+        let mut limits = std::mem::MaybeUninit::<libc::msqid_ds>::zeroed();
+        // SAFETY: the pointer is valid, and the kernel fills it in.
+        unsafe {
+            assert_eq!(libc::msgctl(server.0, libc::IPC_STAT, limits.as_mut_ptr()), 0);
+            (*limits.as_mut_ptr()).msg_qbytes = RawRequest::PAYLOAD as _;
+            assert_eq!(libc::msgctl(server.0, libc::IPC_SET, limits.as_mut_ptr()), 0);
+        }
+        client.send(&order).unwrap();
+        assert_eq!(client.send(&order).unwrap_err().raw_os_error(), Some(libc::EAGAIN));
+
+        drop(server);
+        assert!(client.answer(&order).is_err() && client.send(&order).is_err());
     }
 }

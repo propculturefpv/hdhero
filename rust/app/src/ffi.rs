@@ -862,10 +862,6 @@ pub const LOG_LEVEL_INFO: u32 = 0;
 pub const LOG_LEVEL_WARN: u32 = 1;
 pub const LOG_LEVEL_ERROR: u32 = 2;
 pub const LOG_LEVEL_FATAL: u32 = 3;
-pub const RECORD_CONTROL_KEY: u32 = 1212436995;
-pub const RECORD_CONTROL_TYPE: u32 = 3;
-pub const RECORD_CONTROL_MAGIC: u32 = 1212436994;
-pub const RECORD_CONTROL_PATH: u32 = 160;
 pub const INI_BUFFERSIZE: u32 = 512;
 pub const LV_RES_INV: _bindgen_ty_1 = 0;
 pub const LV_RES_OK: _bindgen_ty_1 = 1;
@@ -16928,10 +16924,13 @@ unsafe extern "C" {
     pub static mut record_pending: dvr_atomic_bool;
 }
 unsafe extern "C" {
-    pub fn dvr_update_status();
+    pub fn dvr_init();
 }
 unsafe extern "C" {
-    pub fn dvr_init();
+    pub fn dvr_trace_init();
+}
+unsafe extern "C" {
+    pub fn dvr_trace_set_enabled(enabled: bool);
 }
 unsafe extern "C" {
     pub fn dvr_poll();
@@ -21638,39 +21637,6 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn sdcard_filesystem_dirty() -> bool;
 }
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct dvr_trace_stats_t {
-    pub queued: ::core::ffi::c_uint,
-    pub dropped: ::core::ffi::c_uint,
-    pub errors: ::core::ffi::c_uint,
-    pub written: ::core::ffi::c_uint,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of dvr_trace_stats_t"][::core::mem::size_of::<dvr_trace_stats_t>() - 16usize];
-    ["Alignment of dvr_trace_stats_t"][::core::mem::align_of::<dvr_trace_stats_t>() - 4usize];
-    ["Offset of field: dvr_trace_stats_t::queued"][::core::mem::offset_of!(dvr_trace_stats_t, queued) - 0usize];
-    ["Offset of field: dvr_trace_stats_t::dropped"][::core::mem::offset_of!(dvr_trace_stats_t, dropped) - 4usize];
-    ["Offset of field: dvr_trace_stats_t::errors"][::core::mem::offset_of!(dvr_trace_stats_t, errors) - 8usize];
-    ["Offset of field: dvr_trace_stats_t::written"][::core::mem::offset_of!(dvr_trace_stats_t, written) - 12usize];
-};
-unsafe extern "C" {
-    pub fn dvr_trace_init();
-}
-unsafe extern "C" {
-    pub fn dvr_trace_set_enabled(enabled: bool);
-}
-unsafe extern "C" {
-    pub fn dvr_trace_enabled() -> bool;
-}
-unsafe extern "C" {
-    pub fn dvr_trace_vlog(role: *const ::core::ffi::c_char, fmt: *const ::core::ffi::c_char, ap: va_list);
-}
-unsafe extern "C" {
-    pub fn dvr_trace_get_stats(stats: *mut dvr_trace_stats_t);
-}
 unsafe extern "C" {
     pub fn log_file_opened() -> bool;
 }
@@ -21679,120 +21645,6 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn log_file_close();
-}
-pub const RECORD_HELLO: record_control_command = 1;
-pub const RECORD_START: record_control_command = 2;
-pub const RECORD_STOP: record_control_command = 3;
-pub const RECORD_LIVE_STOP: record_control_command = 4;
-pub const RECORD_CONFIG: record_control_command = 5;
-pub const RECORD_PAUSE: record_control_command = 6;
-pub type record_control_command = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct record_control_request_t {
-    pub type_: ::core::ffi::c_long,
-    pub magic: u32,
-    pub owner: u32,
-    pub cookie: u32,
-    pub sequence: u32,
-    pub command: u32,
-    pub trace_enabled: u32,
-    pub config: [::core::ffi::c_char; 160usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of record_control_request_t"][::core::mem::size_of::<record_control_request_t>() - 188usize];
-    ["Alignment of record_control_request_t"][::core::mem::align_of::<record_control_request_t>() - 4usize];
-    ["Offset of field: record_control_request_t::type_"]
-        [::core::mem::offset_of!(record_control_request_t, type_) - 0usize];
-    ["Offset of field: record_control_request_t::magic"]
-        [::core::mem::offset_of!(record_control_request_t, magic) - 4usize];
-    ["Offset of field: record_control_request_t::owner"]
-        [::core::mem::offset_of!(record_control_request_t, owner) - 8usize];
-    ["Offset of field: record_control_request_t::cookie"]
-        [::core::mem::offset_of!(record_control_request_t, cookie) - 12usize];
-    ["Offset of field: record_control_request_t::sequence"]
-        [::core::mem::offset_of!(record_control_request_t, sequence) - 16usize];
-    ["Offset of field: record_control_request_t::command"]
-        [::core::mem::offset_of!(record_control_request_t, command) - 20usize];
-    ["Offset of field: record_control_request_t::trace_enabled"]
-        [::core::mem::offset_of!(record_control_request_t, trace_enabled) - 24usize];
-    ["Offset of field: record_control_request_t::config"]
-        [::core::mem::offset_of!(record_control_request_t, config) - 28usize];
-};
-impl Default for record_control_request_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct record_control_reply_t {
-    pub type_: ::core::ffi::c_long,
-    pub magic: u32,
-    pub owner: u32,
-    pub cookie: u32,
-    pub sequence: u32,
-    pub command: u32,
-    pub recorder: u32,
-    pub error: i32,
-    pub recording: i32,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of record_control_reply_t"][::core::mem::size_of::<record_control_reply_t>() - 36usize];
-    ["Alignment of record_control_reply_t"][::core::mem::align_of::<record_control_reply_t>() - 4usize];
-    ["Offset of field: record_control_reply_t::type_"][::core::mem::offset_of!(record_control_reply_t, type_) - 0usize];
-    ["Offset of field: record_control_reply_t::magic"][::core::mem::offset_of!(record_control_reply_t, magic) - 4usize];
-    ["Offset of field: record_control_reply_t::owner"][::core::mem::offset_of!(record_control_reply_t, owner) - 8usize];
-    ["Offset of field: record_control_reply_t::cookie"]
-        [::core::mem::offset_of!(record_control_reply_t, cookie) - 12usize];
-    ["Offset of field: record_control_reply_t::sequence"]
-        [::core::mem::offset_of!(record_control_reply_t, sequence) - 16usize];
-    ["Offset of field: record_control_reply_t::command"]
-        [::core::mem::offset_of!(record_control_reply_t, command) - 20usize];
-    ["Offset of field: record_control_reply_t::recorder"]
-        [::core::mem::offset_of!(record_control_reply_t, recorder) - 24usize];
-    ["Offset of field: record_control_reply_t::error"]
-        [::core::mem::offset_of!(record_control_reply_t, error) - 28usize];
-    ["Offset of field: record_control_reply_t::recording"]
-        [::core::mem::offset_of!(record_control_reply_t, recording) - 32usize];
-};
-unsafe extern "C" {
-    pub fn record_control_send(
-        queue: ::core::ffi::c_int,
-        request: *const record_control_request_t,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn record_control_open(server: bool) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn record_control_receive(
-        queue: ::core::ffi::c_int,
-        request: *mut record_control_request_t,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn record_control_reply(
-        queue: ::core::ffi::c_int,
-        request: *const record_control_request_t,
-        error: ::core::ffi::c_int,
-        recording: ::core::ffi::c_int,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn record_control_ack(
-        queue: ::core::ffi::c_int,
-        request: *const record_control_request_t,
-        reply: *mut record_control_reply_t,
-    ) -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
     pub fn ini_getbool(

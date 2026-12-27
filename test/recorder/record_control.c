@@ -1,4 +1,4 @@
-#include "log/record_control.h"
+#include "record_control.h"
 
 #include <errno.h>
 #include <stddef.h>

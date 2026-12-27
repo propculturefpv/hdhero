@@ -49,6 +49,7 @@ void (*written)(int port, int device, int reg, int value);
 void (*commanded)(int port, int command, int value);
 void (*pin)(int number, bool high);
 void (*logged)(const char *text);
+void (*sleeping)(long us);
 bool tracing = true;
 
 // Accesses to the same place follow each other on one line.
@@ -138,6 +139,8 @@ void show_file(const char *name) {
 }
 
 void skip_time(long seconds) { skipped += seconds; }
+static long skipped_us;
+void skip_us(long us) { skipped_us += us; }
 static bool frozen;
 void freeze_time(void) { frozen = true; }
 void set_rtc(int index, long seconds) { rtc_times[index] = seconds; }
@@ -145,6 +148,9 @@ void set_rtc(int index, long seconds) { rtc_times[index] = seconds; }
 static int clock_now(clockid_t clock, struct timespec *now) {
     int result = (int)syscall(SYS_clock_gettime, clock, now);
     if (frozen) *now = (struct timespec){1000, 0};
+    long ns = now->tv_nsec + skipped_us % 1000000 * 1000;
+    now->tv_nsec = ns % 1000000000;
+    now->tv_sec += ns / 1000000000 + skipped_us / 1000000;
     now->tv_sec += skipped + (clock == CLOCK_REALTIME ? wall_offset : 0);
     return result;
 }
@@ -259,7 +265,10 @@ int open64(const char *path, int flags, ...) {
 
 // C drivers read these files with stdio.
 FILE *fopen(const char *path, const char *mode) {
-    int fd = fake_open(path, *mode == 'r' ? O_RDONLY : O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    int flags = strchr(mode, '+') ? O_RDWR : *mode == 'r' ? O_RDONLY : O_WRONLY;
+    if (*mode != 'r')
+        flags |= O_CREAT | (*mode == 'a' ? O_APPEND : O_TRUNC) | (strchr(mode, 'x') ? O_EXCL : 0);
+    int fd = fake_open(path, flags, 0666);
     return fd < 0 ? NULL : fdopen(fd, mode);
 }
 FILE *fopen64(const char *path, const char *mode) { return fopen(path, mode); }
@@ -397,7 +406,10 @@ int system(const char *command) {
     return 0;
 }
 
-static void slept(long us) { trace("sleep", "%ld", us); }
+static void slept(long us) {
+    trace("sleep", "%ld", us);
+    if (sleeping) sleeping(us);
+}
 int usleep(useconds_t us) { return slept(us), 0; }
 unsigned sleep(unsigned s) { return slept(s * 1000000L), 0; }
 int nanosleep(const struct timespec *t, struct timespec *rest) {

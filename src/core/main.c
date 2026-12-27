@@ -9,7 +9,6 @@
 #include <unistd.h>
 
 #include <log/log.h>
-#include <log/dvr_trace.h>
 #include <lvgl/lvgl.h>
 #include <minIni.h>
 

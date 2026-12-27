@@ -10,7 +10,7 @@ mkdir -p $out/lib
 includes=$(grep -o -- '-Ilib[^ '"'"']*' rust/aw-sys/bindings.sh)
 $gcc -shared -fPIC -O1 -w -DAWCHIP=AW_V5 -D_FILE_OFFSET_BITS=64 -Irust/aw-sys $includes \
     test/recorder/fake_mpp.c -o $out/lib/libfake.so
-$gcc -Os -Ilib/log/include test/recorder/drive.c lib/log/src/record_control.c -o $out/drive
+$gcc -Os test/recorder/drive.c test/recorder/record_control.c -o $out/drive
 echo > $out/empty.c
 # The closed libraries want the real hardware. Empty ones take their place.
 for library in $(toolchain/bin/arm-linux-readelf -d "$1" | sed -n 's/.*library: \[\(.*\)\]/\1/p'); do

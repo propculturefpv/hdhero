@@ -34,6 +34,9 @@ void skip_time(long seconds);
 void set_wall_clock(long seconds);
 // From now on, time passes only with skip_time.
 void freeze_time(void);
+void skip_us(long us);
+// Called for every sleep, in the thread that sleeps, if set.
+extern void (*sleeping)(long us);
 // The clock chip behind /dev/rtc<index>, or /dev/rtc for 4. Seconds since 1970;
 // -1: it fails, -2: there is none, as at first.
 void set_rtc(int index, long seconds);

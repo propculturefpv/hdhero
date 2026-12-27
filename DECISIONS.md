@@ -163,3 +163,9 @@ Newest last. Each can be reversed on its own.
     The C code could also freeze: the main thread switched the backpack off and
     waited for its reader, while the reader waited for the main thread to change
     the channel. Now the reader gives up, and that channel change is lost.
+17. **The recording control writes its settings file in one go.** The C code wrote
+    a private copy in memory key by key, and read the file type back up to four
+    times. The file is the same. What the recorder is asked, when, and what the
+    pilot sees are the same as in C: `test/record/control.c` compares about
+    30,000 lines for each product. `host-tested`, `emulator-tested`,
+    `needs-hardware`.

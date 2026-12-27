@@ -4,12 +4,12 @@
 #include <unistd.h>
 
 #include <log/log.h>
-#include <log/dvr_trace.h>
 #include <minIni.h>
 
 #include "../conf/ui.h"
 
 #include "core/common.hh"
+#include "core/dvr.h"
 #include "core/settings.h"
 #include "core/thread.h"
 #include "lang/language.h"

@@ -1,3 +1,5 @@
+// The messages between the app and the recorder, for tests: see
+// rust/common/src/control.rs.
 #pragma once
 
 #include <stdint.h>

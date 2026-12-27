@@ -2,7 +2,7 @@
 //   drive say N                     an old one-word command
 //   drive ask COMMAND [CONFIG]      a request with an answer
 //   drive watch SECONDS FILE        read the live stream
-#include <log/record_control.h>
+#include "record_control.h"
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>

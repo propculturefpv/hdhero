@@ -7,6 +7,7 @@
 mod battery;
 mod c;
 mod driver;
+mod dvr;
 mod elrs;
 mod esp_port;
 /// Generated from the C headers by `bindings.sh`, with the names they have there.

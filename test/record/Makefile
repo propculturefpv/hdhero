@@ -1,43 +1,23 @@
+include ../rust/app.mk
 CC ?= cc
-CFLAGS ?= -std=gnu11 -Wall -Wextra -Wno-unused-parameter
-.DEFAULT_GOAL := all
+CFLAGS ?= -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -g -ffunction-sections -fdata-sections
+INCLUDES := -I../../src -I../../src/core -I../../src/driver -I../../lib/lvgl -I../../lib/lvgl/lvgl -I../../lib/log/include -I../../lib/minIni/src
+PRODUCTS := HDZGOGGLE HDZBOXPRO HDZGOGGLE2
 
-.PHONY: all run clean
+.PHONY: run clean test_dvr_naming test_dvr_restart $(PRODUCTS)
+run: test_dvr_restart $(PRODUCTS)
 
-all: test_dvr_naming test_dvr_restart
+# These two use the same message queue.
+test_dvr_restart: test_dvr_naming
+test_dvr_naming test_dvr_restart:
+	$(CC) $(CFLAGS) -DHDZGOGGLE2=1 $(INCLUDES) $@.c ../drivers/goggles.c $(RUST_APP) -o run_$@
+	./run_$@
 
-test_dvr_trace: test_dvr_trace.c ../../lib/log/src/dvr_trace.c ../../lib/log/include/log/dvr_trace.h
-	$(CC) $(CFLAGS) -DDVR_TRACE_PATH='"dvr-trace-fifo"' -I../../lib/log/include test_dvr_trace.c ../../lib/log/src/dvr_trace.c -pthread -o $@
-
-.PHONY: run_dvr_trace
-run_dvr_trace: test_dvr_trace
-	./test_dvr_trace
-
-test_record_control: test_record_control.c ../../lib/log/src/record_control.c ../../lib/log/include/log/record_control.h
-	$(CC) $(CFLAGS) -I../../lib/log/include test_record_control.c ../../lib/log/src/record_control.c -o $@
-
-.PHONY: run_record_control
-run_record_control: test_record_control test_dvr_naming
-	./test_record_control
-	./test_dvr_naming
-
-NAMING_CPPFLAGS = -DHDZGOGGLE=1 -I../../src -I../../src/core -I../../lib/lvgl -I../../lib/log/include -I../../lib/minIni/src
-NAMING_CFLAGS = -ffunction-sections -fdata-sections -Wno-unused-function
-ifeq ($(shell uname -s),Darwin)
-NAMING_LDFLAGS = -Wl,-dead_strip
-else
-NAMING_LDFLAGS = -Wl,--gc-sections
-endif
-
-test_dvr_naming: test_dvr_naming.c ../../src/core/dvr.c ../../src/driver/rtc.h ../../lib/log/src/dvr_trace.c ../../lib/log/src/record_control.c
-	$(CC) $(CFLAGS) $(NAMING_CPPFLAGS) $(NAMING_CFLAGS) $< ../../lib/log/src/dvr_trace.c ../../lib/log/src/record_control.c $(NAMING_LDFLAGS) -pthread -o $@
-
-test_dvr_restart: test_dvr_restart.c ../../src/core/dvr.c ../../lib/log/src/dvr_trace.c ../../lib/log/src/record_control.c
-	$(CC) $(CFLAGS) $(NAMING_CPPFLAGS) $(NAMING_CFLAGS) $< ../../lib/log/src/dvr_trace.c ../../lib/log/src/record_control.c $(NAMING_LDFLAGS) -pthread -o $@
-
-run: all
-	./test_dvr_naming
-	./test_dvr_restart
+$(PRODUCTS):
+	$(CC) $(CFLAGS) -D$@=1 $(INCLUDES) control.c ../drivers/goggles.c $(call RUST_APP_FOR,$@) -o run_$@
+	./run_$@ > got_$@.txt
+	gzip -dc expected/control-$@.txt.gz | diff - got_$@.txt
+	@echo "$@: as in C"
 
 clean:
-	rm -f test_dvr_naming test_dvr_restart test_dvr_trace test_record_control
+	rm -f run_* got_*

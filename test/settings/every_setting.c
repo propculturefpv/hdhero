@@ -5,7 +5,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <log/dvr_trace.h>
+#include "core/dvr.h"
 #include <log/log.h>
 
 #include "core/settings.h"

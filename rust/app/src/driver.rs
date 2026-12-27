@@ -2,14 +2,20 @@
 
 mod beep;
 mod dm5680;
+mod esp32;
 mod fans;
+#[cfg(not(feature = "emulator"))]
+mod fbtools;
 mod gpadc;
 mod gpio;
 mod i2c;
+#[cfg(not(feature = "emulator"))]
+mod input_evdev;
 mod it66021;
 mod it66121;
 mod mcp3021;
 mod nct75;
+mod rtc;
 mod rtc6715;
 mod screen_control;
 mod tp2825;

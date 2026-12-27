@@ -5,8 +5,12 @@
 #undef _FILE_OFFSET_BITS // This file has both open and open64.
 #include <errno.h>
 #include <fcntl.h>
+#include <linux/fb.h>
 #include <linux/i2c-dev.h>
 #include <linux/i2c.h>
+#include <linux/input.h>
+#include <linux/rtc.h>
+#include <linux/sockios.h>
 #include <pthread.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -15,14 +19,16 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/syscall.h>
+#include <sys/time.h>
 #include <termios.h>
 #include <time.h>
 #include <unistd.h>
 
 #include "goggles.h"
 
-enum { NONE, I2C, UART, FILE_ };
+enum { NONE, I2C, UART, FILE_, RTC, INPUT, SCREEN };
 static struct {
     int kind;
     char name[80];
@@ -34,7 +40,10 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static char last[80];
 static uint32_t noise = 1;
 static int fixed_register = -1, fixed_value;
-static int uart_peers[4];
+static int uart_peers[4], input_peers[4];
+static long rtc_times[5] = {-2, -2, -2, -2, -2};
+static long skipped, wall_offset;
+static const char root[] = "root";
 int (*registers)(int port, int device, int reg);
 void (*written)(int port, int device, int reg, int value);
 bool tracing = true;
@@ -88,8 +97,93 @@ static const char *find_file(const char *name) {
     return NULL;
 }
 
+// Where a file of the goggles is in this test.
+static const char *own_path(const char *path, char *buffer, size_t size) {
+    if (strncmp(path, "/etc/vclk", 9) && strncmp(path, "/etc/pclk", 9) && strncmp(path, "/mnt/extsd/", 11))
+        return path;
+    snprintf(buffer, size, "%s/%s", root, strrchr(path, '/') + 1);
+    if (!strncmp(path, "/mnt/extsd/", 11))
+        snprintf(buffer, size, "%s/card_%s", root, strrchr(path, '/') + 1);
+    return buffer;
+}
+
+void clear_files(void) {
+    static const char *const names[] = {"vclk_phase.cfg", "pclk_phase.cfg", "card_vclk_phase_inv.txt", "card_vclk_phase_dump.cfg", "card_pclk_phase_dump.cfg"};
+    char path[100];
+    mkdir(root, 0777);
+    for (unsigned i = 0; i < sizeof(names) / sizeof(*names); i++) {
+        snprintf(path, sizeof(path), "%s/%s", root, names[i]);
+        unlink(path);
+    }
+}
+
+void put_file(const char *name, const char *text) {
+    char path[100];
+    int fd = (int)syscall(SYS_openat, AT_FDCWD, own_path(name, path, sizeof(path)), O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0 || syscall(SYS_write, fd, text, strlen(text)) < 0)
+        abort();
+    syscall(SYS_close, fd);
+}
+
+void show_file(const char *name) {
+    char text[2048], path[100];
+    int fd = (int)syscall(SYS_openat, AT_FDCWD, own_path(name, path, sizeof(path)), O_RDONLY, 0);
+    ssize_t size = fd < 0 ? 0 : syscall(SYS_read, fd, text, sizeof(text) - 1);
+    trace(name, "%s\n%.*s", fd < 0 ? "missing" : "", (int)size, text);
+    if (fd >= 0)
+        syscall(SYS_close, fd);
+}
+
+void skip_time(long seconds) { skipped += seconds; }
+void set_rtc(int index, long seconds) { rtc_times[index] = seconds; }
+
+static int clock_now(clockid_t clock, struct timespec *now) {
+    int result = (int)syscall(SYS_clock_gettime, clock, now);
+    now->tv_sec += skipped + (clock == CLOCK_REALTIME ? wall_offset : 0);
+    return result;
+}
+int clock_gettime(clockid_t clock, struct timespec *now) { return clock_now(clock, now); }
+int gettimeofday(struct timeval *now, void *zone) {
+    struct timespec t;
+    clock_now(CLOCK_REALTIME, &t);
+    now->tv_sec = t.tv_sec;
+    now->tv_usec = t.tv_nsec / 1000;
+    return 0;
+}
+void set_wall_clock(long seconds) {
+    struct timespec t;
+    clock_now(CLOCK_REALTIME, &t);
+    wall_offset += seconds - t.tv_sec;
+}
+int settimeofday(const struct timeval *t, const struct timezone *zone) {
+    trace("clock", "= %ld.%06ld", (long)t->tv_sec, (long)t->tv_usec);
+    return 0;
+}
+
+void input_event(int index, long us, int type, int code, int value) {
+    struct input_event event = {.type = type, .code = code, .value = value};
+    event.input_event_sec = us / 1000000;
+    event.input_event_usec = us % 1000000;
+    syscall(SYS_write, input_peers[index], &event, sizeof(event));
+}
+
 static int fake_open(const char *path, int flags, int mode) {
-    int kind = !strncmp(path, "/dev/i2c-", 9) ? I2C : !strncmp(path, "/dev/ttyS", 9) ? UART : FILE_;
+    char own[100];
+    if (own_path(path, own, sizeof(own)) == own)
+        return (int)syscall(SYS_openat, AT_FDCWD, own, flags, mode);
+    if (!strncmp(path, "/dev/rtc", 8)) {
+        const int index = path[8] ? path[8] - '0' : 4;
+        trace("rtc", "open %d for %s", index, flags & O_WRONLY ? "writing" : "reading");
+        if (rtc_times[index] == -2) {
+            errno = ENOENT;
+            return -1;
+        }
+    }
+    int kind = !strncmp(path, "/dev/i2c-", 9) ? I2C : !strncmp(path, "/dev/ttyS", 9) ? UART
+               : !strncmp(path, "/dev/rtc", 8)              ? RTC
+               : !strncmp(path, "/dev/input/event", 16)     ? INPUT
+               : !strncmp(path, "/dev/fb", 7)               ? SCREEN
+                                                            : FILE_;
     if (kind == FILE_ && strncmp(path, "/sys/", 5) && !find_file(path) && strncmp(path, "/dev/mem", 8))
         return (int)syscall(SYS_openat, AT_FDCWD, path, flags, mode);
     const char *text = find_file(path);
@@ -104,8 +198,16 @@ static int fake_open(const char *path, int flags, int mode) {
             abort();
         fd = ends[0];
         uart_peers[path[9] - '0'] = ends[1];
+    } else if (kind == INPUT) {
+        int ends[2];
+        if (socketpair(AF_UNIX, SOCK_STREAM, 0, ends))
+            abort();
+        fd = ends[0];
+        input_peers[path[16] - '0'] = ends[1];
     } else {
         fd = (int)syscall(SYS_memfd_create, "fake", 0);
+        if (kind == SCREEN && ftruncate(fd, 64 * 32 * 4))
+            abort();
     }
     if (text)
         syscall(SYS_write, fd, text, strlen(text)), lseek(fd, 0, SEEK_SET);
@@ -114,10 +216,19 @@ static int fake_open(const char *path, int flags, int mode) {
     return fd;
 }
 
+// Until the other side has read everything, and some time to deal with it.
+static void wait_until_read(int fd, int ms) {
+    for (int left = 1, tries = 0; tries < 5000 && !syscall(SYS_ioctl, fd, SIOCOUTQ, &left) && left; tries++)
+        pause_ms(1);
+    pause_ms(ms);
+}
+
 void uart_send(int port, const void *data, size_t size) {
     syscall(SYS_write, uart_peers[port], data, size);
-    pause_ms(20);
+    wait_until_read(uart_peers[port], 20);
 }
+
+void input_read(int index) { wait_until_read(input_peers[index], 5); }
 
 void pause_ms(int ms) {
     struct timespec t = {ms / 1000, ms % 1000 * 1000000L};
@@ -167,11 +278,56 @@ ssize_t write(int fd, const void *data, size_t size) {
     return syscall(SYS_write, fd, data, size);
 }
 
+static int other_ioctl(int fd, uint32_t request, void *data) {
+    if (fds[fd].kind == RTC) {
+        const int index = fds[fd].name[8] ? fds[fd].name[8] - '0' : 4;
+        struct tm t;
+        time_t now = rtc_times[index];
+        if (now == -1) {
+            trace("rtc", "%d fails", index);
+            errno = EIO;
+            return -1;
+        }
+        if (request == RTC_RD_TIME) {
+            gmtime_r(&now, &t);
+            memset(data, 0x55, sizeof(struct rtc_time));
+            memcpy(data, &t, 6 * sizeof(int)); // The same fields in the same order.
+        } else {
+            const struct rtc_time *r = data;
+            trace("rtc", "%d = %d-%d-%d %d:%d:%d", index, r->tm_year, r->tm_mon, r->tm_mday, r->tm_hour, r->tm_min, r->tm_sec);
+        }
+        return 0;
+    }
+    if (fds[fd].kind == INPUT) {
+        trace(fds[fd].name, "clock %d", *(const int *)data);
+        return request == EVIOCSCLOCKID ? 0 : -1;
+    }
+    struct fb_var_screeninfo *var = data;
+    struct fb_fix_screeninfo *fix = data;
+    switch (request) {
+    case FBIOGET_VSCREENINFO:
+        memset(var, 0, sizeof(*var));
+        var->xres = 64, var->yres = 16, var->bits_per_pixel = 32, var->yoffset = 7;
+        return 0;
+    case FBIOGET_FSCREENINFO:
+        memset(fix, 0, sizeof(*fix));
+        fix->smem_len = 64 * 32 * 4;
+        return 0;
+    case FBIOPAN_DISPLAY:
+        trace(fds[fd].name, "show line %u, changed %u %u %u %u", var->yoffset, var->reserved[0], var->reserved[1], var->reserved[2], var->reserved[3]);
+        return 0;
+    }
+    trace(fds[fd].name, "%x %ld bytes", request, (long)(((char **)data)[1] - ((char **)data)[0]));
+    return 0;
+}
+
 int ioctl(int fd, unsigned long request, ...) {
     va_list args;
     va_start(args, request);
     struct i2c_rdwr_ioctl_data *work = va_arg(args, void *);
     va_end(args);
+    if (fd >= 0 && fd < 1024 && (fds[fd].kind == RTC || fds[fd].kind == INPUT || fds[fd].kind == SCREEN))
+        return other_ioctl(fd, (uint32_t)request, work);
     if ((uint32_t)request != I2C_RDWR || fds[fd].kind != I2C)
         return (int)syscall(SYS_ioctl, fd, request, work);
     char place[32];

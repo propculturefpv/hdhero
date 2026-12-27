@@ -17,6 +17,21 @@ extern void (*written)(int port, int device, int reg, int value);
 extern bool tracing;
 // A file that can be read. NULL takes it away.
 void set_file(const char *name, const char *text);
+// Files under /etc and /mnt/extsd are kept in a folder of the test. Write one, show one.
+void put_file(const char *name, const char *text);
+void show_file(const char *name);
+// Remove what a run before this one left there.
+void clear_files(void);
+// Move all clocks, and only the clock on the wall.
+void skip_time(long seconds);
+void set_wall_clock(long seconds);
+// The clock chip behind /dev/rtc<index>, or /dev/rtc for 4. Seconds since 1970;
+// -1: it fails, -2: there is none, as at first.
+void set_rtc(int index, long seconds);
+// Something is turned or pressed on /dev/input/event<index>, at this time.
+void input_event(int index, long us, int type, int code, int value);
+// Returns when that device has been read.
+void input_read(int index);
 // Bytes that arrive at a UART. Returns when they have been read.
 void uart_send(int port, const void *data, size_t size);
 // Real time, unlike what the drivers sleep.

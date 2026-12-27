@@ -146,7 +146,7 @@ extern "C" fn uart_write_byte(fd: c_int, byte: u8) -> c_int {
 }
 
 #[no_mangle]
-extern "C" fn uart_close(fd: c_int) {
+pub extern "C" fn uart_close(fd: c_int) {
     // SAFETY: the caller gives up a descriptor that uart_open gave it.
     unsafe { libc::close(fd) };
 }

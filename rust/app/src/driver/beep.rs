@@ -23,7 +23,7 @@ extern "C" fn beep_init() {
 }
 
 #[no_mangle]
-extern "C" fn beep_dur(ms: c_int) {
+pub extern "C" fn beep_dur(ms: c_int) {
     if let (Some(beeps), 1..) = (BEEPS.get(), ms) {
         let _ = beeps.try_send(Duration::from_millis(ms as u64));
     }

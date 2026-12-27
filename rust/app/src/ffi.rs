@@ -542,6 +542,9 @@ pub const MOTION_DUR_1MINUTE: u32 = 60;
 pub const DISPLAY_SLEEP_WARN_S: u32 = 15;
 pub const BMI2_ACCEL_SENS_SEL: u32 = 1;
 pub const BMI2_SENSORTIME_RESOLUTION: f64 = 0.0000390625;
+pub const SCROLL_REPEAT_NONE: u32 = 0;
+pub const SCROLL_REPEAT_UP: u32 = 1;
+pub const SCROLL_REPEAT_DOWN: u32 = 2;
 pub const OSD_VNUM: u32 = 32;
 pub const OSD_HNUM: u32 = 16;
 pub const OSD_WIDTH_HD: u32 = 24;
@@ -18881,6 +18884,36 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub static mut roller_callback: ::core::option::Option<unsafe extern "C" fn(key: u8)>;
 }
+unsafe extern "C" {
+    pub fn roller_up();
+}
+unsafe extern "C" {
+    pub fn roller_down();
+}
+unsafe extern "C" {
+    pub fn btn_click();
+}
+unsafe extern "C" {
+    pub fn btn_press();
+}
+unsafe extern "C" {
+    pub static mut btn_value: ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub static mut scroll_sim_mode: bool;
+}
+unsafe extern "C" {
+    pub static mut scroll_sim_mode_pending: bool;
+}
+unsafe extern "C" {
+    pub static mut scroll_sim_mode_repeat: ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn input_backend_init();
+}
+unsafe extern "C" {
+    pub fn input_backend_thread(arg1: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
+}
 pub const OSD_RESOURCE_720: osd_resource_t = 0;
 pub const OSD_RESOURCE_1080: osd_resource_t = 1;
 pub const OSD_RESOURCE_TOTAL: osd_resource_t = 2;
@@ -20338,19 +20371,10 @@ unsafe extern "C" {
     pub fn DM5680_OSD_parse(buf: *mut u8, len: u8);
 }
 unsafe extern "C" {
-    pub fn esp32_init();
-}
-unsafe extern "C" {
     pub fn enable_esp32();
 }
 unsafe extern "C" {
     pub fn disable_esp32();
-}
-unsafe extern "C" {
-    pub fn esp32_tx(cmd: *mut u8, cmd_len: u8);
-}
-unsafe extern "C" {
-    pub fn esp32_rx();
 }
 unsafe extern "C" {
     pub fn esp32_handler_set_uart(fd_uart: u32);
@@ -20562,19 +20586,7 @@ impl Default for fbdev {
 pub type FBDEV = fbdev;
 pub type PFBDEV = *mut fbdev;
 unsafe extern "C" {
-    pub fn fb_clean() -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
     pub fn fb_open(pFbdev: PFBDEV) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn fb_close(pFbdev: PFBDEV) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn get_display_depth(pFbdev: PFBDEV) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn fb_memset(addr: *mut ::core::ffi::c_void, c: ::core::ffi::c_int, len: usize);
 }
 unsafe extern "C" {
     pub fn fb_sync(pFbdev: PFBDEV);
@@ -20909,16 +20921,7 @@ unsafe extern "C" {
     pub fn rtc_has_battery() -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
-    pub fn rtc_rd2tv(rd: *const rtc_date, tv: *mut timeval);
-}
-unsafe extern "C" {
-    pub fn rtc_tv2rd(tv: *const timeval, rd: *mut rtc_date);
-}
-unsafe extern "C" {
     pub fn rtc_init();
-}
-unsafe extern "C" {
-    pub fn rtc_timestamp();
 }
 unsafe extern "C" {
     pub fn rtc_persist_tick();
@@ -20930,9 +20933,6 @@ unsafe extern "C" {
     pub fn rtc_get_clock(rd: *mut rtc_date);
 }
 unsafe extern "C" {
-    pub fn rtc_get_clock_log_str(buffer: *mut ::core::ffi::c_char, size: ::core::ffi::c_int) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
     pub fn rtc_get_clock_osd_str(
         date: *mut ::core::ffi::c_char,
         dsize: ::core::ffi::c_int,
@@ -20941,15 +20941,6 @@ unsafe extern "C" {
         format: *mut ::core::ffi::c_char,
         fsize: ::core::ffi::c_int,
     ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn rtc_hw_read(rd: *mut rtc_date);
-}
-unsafe extern "C" {
-    pub fn rtc_hw_write(rd: *const rtc_date) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn rtc_hw_log_devices();
 }
 #[repr(C)]
 #[derive(Debug, Default, Copy, Clone)]

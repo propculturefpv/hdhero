@@ -2,7 +2,7 @@
 
 // Internal contract between the shared input logic (src/core/input_device.c) and
 // the per-target input backend that feeds it raw events:
-//   - src/driver/input_evdev.c        goggle hardware (Linux evdev / epoll)
+//   - rust/app/src/driver/input_evdev.rs  goggle hardware (Linux evdev / epoll)
 //   - src/emulator/input_device_emu.c desktop emulator (SDL keyboard)
 // Exactly one backend is compiled in (CMake swaps them, like uart/rtc), so the
 // shared logic and the hardware path carry no #ifdef EMULATOR_BUILD. This is not

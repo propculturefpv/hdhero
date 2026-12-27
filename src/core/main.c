@@ -283,7 +283,6 @@ int main(int argc, char *argv[]) {
     input_device_init();
     hw_stat_init();
     device_init();
-    esp32_init();
     elrs_init();
     ht_init();
     beep_init();

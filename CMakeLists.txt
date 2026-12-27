@@ -106,7 +106,7 @@ endif()
 # These GLOBs are resolved at configure time, so a build tree configured
 # before a source file was added will not see it (undefined references at
 # link). Touching this file forces existing trees to re-run cmake on the
-# next make. (Last touched for: src/util and src/platform in Rust)
+# next make. (Last touched for: clock, dial and framebuffer in Rust)
 file(GLOB SRC_FILES_CORE   "src/core/*.c" "src/core/*.h")
 file(GLOB SRC_FILES_DRIVER "src/driver/*.c" "src/driver/*.h")
 file(GLOB SRC_FILES_FONTS  "src/fonts/*.c" "src/fonts/*.h")
@@ -117,19 +117,6 @@ file(GLOB SRC_FILES_PLAYER "src/player/*.c" "src/player/*.h")
 file(GLOB SRC_FILES_EMULATOR "src/emulator/*.c" "src/emulator/*.h")
 file(GLOB SRC_FILES_LANG "src/lang/*.c" "src/lang/*.h")
 file(GLOB SRC_FILES_PLATFORM "src/platform/*.c" "src/platform/*.h")
-
-# Per-target driver swaps: the emulator provides its own implementations of certain
-# hardware drivers (src/emulator/*), so drop the goggle versions to avoid duplicate
-# symbols. Keeps the hardware drivers free of any #ifdef EMULATOR_BUILD.
-#   rtc_hw.c     -> emulator/rtc_hw_emu.c       (in-memory clock; rtc.c shared)
-#   fbtools.c    -> (none)                      (SDL renders instead; not referenced)
-#   input_evdev.c-> emulator/input_device_emu.c (SDL keyboard; core/input_device.c shared)
-if(EMULATOR_BUILD)
-	list(REMOVE_ITEM SRC_FILES_DRIVER
-		"${CMAKE_CURRENT_SOURCE_DIR}/src/driver/rtc_hw.c"
-		"${CMAKE_CURRENT_SOURCE_DIR}/src/driver/fbtools.c"
-		"${CMAKE_CURRENT_SOURCE_DIR}/src/driver/input_evdev.c")
-endif()
 
 if(HDZ_GOGGLE)
 	file(GLOB SRC_FILES_IMAGE  "src/image/goggle/*.c" "src/image/goggle/*.h")

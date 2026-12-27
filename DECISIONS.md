@@ -129,4 +129,7 @@ Newest last. Each can be reversed on its own.
       any length works, and an empty or short packet is dropped.
     - If a receiver's port fails, its thread waits 0.1 s before it tries again. It
       used to keep a processor core busy.
+    - The thread that listens to the ESP32 waits for data. After the first quiet
+      moment it used to ask again and again without a pause, as Linux counts the
+      timeout of `select` down.
     - Functions that nothing called are gone.

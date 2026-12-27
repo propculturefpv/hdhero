@@ -1,7 +1,7 @@
 // Desktop emulator input backend: maps SDL keyboard events onto the goggle's jog
 // wheel + centre button + right function button, and feeds them to the shared
 // handlers in core/input_device.c. Compiled only for EMULATOR_BUILD -- CMake swaps
-// this in for the goggle's driver/input_evdev.c, so neither the shared logic nor
+// this in for the goggle's Rust driver input_evdev.rs, so neither the shared logic nor
 // the hardware path carries any emulator #ifdef.
 
 #include <stdbool.h>

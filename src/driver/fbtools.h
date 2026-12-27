@@ -23,11 +23,7 @@ typedef struct fbdev {
     char dev[20];
 } FBDEV, *PFBDEV;
 
-int fb_clean();
 int fb_open(PFBDEV pFbdev);
-int fb_close(PFBDEV pFbdev);
-int get_display_depth(PFBDEV pFbdev);
-void fb_memset(void *addr, int c, size_t len);
 void fb_sync(PFBDEV pFbdev);
 
 #ifdef __cplusplus

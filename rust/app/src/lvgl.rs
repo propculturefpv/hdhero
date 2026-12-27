@@ -35,7 +35,13 @@ pub const fn rgb(red: u8, green: u8, blue: u8) -> ffi::lv_color_t {
     ffi::lv_color_t { full: u32::from_be_bytes([0xff, red, green, blue]) }
 }
 
-/// Something on a screen. LVGL owns it, and it is there for as long as the app.
+/// A part of the size of the parent, as LVGL writes it.
+pub const fn percent(part: i32) -> i32 {
+    part | 1 << 13
+}
+
+/// Something on a screen. LVGL owns it, and it is there for as long as the app,
+/// or until `delete`.
 /// Only use it while holding LVGL's mutex.
 ///
 /// `NONE` stands for something that this product or this setting does not have.
@@ -122,6 +128,20 @@ impl Object {
     pub fn center_top(self, y: i32) {
         if self.exists() {
             unsafe { ffi::lv_obj_align(self.0, ffi::LV_ALIGN_TOP_MID as _, 0, y as _) };
+        }
+    }
+
+    /// This far from the middle of its parent.
+    pub fn center(self, x: i32, y: i32) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_align(self.0, ffi::LV_ALIGN_CENTER as _, x as _, y as _) };
+        }
+    }
+
+    /// With everything in it. Nobody may use it any more.
+    pub fn delete(self) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_del(self.0) };
         }
     }
 

@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, AtomicI32, Ordering::Relaxed};
 use std::time::Duration;
 
 use crate::ffi::{self, g_hw_stat, g_setting, g_source_info};
-use crate::lvgl::{rgb, Lock, Object};
+use crate::lvgl::{percent, rgb, Lock, Object};
 use crate::util::time_s;
 
 /// Counts the rounds of the main loop.
@@ -232,11 +232,6 @@ impl Notice {
     }
 }
 
-/// A part of the size of the parent, as LVGL writes it.
-const fn percent(part: i32) -> i32 {
-    part | 1 << 13
-}
-
 /// # Safety
 /// Called by the system, once.
 #[cfg(not(test))]
@@ -289,6 +284,7 @@ unsafe fn start() -> ! {
         ffi::beep_init();
 
         start_lvgl();
+        ffi::startup_screen_show();
         ffi::main_menu_init();
         ffi::statusbar_init();
         ffi::lv_timer_handler();
@@ -297,6 +293,7 @@ unsafe fn start() -> ! {
             start_up();
         }
         ffi::Display_UI_init();
+        ffi::startup_screen_lit();
         if let Some(pattern) = ffi::screen.pattern {
             pattern(false, 0, 0);
         }

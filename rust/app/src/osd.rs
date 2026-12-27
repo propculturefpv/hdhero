@@ -8,9 +8,9 @@
 mod font;
 mod names;
 
-use std::ffi::{c_char, c_int, c_void, CStr, CString};
+use std::ffi::{c_char, c_int, c_void, CStr, CString, OsStr};
 use std::os::unix::ffi::OsStrExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::Relaxed};
 use std::sync::{Condvar, Mutex};
 
@@ -105,6 +105,13 @@ fn picture(name: &str, large: bool) -> CString {
     let [card, app] = roots().map(|root| root.join(&name));
     let file = if card.exists() { card } else { app };
     CString::new([b"A:", file.as_os_str().as_bytes()].concat()).unwrap_or_default()
+}
+
+/// The same, if there is one.
+pub fn existing_picture(name: &str, large: bool) -> Option<CString> {
+    let file = picture(name, large);
+    let path = Path::new(OsStr::from_bytes(file.as_bytes().get(2..)?));
+    path.exists().then_some(file)
 }
 
 fn text(text: &str) -> CString {
@@ -668,8 +675,16 @@ extern "C" fn osd_fhd(large: u8) {
     LARGE.store(u8::from(large != 0), Relaxed);
 }
 
+static IS_SHOWN: AtomicBool = AtomicBool::new(false);
+
+/// Whether it covers the menu, as it does over a video.
+pub fn is_shown() -> bool {
+    IS_SHOWN.load(Relaxed)
+}
+
 #[no_mangle]
 extern "C" fn osd_show(visible: bool) {
+    IS_SHOWN.store(visible, Relaxed);
     if visible {
         screen().panel.show(true);
     } else {

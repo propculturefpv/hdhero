@@ -17,6 +17,7 @@
 #include "src/core/settings.h"
 #include "src/core/sleep_mode.h"
 #include "src/core/spectrum.h"
+#include "src/core/startup_screen.h"
 #include "src/core/telemetry_srt.h"
 #include "src/core/thread.h"
 #include "src/bmi270/accel_gyro.h"

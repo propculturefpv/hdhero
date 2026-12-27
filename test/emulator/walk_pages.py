@@ -48,11 +48,12 @@ class Emulator:
         shutil.copy(ROOT / "test/emulator/red-blue.mpg", self.work / "sd/loop.mpg")
         with open(media / "hdz_001.ts", "wb") as recording:
             recording.truncate(6 << 20)
-        # Boot to the menu. The default is to boot into a channel scan.
-        settings = re.sub(r"(?ms)^\[autoscan\].*?(?=^\[|\Z)", "", settings)
+        # Boot to the menu, if not told otherwise. The default is to boot into a channel scan.
+        if "[autoscan]" not in settings:
+            settings += "\n[autoscan]\nstatus=2\n"
         if "file_version" not in settings:  # The app resets a file without it.
             settings = "[settings]\nfile_version=1\n" + settings
-        (self.work / "setting.ini").write_text(settings + "\n[autoscan]\nstatus=2\n" +
+        (self.work / "setting.ini").write_text(settings + "\n" +
                                                ("" if notice else "[notice]\nunofficial_seen=true\n"))
         self.env = dict(os.environ, DISPLAY=display, HDZ_APP_ROOT=str(ROOT / "mkapp/app"),
                         HDZ_EXTSD_ROOT=str(self.work / "sd"), HDZ_MEDIA_DIR=str(media),
@@ -123,7 +124,7 @@ def visit(index, name, args, settings):
                         args.out / (label + ".log"), notice=index == 0)
     try:
         emulator.wait_for("Goggle emulator", 60)
-        time.sleep(2)
+        time.sleep(4)  # until the logo is gone
         if index == 0:
             emulator.shot(args.out / "00-startup-notice.png")
             emulator.key("d", hold=0.7, pause=0.6)  # close it
@@ -154,6 +155,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     settings = args.settings.read_text(errors="replace") if args.settings else ""
+    settings = re.sub(r"(?ms)^\[autoscan\].*?(?=^\[|\Z)", "", settings)  # Always to the menu.
     names = page_names()
     jobs = [(i, n) for i, n in enumerate(names) if args.only in (None, n)]
     failed = 0

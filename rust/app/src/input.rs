@@ -7,6 +7,7 @@ use crate::ffi::{self, g_app_state, g_init_done, g_setting};
 use crate::log::info;
 use crate::lvgl::Lock;
 use crate::shared::Shared;
+use crate::startup_screen;
 
 mod tuner;
 
@@ -64,6 +65,7 @@ fn progress_of_start() -> c_int {
 /// Whether nobody should notice the input: the recorder is busy, or a notice about
 /// the firmware takes it.
 fn is_taken(key: ffi::fw_notice_key_t) -> bool {
+    startup_screen::leave();
     // SAFETY: the input thread is the one that calls them.
     unsafe { ffi::dvr_input_blocked() || ffi::fw_notice_popup_active() && ffi::fw_notice_handle_key(key) }
 }

@@ -18234,6 +18234,15 @@ unsafe extern "C" {
     pub fn spectrum_channel_name(index: ::core::ffi::c_int, buf: *mut ::core::ffi::c_char, len: ::core::ffi::c_uint);
 }
 unsafe extern "C" {
+    pub fn startup_screen_show();
+}
+unsafe extern "C" {
+    pub fn startup_screen_lit();
+}
+unsafe extern "C" {
+    pub fn startup_screen_active() -> bool;
+}
+unsafe extern "C" {
     pub fn thread_telemetry_srt(unused: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
 }
 unsafe extern "C" {

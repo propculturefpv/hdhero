@@ -42,6 +42,7 @@ mod sources;
 #[cfg(not(feature = "goggle"))]
 mod spectrum;
 mod start;
+mod startup_screen;
 mod state;
 mod telemetry;
 mod util;

@@ -198,3 +198,13 @@ Newest last. Each can be reversed on its own.
     memory it had not set. Now it takes the default network, 192.168.2.
     `test/ui` differed from run to run before. `host-tested`, `needs-hardware`.
     rc1 still has the fault.
+24. **HD Hero has a startup screen of its own.** It shows our logo, the version
+    and, when the goggles start on a video source, how far the video is. It covers
+    only the time they need anyway: it ends when the video is there, 2.5 seconds
+    after the screens go on if they start in the menu, or at any button, which
+    still does its work. The notice about the firmware comes after it.
+    The logo is drawn for this project (`utilities/splash/logo.svg`), without
+    anything from HDZero. A file `resource/OSD/GOGGLE/FHD/startup.png` on the card
+    replaces it. The very first picture after power on, if there is one, is in the
+    closed display firmware, which we do not change. `host-tested`,
+    `emulator-tested`, `needs-hardware`.

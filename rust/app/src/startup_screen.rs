@@ -1,0 +1,201 @@
+//! The first picture after the goggles are turned on: our logo, the version, and
+//! how far the video is when they start on a video source.
+//!
+//! It only covers the time that they need anyway. Nothing waits for it, except
+//! the notice about the firmware, which would be hidden behind it.
+
+use std::ffi::{CStr, CString};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use crate::ffi;
+use crate::log::error;
+use crate::lvgl::{percent, rgb, Object};
+use crate::osd;
+
+/// `render.sh` in `utilities/splash` makes it. A pilot can put another one on the
+/// card, in the same folder.
+const LOGO: &str = "startup.png";
+
+/// Not quite black, as black is what the video shines through. So is that of the logo.
+const BLACK: ffi::lv_color_t = rgb(1, 1, 1);
+
+/// In front of the menu it stays this long, so that one can see what it is.
+const IN_MENU: Duration = Duration::from_millis(2500);
+/// And never longer than this, even if the video does not come.
+const MOST: Duration = Duration::from_secs(20);
+
+static ACTIVE: AtomicBool = AtomicBool::new(false);
+/// The pilot used a button.
+static LEFT: AtomicBool = AtomicBool::new(false);
+static LIT_AT: Mutex<Option<Instant>> = Mutex::new(None);
+
+/// What there is to see, which only LVGL's timer and `show` use.
+static PARTS: Mutex<Option<Parts>> = Mutex::new(None);
+
+struct Parts {
+    cover: Object,
+    bar: Object,
+    /// The size of the display that they were made for.
+    width: i32,
+}
+
+/// What decides whether it is over.
+struct Now {
+    /// `None` before the screens are on.
+    lit_for: Option<Duration>,
+    left: bool,
+    /// The video is there, or LVGL has another size for it.
+    is_replaced: bool,
+    /// The video is on its way. It would only uncover the menu for a moment.
+    is_loading: bool,
+}
+
+impl Now {
+    fn is_over(&self) -> bool {
+        let Some(lit_for) = self.lit_for else { return false };
+        // The picture of a camera is what matters: do not cover it for a moment.
+        self.left || self.is_replaced || lit_for >= if self.is_loading { MOST } else { IN_MENU }
+    }
+}
+
+fn width_of_display() -> i32 {
+    // SAFETY: LVGL has its display, and a null pointer means that one.
+    unsafe { ffi::lv_disp_get_hor_res(std::ptr::null_mut()).into() }
+}
+
+#[no_mangle]
+extern "C" fn startup_screen_show() {
+    let width = width_of_display();
+    let is_large = width >= 1600;
+    // In 720 lines, two thirds of the size.
+    let scale = |length: i32| if is_large { length } else { length * 2 / 3 };
+
+    let cover = Object::top_layer().panel();
+    cover.never_scroll();
+    cover.set_size(percent(100), percent(100));
+    cover.set_background(BLACK);
+    cover.set_background_opacity(255);
+    cover.set_border(0, BLACK);
+    cover.set_corner_radius(0);
+    cover.set_padding(0);
+
+    if let Some(file) = osd::existing_picture(LOGO, is_large) {
+        let logo = cover.image();
+        logo.set_image_file(&file);
+        logo.center(0, scale(-70));
+    } else {
+        error!("there is no {LOGO}");
+        let name = cover.label();
+        name.set_text(CStr::from_bytes_with_nul(ffi::PRODUCT_NAME).unwrap_or_default());
+        name.set_text_color(rgb(0xff, 0xb0, 0));
+        name.center(0, scale(-70));
+    }
+
+    let bar = cover.bar();
+    bar.set_size(scale(560), scale(9));
+    bar.center(0, scale(270));
+    bar.set_corner_radius(0);
+    bar.set_background(rgb(0x30, 0x30, 0x30));
+    bar.set_background_opacity(255);
+    bar.set_filling(rgb(0xff, 0xb0, 0));
+    bar.show(false);
+
+    let label = cover.label();
+    let version = CStr::from_bytes_with_nul(ffi::PRODUCT_VERSION).unwrap_or_default();
+    label.set_text(&CString::new(format!("Version {}", version.to_string_lossy())).unwrap_or_default());
+    label.set_text_color(rgb(0x9a, 0x9a, 0x9a));
+    label.center(0, scale(330));
+
+    *PARTS.lock().unwrap() = Some(Parts { cover, bar, width });
+    ACTIVE.store(true, Relaxed);
+    // SAFETY: the caller has LVGL to itself, and the function fits.
+    unsafe { ffi::lv_timer_create(Some(tick), 50, std::ptr::null_mut()) };
+}
+
+#[no_mangle]
+extern "C" fn startup_screen_lit() {
+    *LIT_AT.lock().unwrap() = Some(Instant::now());
+}
+
+#[no_mangle]
+extern "C" fn startup_screen_active() -> bool {
+    ACTIVE.load(Relaxed)
+}
+
+/// The pilot wants to go on. Any thread may call it.
+pub fn leave() {
+    LEFT.store(true, Relaxed);
+}
+
+/// LVGL calls it with its mutex held.
+unsafe extern "C" fn tick(timer: *mut ffi::lv_timer_t) {
+    let mut parts = PARTS.lock().unwrap();
+    let Some(Parts { cover, bar, width }) = *parts else { return };
+    // SAFETY: plain numbers.
+    let (is_waiting, progress, in_video) = unsafe {
+        (
+            (&raw const ffi::progress_bar.start).read_volatile() != 0,
+            (&raw const ffi::progress_bar.val).read_volatile(),
+            ffi::g_app_state == ffi::APP_STATE_VIDEO,
+        )
+    };
+    let now = Now {
+        lit_for: LIT_AT.lock().unwrap().map(|at| at.elapsed()),
+        left: LEFT.load(Relaxed),
+        is_replaced: in_video && osd::is_shown() || width_of_display() != width,
+        is_loading: is_waiting || in_video,
+    };
+    if now.is_over() {
+        *parts = None;
+        cover.delete();
+        ACTIVE.store(false, Relaxed);
+        // SAFETY: LVGL allows a timer to delete itself.
+        unsafe { ffi::lv_timer_del(timer) };
+    } else {
+        bar.show(is_waiting);
+        bar.set_value(progress);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn menu(ms: u64) -> Now {
+        let lit_for = Some(Duration::from_millis(ms));
+        Now { lit_for, left: false, is_replaced: false, is_loading: false }
+    }
+
+    #[test]
+    fn stays_for_a_moment_in_front_of_the_menu() {
+        assert!(!menu(0).is_over());
+        assert!(!menu(2400).is_over());
+        assert!(menu(2500).is_over());
+    }
+
+    #[test]
+    fn waits_until_the_screens_are_on() {
+        assert!(!Now { lit_for: None, left: true, ..menu(0) }.is_over());
+    }
+
+    #[test]
+    fn a_button_ends_it() {
+        assert!(Now { left: true, ..menu(0) }.is_over());
+        assert!(Now { left: true, is_loading: true, ..menu(0) }.is_over());
+    }
+
+    #[test]
+    fn never_covers_the_video() {
+        assert!(Now { is_replaced: true, ..menu(0) }.is_over());
+        assert!(Now { is_replaced: true, is_loading: true, ..menu(0) }.is_over());
+    }
+
+    #[test]
+    fn stays_while_the_video_is_on_its_way_but_not_forever() {
+        let loading = |ms| Now { is_loading: true, ..menu(ms) };
+        assert!(!loading(9000).is_over());
+        assert!(loading(20_000).is_over());
+    }
+}

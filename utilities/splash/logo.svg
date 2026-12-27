@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+  <!-- The startup screen: a hero's mask that is also a pair of goggles.
+       render.sh makes the pictures from this file. All shapes are our own. -->
+  <defs>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="0.5" stop-color="#ffb000"/>
+      <stop offset="1" stop-color="#e07a00"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c96a00"/>
+      <stop offset="1" stop-color="#ffb000"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b3442"/>
+      <stop offset="1" stop-color="#090b0f"/>
+    </linearGradient>
+    <g id="H"><path d="M0 0h40v66h70V0h40v170h-40v-67H40v67H0z"/></g>
+    <g id="D"><path fill-rule="evenodd" d="M0 0h98l52 48v74l-52 48H0zM40 37v96h42l28-26V63L82 37z"/></g>
+    <g id="E"><path d="M0 0h136v37H40v30h84v36H40v30h96v37H0z"/></g>
+    <g id="R"><path fill-rule="evenodd" d="M0 0h112l38 34v46l-30 27 32 63h-44l-29-60H40v60H0zM40 37v38h58l12-11V48L98 37z"/></g>
+    <g id="O"><path fill-rule="evenodd" d="M48 0h54l48 48v74l-48 48H48L0 122V48zM64 37L40 61v48l24 24h22l24-24V61L86 37z"/></g>
+  </defs>
+
+  <!-- The ends of the mask's ribbon, in the wind. -->
+  <path fill="url(#ribbon)" d="M352 152 L210 96 L262 150 L120 142 L236 198 L170 226 L356 222z"/>
+
+  <!-- The mask. -->
+  <path fill="url(#amber)" d="M340 118 L430 72 L560 84 L600 104 L640 84 L770 72 L860 118 L872 190 L836 268 L742 304 L664 284 L618 226 L582 226 L536 284 L458 304 L364 268 L328 190z"/>
+  <!-- The lenses. -->
+  <path fill="url(#lens)" d="M382 142 L548 132 L568 176 L520 244 L458 258 L394 232 L372 186z"/>
+  <path fill="url(#lens)" d="M818 142 L652 132 L632 176 L680 244 L742 258 L806 232 L828 186z"/>
+  <path fill="#fff" d="M400 160 L462 155 L418 212 L394 188z"/>
+  <path fill="#fff" d="M670 152 L732 148 L688 206 L654 176z"/>
+
+  <g transform="translate(70 374) skewX(-10)">
+    <g fill="#fff">
+      <use href="#H" x="0"/><use href="#D" x="176"/>
+    </g>
+    <g fill="url(#amber)">
+      <use href="#H" x="402"/><use href="#E" x="580"/><use href="#R" x="738"/><use href="#O" x="914"/>
+    </g>
+  </g>
+  <path fill="#ffb000" d="M44 566 h1040 l-3 10 h-1040z"/>
+</svg>

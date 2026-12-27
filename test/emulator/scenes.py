@@ -38,7 +38,41 @@ def video(emulator, shot):
             raise RuntimeError("no %s video at %s: %s" % (expected, place, color))
 
 
+def is_logo(path):
+    """Whether the lower stroke of the logo is there, in our amber."""
+    color = subprocess.run(["convert", path, "-format", "%[pixel:p{960,722}]", "info:"], capture_output=True, text=True, check=True).stdout
+    return "255,176,0" in color
+
+
+def startup(emulator, shot):
+    """The logo comes first and gives way to the menu."""
+    if not is_logo(shot("logo")):
+        raise RuntimeError("no logo")
+    time.sleep(4)
+    if is_logo(shot("menu")):
+        raise RuntimeError("the logo stays")
+
+
+def startup_video(emulator, shot):
+    """The logo gives way to the video as soon as that is there."""
+    time.sleep(1)
+    if is_logo(shot("video")):
+        raise RuntimeError("the logo covers the video")
+
+
+def startup_key(emulator, shot):
+    """The dial works at once."""
+    emulator.key("w", pause=0.7)
+    if is_logo(shot("menu")):
+        raise RuntimeError("the logo stays")
+
+
 SCENES = {
+    "startup": (startup, "", 0),
+    "startup-hdzero": (startup_video, "[autoscan]\nstatus=1\nsource=1\n", 0),
+    "startup-av": (startup_video, "[autoscan]\nstatus=1\nsource=3\n", 0),
+    "startup-hdmi": (startup_video, "[autoscan]\nstatus=1\nsource=4\n", 0),
+    "startup-key": (startup_key, "", 0),
     "display-sleep": (display_sleep, "[image]\nauto_off=0\n"),
     "battery": (battery, "[power]\nwarning_type=2\nvoltage=4200\ncell_count_mode=1\ncell_count=6\n"),
     "video": (video, ""),
@@ -46,7 +80,7 @@ SCENES = {
 
 
 def run(index, name, binary, out):
-    scene, settings = SCENES[name]
+    scene, settings, *wait = SCENES[name]
     emulator = Emulator(binary, settings, ":%d" % (200 + index), out / ("%s.log" % name), notice=False)
 
     def shot(label):
@@ -56,7 +90,7 @@ def run(index, name, binary, out):
 
     try:
         emulator.wait_for("Goggle emulator", 60)
-        time.sleep(2)
+        time.sleep(*wait or [4])  # until the logo is gone
         scene(emulator, shot)
         return None
     except Exception as error:  # report every scene, not only the first failure

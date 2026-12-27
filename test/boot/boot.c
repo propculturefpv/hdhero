@@ -230,6 +230,9 @@ const char *translate_string(const char *text, lang_e lang) {
 const lv_font_t lv_font_montserrat_16 = {.line_height = 1}, lv_font_montserrat_26 = {.line_height = 2};
 static char display, active, top, label;
 #define NAME(o) ((void *)(o) == &active ? "screen" : (void *)(o) == &top ? "top" : (void *)(o) == &label ? "label" : "?")
+// The C version had none. It must not change anything else.
+void startup_screen_show(void) {}
+void startup_screen_lit(void) {}
 uint32_t lv_timer_handler(void) { return call("lvgl"), 0; }
 lv_disp_t *lv_disp_get_default(void) { return (void *)&display; }
 lv_obj_t *lv_disp_get_scr_act(lv_disp_t *d) { return (void *)&active; }

@@ -11,6 +11,7 @@
 #include "core/common.hh"
 #include "core/product.h"
 #include "core/settings.h"
+#include "core/startup_screen.h"
 #include "lang/language.h"
 #include "ui/page_common.h"
 #include "ui/ui_main_menu.h"
@@ -110,7 +111,7 @@ bool fw_notice_popup_active(void) {
 void fw_notice_tick(void) {
     static bool done;
     static uint32_t shown_at;
-    if (done || g_init_done == 0)
+    if (done || g_init_done == 0 || startup_screen_active())
         return;
 
     const bool in_menu = main_menu_is_shown() && g_app_state != APP_STATE_VIDEO;

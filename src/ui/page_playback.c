@@ -21,6 +21,7 @@
 #include "ui/page_common.h"
 #include "ui/ui_player.h"
 #include "ui/ui_style.h"
+#include "util/clip_files.h"
 #include "util/filesystem.h"
 #include "util/math.h"
 #include "util/sdcard.h"
@@ -285,6 +286,10 @@ static int walk_sdcard() {
         }
 
         media_file_node_t *pnode = &media_db.list[media_db.count];
+        if (strlen(in_file->d_name) >= sizeof(pnode->filename)) {
+            LOGI("%s skipped, the name is too long", in_file->d_name);
+            continue;
+        }
         ZeroMemory(pnode->filename, sizeof(pnode->filename));
         ZeroMemory(pnode->label, sizeof(pnode->label));
         ZeroMemory(pnode->ext, sizeof(pnode->ext));
@@ -406,19 +411,10 @@ static void mark_video_file(int const seq) {
 
     const int index = find_next_available_hot_index();
 
-    char cmd[384];
-    char newLabel[68];
-    snprintf(newLabel, sizeof(newLabel), "%s%s", REC_hotPREFIX, pnode->label);
-
-    snprintf(cmd, sizeof(cmd), "mv %s%s %s%s.%s", MEDIA_FILES_DIR, pnode->filename, MEDIA_FILES_DIR, newLabel, pnode->ext);
-    system_exec(cmd);
-    snprintf(cmd, sizeof(cmd), "mv %s%s." REC_packJPG " %s%s." REC_packJPG, MEDIA_FILES_DIR, pnode->label, MEDIA_FILES_DIR, newLabel);
-    system_exec(cmd);
-    snprintf(cmd, sizeof(cmd), "[ ! -f %s%s." REC_packSRT " ] || mv %s%s." REC_packSRT " %s%s." REC_packSRT,
-             MEDIA_FILES_DIR, pnode->label, MEDIA_FILES_DIR, pnode->label, MEDIA_FILES_DIR, newLabel);
-    system_exec(cmd);
-    snprintf(cmd, sizeof(cmd), "mv %s%s" REC_starSUFFIX " %s%s.%s" REC_starSUFFIX, MEDIA_FILES_DIR, pnode->filename, MEDIA_FILES_DIR, newLabel, pnode->ext);
-    system_exec(cmd);
+    char new_label[sizeof(pnode->label)];
+    if (snprintf(new_label, sizeof(new_label), "%s%s", REC_hotPREFIX, pnode->label) >= (int)sizeof(new_label) ||
+        !clip_files_rename(MEDIA_FILES_DIR, pnode->label, new_label))
+        LOGE("could not mark %s", pnode->filename);
 
     walk_sdcard();
     media_db.cur_sel = constrain(seq, 0, (media_db.count - 1));
@@ -432,10 +428,7 @@ static void delete_video_file(int seq) {
         return;
     }
 
-    char cmd[128];
-    snprintf(cmd, sizeof(cmd), "rm %s%s.*", MEDIA_FILES_DIR, pnode->label);
-
-    if (system_exec(cmd) != -1) {
+    if (clip_files_delete(MEDIA_FILES_DIR, pnode->label)) {
         walk_sdcard();
         sdcard_update_free_size(); // refresh cached free space shown in the status bar
         media_db.cur_sel = constrain(seq, 0, (media_db.count - 1));

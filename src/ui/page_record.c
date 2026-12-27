@@ -291,10 +291,11 @@ static void page_record_on_roller(uint8_t key) {
         return;
 
     value = g_setting.record.stop_delay_seconds;
+    // It may be no multiple of the step, if someone has edited the file.
     if (key == DIAL_KEY_UP && value > 0) {
-        value -= STOP_DELAY_STEP;
+        value = value > STOP_DELAY_STEP ? value - STOP_DELAY_STEP : 0;
     } else if (key == DIAL_KEY_DOWN && value < STOP_DELAY_MAX) {
-        value += STOP_DELAY_STEP;
+        value = value < STOP_DELAY_MAX - STOP_DELAY_STEP ? value + STOP_DELAY_STEP : STOP_DELAY_MAX;
     } else {
         return;
     }

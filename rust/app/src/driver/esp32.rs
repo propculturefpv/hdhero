@@ -16,6 +16,14 @@ struct Running {
 }
 
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
+/// Someone waits for the reader to end.
+static STOPPING: AtomicBool = AtomicBool::new(false);
+
+/// Whether the reader should give up what it waits for. The thread that switches
+/// the ESP32 off may hold the very lock.
+pub fn is_stopping() -> bool {
+    STOPPING.load(Relaxed)
+}
 
 #[no_mangle]
 pub extern "C" fn enable_esp32() {
@@ -50,7 +58,9 @@ pub extern "C" fn disable_esp32() {
     info!("ESP32: power off");
     gpio::set(ffi::GPIO_ESP32_EN, false);
     stop.store(true, Relaxed);
+    STOPPING.store(true, Relaxed);
     let _ = reader.join();
+    STOPPING.store(false, Relaxed);
     uart::uart_close(fd);
 }
 

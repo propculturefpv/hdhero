@@ -160,7 +160,6 @@ Newest last. Each can be reversed on its own.
     from an earlier packet. Two answers in a row are both kept; the C code kept
     the second one twice. Waiting for an answer no longer depends on the clock,
     which the radio can set. `host-tested`, `needs-hardware`.
-    One old risk is still there: the watchdog switches the backpack off from the
-    main thread and waits for its reader. If the radio changes the channel at
-    that moment, both wait for each other. That can happen once in a flight at
-    most, and only when the backpack does not answer.
+    The C code could also freeze: the main thread switched the backpack off and
+    waited for its reader, while the reader waited for the main thread to change
+    the channel. Now the reader gives up, and that channel change is lost.

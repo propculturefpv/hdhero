@@ -186,7 +186,7 @@ static ERRORTYPE adec2ao_createAOChn(Adec2AoContext_t *aa, AdecParams_t *params)
     if (FALSE == bSuccessFlag) {
         aa->aoChn = MM_INVALID_CHN;
         LOGE("fatal error! create ao channel fail!");
-        ret = FAILURE;
+        return FAILURE;
     }
     aa->aoChn = aoChn;
 
@@ -256,19 +256,21 @@ ERRORTYPE adec2ao_prepare(Adec2AoContext_t *aa, AdecParams_t *params) {
         AW_MPI_SYS_Bind(&DmxChn, &AdecChn);
     }
 
+    // A clip without sound is better than none, so this never fails.
     ret = adec2ao_createAOChn(aa, params);
     if (ret == SUCCESS) {
         LOGD("bind adec & ao");
         MPP_CHN_S AdecChn = {MOD_ID_ADEC, 0, aa->adecChn};
         MPP_CHN_S AoChn = {MOD_ID_AO, 0, aa->aoChn};
-        AW_MPI_SYS_Bind(&AdecChn, &AoChn);
+        if (aa->adecChn >= 0)
+            AW_MPI_SYS_Bind(&AdecChn, &AoChn);
 
         LOGD("bind clock & ao");
         MPP_CHN_S ClockChn = {MOD_ID_CLOCK, 0, aa->clkChn};
         AW_MPI_SYS_Bind(&ClockChn, &AoChn);
     }
 
-    return ret;
+    return SUCCESS;
 }
 
 ERRORTYPE adec2ao_start(Adec2AoContext_t *aa) {

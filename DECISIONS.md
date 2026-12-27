@@ -180,3 +180,9 @@ Newest last. Each can be reversed on its own.
     the next font is tried, and such a character is not drawn. All else is drawn
     as in C: `test/osd/overlay.c` compares about 40,000 lines for each product.
     `host-tested`, `emulator-tested`, `needs-hardware`.
+20. **The clip player no longer uses channels it does not have.** If the sound
+    output could not be opened, it went on with channel 16, or with one that
+    belongs to somebody else. If the video decoder could not be opened, the clip
+    ran without a picture and never ended; now it is refused. A clip whose sound
+    fails still plays. `test/player` failed before. `emulator-tested`,
+    `needs-hardware`. rc1 still has the fault.

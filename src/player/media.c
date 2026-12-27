@@ -269,7 +269,7 @@ media_t *media_instantiate(char *filename, notify_cb_t notify) {
 
         ret = vdec2vo_prepare(playCtx->vv, &vvParams);
 
-        if (playCtx->dmx->audioNum > 0) {
+        if (ret == SUCCESS && playCtx->dmx->audioNum > 0) {
             AdecParams_t aaParams;
             memset(&aaParams, 0, sizeof(aaParams));
             aaParams.clkChn = playCtx->dmx->clkChn;

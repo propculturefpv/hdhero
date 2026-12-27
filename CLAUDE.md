@@ -9,7 +9,7 @@ Everything runs in containers through one script.
 
 | Command | Does |
 |---|---|
-| `.devcontainer/build.sh check` | firmware, emulator and tests side by side, then every menu page, the recorder and the live stream. Run after each change. |
+| `.devcontainer/build.sh check` | firmware, emulator and tests side by side, then every menu page, the recorder, the live stream and the player. Run after each change. |
 | `.devcontainer/build.sh firmware-g2` | ARM firmware, `build_goggle2/out/HDZERO_GOGGLE2-*.bin` |
 | `.devcontainer/build.sh linux-g2` | G2 emulator, `build_emu_linux_g2/HDZGOGGLE` |
 | `.devcontainer/build.sh test` | host tests (`test/run.sh`) |
@@ -17,6 +17,7 @@ Everything runs in containers through one script.
 | `.devcontainer/build.sh scenes` | screenshots of the in-flight warnings |
 | `.devcontainer/build.sh recorder` | runs the built recorder on emulated ARM against fake media libraries (`test/recorder`) |
 | `.devcontainer/build.sh live` | runs the built live stream server on emulated ARM and watches its stream (`test/live`) |
+| `.devcontainer/build.sh player` | runs the clip player on emulated ARM against fake media libraries (`test/player`) |
 | `.devcontainer/build.sh package` | inspects the built package: size, execute bits, libraries |
 | `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/` |
 

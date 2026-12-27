@@ -11,7 +11,9 @@
 #   build.sh firmware-g2  Goggle 2 firmware -> build_goggle2/out/           (image: hdzero-dev)
 #   build.sh test         host tests                                       (image: hdzero-test)
 #   build.sh pages        open every G2 menu page -> emu-out/pages/        (image: hdzero-dev)
-#   build.sh check        firmware-g2, linux-g2 and test at once, then pages
+#   build.sh scenes       screenshots of on-screen messages -> emu-out/scenes/
+#   build.sh package      check the built firmware package                 (image: hdzero-test)
+#   build.sh check        firmware-g2, linux-g2 and test at once, then package and pages
 #   build.sh all          images + linux + windows + mac
 #
 # Nothing is compiled on the host. The ONLY host-side step is prepare-mac, which
@@ -124,6 +126,10 @@ pages() {
     DRUN hdzero-dev python3 test/emulator/walk_pages.py build_emu_linux_g2/HDZGOGGLE emu-out/pages
 }
 
+check_package() {
+    DRUN hdzero-test python3 test/package/check_package.py
+}
+
 scenes() {
     ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
     DRUN hdzero-dev python3 test/emulator/scenes.py build_emu_linux_g2/HDZGOGGLE emu-out/scenes
@@ -152,6 +158,13 @@ check() {
     local size
     size=$(wc -c < "$REPO_ROOT/build_goggle2/mkapp/ota_app/app.fex")
     echo "app partition: $size of 8388608 bytes, $((8388608 - size)) free"
+    if check_package > "$logs/package.log" 2>&1; then
+        echo "package: PASS"
+    else
+        echo "package: FAIL"
+        cat "$logs/package.log"
+        failed=1
+    fi
     if [ "${SKIP_PAGES:-0}" = 0 ]; then
         pages > "$logs/pages.log" 2>&1 || failed=1
         grep -vE ': PASS$|WARNING' "$logs/pages.log"
@@ -168,9 +181,10 @@ case "${1:-all}" in
     test)        run_tests ;;
     pages)       pages ;;
     scenes)      scenes ;;
+    package)     check_package ;;
     check)       check ;;
     windows)     windows ;;
     mac)         mac ;;
     all)         images; linux; windows; mac ;;
-    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|check|windows|mac|all}"; exit 2 ;;
+    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|package|check|windows|mac|all}"; exit 2 ;;
 esac

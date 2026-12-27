@@ -25,6 +25,7 @@
 #include "core/msp_displayport.h"
 #include "core/osd.h"
 #include "core/settings.h"
+#include "core/telemetry_srt.h"
 #include "driver/dm5680.h"
 #include "driver/hardware.h"
 #include "driver/it66021.h"
@@ -316,6 +317,9 @@ int create_threads() {
     int storage_result = pthread_create(&storage, NULL, thread_storage, NULL);
     if (!storage_result) pthread_detach(storage);
     else LOGE("Storage polling thread unavailable: %d", storage_result);
+    pthread_t subtitles;
+    if (!pthread_create(&subtitles, NULL, thread_telemetry_srt, NULL)) pthread_detach(subtitles);
+    else LOGE("Subtitle thread unavailable");
     threads_obj_t *obj = &threads_obj;
     threads_instance(obj);
     for (int i = 0; i < THREAD_COUNT; i++) {

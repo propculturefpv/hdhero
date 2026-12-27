@@ -27,7 +27,7 @@
 #include "util/system.h"
 #if defined(EMULATOR_BUILD)
 // Emulator: point the DVR folder at a local mock directory so you can drop a copy
-// of your goggle's DCIM/100HDZRO/ folder (videos + .jpg thumbnails + .star.txt)
+// of your goggle's DCIM/100HDZRO/ folder (videos + .jpg thumbnails + .star.txt and .srt)
 // anywhere and test playback on the desktop. Set HDZ_MEDIA_DIR (MUST end with
 // '/'); defaults to ./mock-sd/ relative to the working directory.
 static inline const char *emu_media_dir(void) {
@@ -406,13 +406,16 @@ static void mark_video_file(int const seq) {
 
     const int index = find_next_available_hot_index();
 
-    char cmd[256];
+    char cmd[384];
     char newLabel[68];
     snprintf(newLabel, sizeof(newLabel), "%s%s", REC_hotPREFIX, pnode->label);
 
     snprintf(cmd, sizeof(cmd), "mv %s%s %s%s.%s", MEDIA_FILES_DIR, pnode->filename, MEDIA_FILES_DIR, newLabel, pnode->ext);
     system_exec(cmd);
     snprintf(cmd, sizeof(cmd), "mv %s%s." REC_packJPG " %s%s." REC_packJPG, MEDIA_FILES_DIR, pnode->label, MEDIA_FILES_DIR, newLabel);
+    system_exec(cmd);
+    snprintf(cmd, sizeof(cmd), "[ ! -f %s%s." REC_packSRT " ] || mv %s%s." REC_packSRT " %s%s." REC_packSRT,
+             MEDIA_FILES_DIR, pnode->label, MEDIA_FILES_DIR, pnode->label, MEDIA_FILES_DIR, newLabel);
     system_exec(cmd);
     snprintf(cmd, sizeof(cmd), "mv %s%s" REC_starSUFFIX " %s%s.%s" REC_starSUFFIX, MEDIA_FILES_DIR, pnode->filename, MEDIA_FILES_DIR, newLabel, pnode->ext);
     system_exec(cmd);

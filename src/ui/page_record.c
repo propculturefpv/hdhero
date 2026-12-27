@@ -77,6 +77,15 @@ static int bitrate_setting_to_btn(setting_record_bitrate_scale_t value) {
     return 0;
 }
 
+// Where the OSD goes: drawn into the video, saved as subtitles, both or neither.
+enum { OSD_BTN_VIDEO, OSD_BTN_SRT, OSD_BTN_BOTH, OSD_BTN_OFF };
+
+static int osd_setting_to_btn(void) {
+    if (g_setting.record.osd)
+        return g_setting.record.osd_subtitles ? OSD_BTN_BOTH : OSD_BTN_VIDEO;
+    return g_setting.record.osd_subtitles ? OSD_BTN_SRT : OSD_BTN_OFF;
+}
+
 static void update_stop_delay_label() {
     char buf[16];
 
@@ -159,7 +168,7 @@ static lv_obj_t *page_record_create(lv_obj_t *parent, panel_arr_t *arr) {
     create_btn_group_item(&btn_group_rate_control, cont, 2, _lang("Rate Control"), "CBR", "VBR", "", "", ROW_RATE_CONTROL);
     create_slider_item(&slider_group_vbr_quality, cont, _lang("VBR Quality"), VBR_QUALITY_MAX, g_setting.record.vbr_quality, ROW_VBR_QUALITY);
     create_slider_item(&slider_group_vbr_max_qp, cont, _lang("VBR Max QP"), VBR_MAX_QP_MAX, g_setting.record.vbr_max_qp, ROW_VBR_MAX_QP);
-    create_btn_group_item(&btn_group_record_osd, cont, 2, _lang("Record OSD"), _lang("Yes"), _lang("No"), "", "", ROW_RECORD_OSD);
+    create_btn_group_item(&btn_group_record_osd, cont, 4, _lang("Record OSD"), _lang("Video"), "SRT", _lang("Both"), _lang("Off"), ROW_RECORD_OSD);
     create_btn_group_item(&btn_group_file_naming, cont, 3, _lang("Naming Scheme"), _lang("Digits"), _lang("Date"), "ELRS", "", ROW_NAMING_SCHEME);
     create_btn_group_item(&btn_group_rolling, cont, 2, _lang("Rolling Recording"), _lang("Off"), _lang("On"), "", "", ROW_ROLLING);
     // Leave extra space between the long row label and its first selection arrow.
@@ -190,7 +199,7 @@ static lv_obj_t *page_record_create(lv_obj_t *parent, panel_arr_t *arr) {
     btn_group_set_sel(&btn_group_rate_control, g_setting.record.rc_mode);
     update_vbr_quality_label();
     update_vbr_max_qp_label();
-    btn_group_set_sel(&btn_group_record_osd, g_setting.record.osd ? 0 : 1);
+    btn_group_set_sel(&btn_group_record_osd, osd_setting_to_btn());
     btn_group_set_sel(&btn_group_file_naming, g_setting.record.naming);
     btn_group_set_sel(&btn_group_rolling, g_setting.record.rolling ? 1 : 0);
     update_stop_delay_label();
@@ -340,8 +349,11 @@ static void page_record_on_click(uint8_t key, int sel) {
         lv_obj_add_style(slider_group_vbr_max_qp.slider, &style_silder_select, LV_PART_MAIN);
     } else if (sel == ROW_RECORD_OSD) {
         btn_group_toggle_sel(&btn_group_record_osd);
-        g_setting.record.osd = !btn_group_get_sel(&btn_group_record_osd);
+        const int target = btn_group_get_sel(&btn_group_record_osd);
+        g_setting.record.osd = target == OSD_BTN_VIDEO || target == OSD_BTN_BOTH;
+        g_setting.record.osd_subtitles = target == OSD_BTN_SRT || target == OSD_BTN_BOTH;
         settings_put_bool("record", "osd", g_setting.record.osd);
+        settings_put_bool("record", "osd_subtitles", g_setting.record.osd_subtitles);
     } else if (sel == ROW_NAMING_SCHEME) {
         btn_group_toggle_sel(&btn_group_file_naming);
         g_setting.record.naming = btn_group_get_sel(&btn_group_file_naming);

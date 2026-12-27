@@ -124,6 +124,7 @@ typedef struct {
     bool format_ts;
     setting_record_bitrate_scale_t bitrate_scale;
     bool osd;
+    bool osd_subtitles; // save the OSD as a .srt file beside each clip
     bool audio;
     setting_record_audio_source_t audio_source;
     int dvr_audio_volume;

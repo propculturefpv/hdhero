@@ -69,6 +69,7 @@ const setting_t g_setting_defaults = {
         .format_ts = true,
         .bitrate_scale = SETTING_RECORD_BITRATE_SCALE_NORMAL,
         .osd = true,
+        .osd_subtitles = true,
         .audio = true,
         .audio_source = SETTING_RECORD_AUDIO_SOURCE_MIC,
         .dvr_audio_volume = 8,
@@ -559,6 +560,7 @@ void settings_load(void) {
     if (g_setting.record.vbr_max_qp > VBR_MAX_QP_MAX)
         g_setting.record.vbr_max_qp = g_setting_defaults.record.vbr_max_qp;
     g_setting.record.osd = settings_get_bool("record", "osd", g_setting_defaults.record.osd);
+    g_setting.record.osd_subtitles = settings_get_bool("record", "osd_subtitles", g_setting_defaults.record.osd_subtitles);
     g_setting.record.audio = settings_get_bool("record", "audio", g_setting_defaults.record.audio);
     g_setting.record.audio_source = ini_getl("record", "audio_source", g_setting_defaults.record.audio_source, SETTING_INI);
     audio_volume = ini_getl("record", "audio_volume", 31, SETTING_INI);

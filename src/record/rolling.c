@@ -204,6 +204,11 @@ int rolling_delete_clip(const char *packPath, const char *name) {
                  packPath, (int)(dot - name), name) < (int)sizeof(path)) {
         unlink(path);
     }
+    if (dot != NULL &&
+        snprintf(path, sizeof(path), "%s%.*s" DOT REC_packSRT,
+                 packPath, (int)(dot - name), name) < (int)sizeof(path)) {
+        unlink(path);
+    }
 
     return 0;
 }

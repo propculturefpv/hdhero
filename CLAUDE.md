@@ -34,7 +34,7 @@ Logs are in `tmp/logs/`. `test/framebuffer` needs Linux headers, so
 - `rust/common`: log, trace, ini files, message queues and the shared memory between recorder and live stream. Same formats as `lib/log` and `lib/minIni`.
 - `rust/aw-sys`: generated bindings to the closed media libraries and FFmpeg. Regenerate with `bindings.sh`, never by hand.
 - `rust/live`: live stream server, `rtspLive`. The Wi-Fi scripts in `src/ui/page_wifi.c` start it.
-- `src/emulator`, `src/platform`: desktop build only
+- `rust/app/src/emulator`, `src/platform`: desktop build only
 - `mkapp/app`: files copied into the app partition. `script/rc.sh` starts everything.
 - `mkapp/hal`: RX and VA firmware, closed binaries
 - `test`: host tests. `test/update` runs the flash scripts against fake chips. `test/drivers` compares all chip accesses with recorded ones; never re-record them to get a pass.

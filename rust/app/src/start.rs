@@ -15,7 +15,7 @@ static gif_cnt: AtomicI32 = AtomicI32::new(0);
 /// The emulator's window belongs to whoever holds this.
 #[cfg(feature = "emulator")]
 #[no_mangle]
-static global_sdl_mutex: crate::shared::Shared<*mut std::ffi::c_void> =
+pub static global_sdl_mutex: crate::shared::Shared<*mut std::ffi::c_void> =
     crate::shared::Shared::new(std::ptr::null_mut());
 
 /// The scan at the start still has the menu.
@@ -315,9 +315,9 @@ unsafe fn start() -> ! {
         ffi::Analog_Module_Power(false);
         ffi::head_alarm_init();
         ffi::g_init_done = 1;
-        #[cfg(feature = "emulator")]
-        input_device_print_help();
     }
+    #[cfg(feature = "emulator")]
+    crate::emulator::keys::print_help();
 
     let started = time_s();
     let mut has_backpack = false;
@@ -360,10 +360,7 @@ unsafe fn start() -> ! {
 
         // These two only give events to the main thread.
         #[cfg(all(feature = "emulator", any(target_os = "macos", windows)))]
-        // SAFETY: this is the main thread.
-        unsafe {
-            input_device_pump()
-        };
+        crate::emulator::keys::pump();
         sleep_ms(5);
         gif_cnt.fetch_add(1, Relaxed);
     }
@@ -371,10 +368,6 @@ unsafe fn start() -> ! {
 
 extern "C" {
     fn paths_init();
-    #[cfg(feature = "emulator")]
-    fn input_device_print_help();
-    #[cfg(all(feature = "emulator", any(target_os = "macos", windows)))]
-    fn input_device_pump();
 }
 
 #[cfg(feature = "emulator")]

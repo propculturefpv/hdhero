@@ -4,3 +4,4 @@ run:
 	cd ../../rust && cargo test --quiet --locked --workspace --features app/goggle2
 	cd ../../rust && cargo test --quiet --locked --package app --features goggle
 	cd ../../rust && cargo test --quiet --locked --package app --features boxpro
+	cd ../../rust && cargo test --quiet --locked --package app --features goggle2,emulator

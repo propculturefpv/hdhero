@@ -1,10 +1,10 @@
 #pragma once
 
-// Internal contract between the shared input logic (src/core/input_device.c) and
+// Internal contract between the shared input logic (rust/app/src/input.rs) and
 // the per-target input backend that feeds it raw events:
 //   - rust/app/src/driver/input_evdev.rs  goggle hardware (Linux evdev / epoll)
-//   - src/emulator/input_device_emu.c desktop emulator (SDL keyboard)
-// Exactly one backend is compiled in (CMake swaps them, like uart/rtc), so the
+//   - rust/app/src/emulator/keys.rs       desktop emulator (SDL keyboard)
+// Exactly one backend is compiled in (by the feature "emulator"), so the
 // shared logic and the hardware path carry no #ifdef EMULATOR_BUILD. This is not
 // a public API -- only these files include it.
 

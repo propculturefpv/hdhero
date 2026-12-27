@@ -9,6 +9,8 @@ mod c;
 mod driver;
 mod dvr;
 mod elrs;
+#[cfg(feature = "emulator")]
+mod emulator;
 mod esp_port;
 /// Generated from the C headers by `bindings.sh`, with the names they have there.
 /// `libc` announces that `time_t` will grow to 64 bits. The goggles' does not.

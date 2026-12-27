@@ -58,20 +58,12 @@ extern "C" fn uart_init() -> c_int {
         let (right, left) = (uart::uart_open(1), uart::uart_open(2));
         *ports = Some(Ports { right, left });
         #[cfg(feature = "emulator")]
-        // SAFETY: starts the fake receivers, which need the ports to be open.
-        unsafe {
-            dm5680_emu_start();
-        }
+        crate::emulator::receiver::start();
         // For what they send, the receivers are numbered the other way around.
         std::thread::spawn(move || listen(left, 0));
         std::thread::spawn(move || listen(right, 1));
     }
     0
-}
-
-#[cfg(feature = "emulator")]
-extern "C" {
-    fn dm5680_emu_start();
 }
 
 fn send(side: Side, command: &[u8]) {

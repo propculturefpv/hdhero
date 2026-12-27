@@ -45,6 +45,7 @@ class Emulator:
         media.mkdir(parents=True)
         # The Playback page leaves at once when there is nothing to play, and it
         # hides files under 5 MB.
+        shutil.copy(ROOT / "test/emulator/red-blue.mpg", self.work / "sd/loop.mpg")
         with open(media / "hdz_001.ts", "wb") as recording:
             recording.truncate(6 << 20)
         # Boot to the menu. The default is to boot into a channel scan.

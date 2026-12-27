@@ -8,7 +8,7 @@ use std::io;
 pub use port::{open, set_options};
 
 #[cfg(feature = "emulator")]
-pub use emulated::{open, set_options};
+pub use emulated::{far_end, open, set_options};
 
 #[cfg(not(feature = "emulator"))]
 mod port {
@@ -95,8 +95,7 @@ mod emulated {
     }
 
     /// The end that a fake device reads and writes, or -1.
-    #[no_mangle]
-    extern "C" fn uart_emu_peer_fd(port: c_int) -> c_int {
+    pub fn far_end(port: c_int) -> c_int {
         usize::try_from(port).ok().and_then(|port| DEVICES.get(port)).map_or(-1, |device| device.load(Relaxed))
     }
 }

@@ -30,6 +30,7 @@
 #include "core/app_state.h"
 #include "core/settings.h"
 #include "driver/hardware.h"
+#include "driver/i2c.h"
 #include "driver/rtc.h"
 #include "record/record_definitions.h"
 #include "ui/page_common.h"
@@ -500,6 +501,25 @@ static bool dvr_update_record_conf(const dvr_snapshot_t *snapshot) {
     return config_ok && strcmp(got_type, want_type) == 0;
 }
 
+// What the capture path is set to when recording starts, for docs/analog-dvr.md.
+// Only reads, and only with Logging on.
+static void dvr_trace_capture(const dvr_snapshot_t *snapshot, video_resolution_t vi) {
+    if (!dvr_trace_enabled()) return;
+#if defined(HDZGOGGLE2)
+    dvr_dbg_log("capture source=%d camera=%d vi=%d pal=%d pal_set=%d vdpo=%d "
+                "fpga[06]=%02x [80]=%02x [89]=%02x [8c]=%02x [8d]=%02x [8e]=%02x [8f]=%02x [a7]=%02x "
+                "tp2825[01]=%02x [07]=%02x [08]=%02x [09]=%02x [0a]=%02x [0b]=%02x",
+                snapshot->source, snapshot->camera, vi, snapshot->pal, g_hw_stat.av_pal_w, g_hw_stat.vdpo_tmg,
+                I2C_Read(ADDR_FPGA, 0x06), I2C_Read(ADDR_FPGA, 0x80), I2C_Read(ADDR_FPGA, 0x89),
+                I2C_Read(ADDR_FPGA, 0x8c), I2C_Read(ADDR_FPGA, 0x8d), I2C_Read(ADDR_FPGA, 0x8e),
+                I2C_Read(ADDR_FPGA, 0x8f), I2C_Read(ADDR_FPGA, 0xa7),
+                I2C_Read(ADDR_TP2825, 0x01), I2C_Read(ADDR_TP2825, 0x07), I2C_Read(ADDR_TP2825, 0x08),
+                I2C_Read(ADDR_TP2825, 0x09), I2C_Read(ADDR_TP2825, 0x0a), I2C_Read(ADDR_TP2825, 0x0b));
+#else
+    dvr_dbg_log("capture source=%d camera=%d vi=%d pal=%d", snapshot->source, snapshot->camera, vi, snapshot->pal);
+#endif
+}
+
 static unsigned monotonic_seconds(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -844,6 +864,7 @@ static void *dvr_worker(void *unused) {
                     Display_Osd(snapshot.record.osd);
                     (void)Display_Osd_Readback();
                 }
+                if (start) dvr_trace_capture(&snapshot, vi);
                 {
                     error = control_transaction(queue, start ? RECORD_START : live_stop ? RECORD_LIVE_STOP : RECORD_CONFIG, epoch, &reply, DVR_ACK_ABANDON_S);
                     if (error == ECANCELED)

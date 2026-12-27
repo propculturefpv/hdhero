@@ -14,6 +14,9 @@
 
 #include <mpi_vi.h>
 #include "jpegenc.h"
+#include "frame_probe.h"
+#include <log/dvr_trace.h>
+#include <stdarg.h>
 
 typedef struct
 {
@@ -557,6 +560,29 @@ static int jpegenc_stopVirvi(VI_DEV ViDev, VI_CHN ViCh)
     return 0;
 }
 
+static void jpegenc_trace(const char* fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    dvr_trace_vlog("rec", fmt, ap);
+    va_end(ap);
+}
+
+// This frame has come straight from the capture port and has not been near an
+// encoder, so it shows which side of the encoder a broken picture comes from.
+static void jpegenc_probeFrame(const VIDEO_FRAME_S* frame)
+{
+    if( !dvr_trace_enabled() || frame->mpVirAddr[0] == NULL || frame->mpVirAddr[1] == NULL ) {
+        return;
+    }
+    int width = frame->mWidth, height = frame->mHeight;
+    int stride = (int)frame->mStride[0] >= width ? (int)frame->mStride[0] : width;
+    FrameProbe_t probe = frame_probe(frame->mpVirAddr[0], frame->mpVirAddr[1], stride, width, height);
+    jpegenc_trace("raw frame %dx%d stride=%u,%u format=%d picture=%d,%d-%d,%d green=%d%% black=%d%%",
+                  width, height, frame->mStride[0], frame->mStride[1], frame->mPixelFormat,
+                  probe.left, probe.top, probe.right, probe.bottom, probe.green, probe.black);
+}
+
 static void* jpegenc_frameProc(void *arg)
 {
     JpegEnc_t* jenc = (JpegEnc_t*)arg;
@@ -588,6 +614,8 @@ static void* jpegenc_frameProc(void *arg)
         LOGE("get vi frame from dev[%d] chn[%d] failed: %x", vipp_dev, virvi_chn);
         goto failed;
     }
+
+    jpegenc_probeFrame(&srcFrame.VFrame);
 
     ret = jpegenc_initialize(jenc, &srcFrame, &jenc->config);
     if( ret != SUCCESS ) {

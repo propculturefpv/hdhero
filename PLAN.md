@@ -22,9 +22,9 @@ Labels: `host-tested`, `emulator-tested`, `needs-hardware`.
 - [x] Nicholas's fork reviewed: SD format fix already covered, spectrum analyzer to port
 
 ## Phase 3: DVR
-- [ ] State machine review and tests
-- [ ] Restart after an unasked stop (#595), no loops
-- [ ] Analog capture write-up and diagnostics (Ripples #4)
+- [x] State machine review and tests
+- [x] Restart after an unasked stop (#595), no loops
+- [x] Analog capture write-up and diagnostics (Ripples #4)
 
 ## Phase 4: pilot features
 - [ ] Warning before the display sleeps (#602)

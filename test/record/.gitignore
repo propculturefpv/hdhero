@@ -2,3 +2,4 @@
 /test_dvr_naming
 /test_dvr_restart
 /test_write_health
+/test_frame_probe

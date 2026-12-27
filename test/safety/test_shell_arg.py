@@ -7,6 +7,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 
+library = subprocess.check_output([str(ROOT / "test/rust/app.sh")], text=True).split()
+
 with tempfile.TemporaryDirectory(prefix="shell-arg-") as directory:
     source = Path(directory) / "check.c"
     executable = Path(directory) / "check"
@@ -16,8 +18,7 @@ int main(int argc, char **argv) {
 }
 ''')
     subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
-                    "-I", str(ROOT / "src"), str(source), str(ROOT / "src/util/strings.c"),
-                    "-o", str(executable)], check=True)
+                    "-I", str(ROOT / "src"), str(source), *library, "-o", str(executable)], check=True)
     values = ["", "192.168.1.1", "Pilot's Wi-Fi", "$(printf unexpected)",
               "`printf unexpected`", "'; printf unexpected; #", "a\nb\r\nc",
               "\\\"$HOME * ? [x] ; & | < > ( )", "-n %s", "réseau"]

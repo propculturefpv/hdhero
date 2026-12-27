@@ -60,7 +60,7 @@ images() {
 
 linux() {
     ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
-    DRUN hdzero-dev bash -lc '
+    DRUN "${CARGO[@]}" hdzero-dev bash -c '
         cmake -S . -B build_emu_linux -DEMULATOR_BUILD=ON -DHDZ_GOGGLE=ON -DCMAKE_BUILD_TYPE=Debug &&
         make -C build_emu_linux -j"$(nproc)"'
 }
@@ -70,7 +70,7 @@ linux() {
 # own build. Separate build dir; the G1 build above is untouched.
 linux_g2() {
     ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
-    DRUN hdzero-dev bash -lc '
+    DRUN "${CARGO[@]}" hdzero-dev bash -c '
         cmake -S . -B build_emu_linux_g2 -DEMULATOR_BUILD=ON -DHDZ_GOGGLE2=ON -DCMAKE_BUILD_TYPE=Debug &&
         make -C build_emu_linux_g2 -j"$(nproc)"'
 }
@@ -87,7 +87,7 @@ windows() {
 mac() {
     [ -f "$DC/MacOSX.sdk.tar" ] || prepare_mac
     ensure_image hdzero-dev-mac Dockerfile.macos
-    DRUN hdzero-dev-mac bash -lc '
+    DRUN "${CARGO[@]}" hdzero-dev-mac bash -c '
         cmake -S . -B build_xmac -DEMULATOR_BUILD=ON -DHDZ_GOGGLE=ON -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_TOOLCHAIN_FILE=.devcontainer/darwin-arm64.cmake &&
         make -C build_xmac -j"$(nproc)"'

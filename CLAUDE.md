@@ -27,6 +27,7 @@ Logs are in `tmp/logs/`. `test/framebuffer` needs Linux headers, so
 
 - `src/core/product.h`: product name, version and web page. Change them only there.
 - `src/core`, `src/ui`, `src/driver`: the LVGL app, `HDZGOGGLE`
+- `rust/app`: the part of the app that is Rust already, linked into it as a library. The C headers under `src` declare what it offers.
 - `rust/recorder`: the separate DVR process, `record`. `src/core/dvr.c` drives it.
 - `rust/common`: log, trace, ini files, message queues and the shared memory between recorder and live stream. Same formats as `lib/log` and `lib/minIni`.
 - `rust/aw-sys`: generated bindings to the closed media libraries and FFmpeg. Regenerate with `bindings.sh`, never by hand.

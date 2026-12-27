@@ -110,3 +110,12 @@ Newest last. Each can be reversed on its own.
    - It reads the settings file that the app writes, as the recorder does, and
      not first an old copy in `/data/confs`.
    - Gone: the switches `-nt`, `-nl` and `-ds`, which nothing used.
+9. **The app is ported in place.** Finished modules are one Rust library inside
+   the C app. The C tests stay as they are and test the Rust code through the same
+   headers. Rust's standard library costs about 200 KB of the app partition once.
+10. **`src/util` compared with the C version** on emulated ARM: more than 300,000
+    random inputs. The only difference is a damaged WAV file with a chunk size
+    above 2 GB. The C code overflowed and made up a playing time; now it is 0.
+    Two empty files also no longer count as a verified VTX update.
+11. **The Windows emulator is not built on this branch.** It did not compile
+    before the port either: `lib/log` uses message queues, which Windows lacks.

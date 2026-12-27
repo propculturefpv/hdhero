@@ -106,7 +106,7 @@ endif()
 # These GLOBs are resolved at configure time, so a build tree configured
 # before a source file was added will not see it (undefined references at
 # link). Touching this file forces existing trees to re-run cmake on the
-# next make. (Last touched for: src/util/update_monitor.c)
+# next make. (Last touched for: src/util and src/platform in Rust)
 file(GLOB SRC_FILES_CORE   "src/core/*.c" "src/core/*.h")
 file(GLOB SRC_FILES_DRIVER "src/driver/*.c" "src/driver/*.h")
 file(GLOB SRC_FILES_FONTS  "src/fonts/*.c" "src/fonts/*.h")
@@ -184,6 +184,36 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 	softwinner
 )
 
+# The part of the app that is Rust. Cargo itself knows what has to be rebuilt.
+if(NOT EMULATOR_BUILD)
+	set(RUST_TARGET armv7-unknown-linux-musleabihf)
+	set(RUST_LINKER CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER=${CMAKE_C_COMPILER})
+elseif(APPLE)
+	set(RUST_TARGET aarch64-apple-darwin)
+	set(RUST_FEATURES --features app/emulator)
+else()
+	set(RUST_TARGET ${CMAKE_HOST_SYSTEM_PROCESSOR}-unknown-linux-gnu)
+	set(RUST_FEATURES --features app/emulator)
+endif()
+set(RUST_ENV ${CMAKE_COMMAND} -E env CARGO_TARGET_DIR=${CMAKE_CURRENT_BINARY_DIR}/rust ${RUST_LINKER})
+set(RUST_FLAGS --release --locked --target ${RUST_TARGET})
+set(RUST_OUT ${CMAKE_CURRENT_BINARY_DIR}/rust/${RUST_TARGET}/release)
+add_custom_target(rust-app
+	# The crate type is given here and not in Cargo.toml, where it would sit next
+	# to the one for tests and turn link-time optimization off.
+	COMMAND ${RUST_ENV} cargo rustc ${RUST_FLAGS} --package app ${RUST_FEATURES} --crate-type staticlib
+	BYPRODUCTS ${RUST_OUT}/libhdhero_app.a
+	WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/rust
+	VERBATIM
+)
+add_dependencies(${PROJECT_NAME} rust-app)
+set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS ${RUST_OUT}/libhdhero_app.a)
+target_link_libraries(${PROJECT_NAME} PRIVATE ${RUST_OUT}/libhdhero_app.a)
+if(NOT EMULATOR_BUILD)
+	# Rust's standard library comes with debug information, which does not fit.
+	target_link_libraries(${PROJECT_NAME} PRIVATE -Wl,--strip-debug)
+endif()
+
 if(EMULATOR_BUILD)
 	# SDL2_INCLUDE_DIRS carries both <prefix>/include and <prefix>/include/SDL2, so
 	# the code's `#include <SDL2/SDL.h>` resolves off Homebrew/MSYS too (on Linux the
@@ -230,14 +260,9 @@ elseif(EMULATOR_BUILD AND APPLE)
 endif()
 
 if(NOT EMULATOR_BUILD)
-	# record and rtspLive, in Rust. Cargo itself knows what has to be rebuilt.
-	set(RUST_TARGET armv7-unknown-linux-musleabihf)
-	set(RUST_OUT ${CMAKE_CURRENT_BINARY_DIR}/rust/${RUST_TARGET}/release)
+	# record and rtspLive, all Rust.
 	add_custom_target(rust ALL
-		COMMAND ${CMAKE_COMMAND} -E env
-			CARGO_TARGET_DIR=${CMAKE_CURRENT_BINARY_DIR}/rust
-			CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER=${CMAKE_C_COMPILER}
-			cargo build --release --locked --package recorder --package live --target ${RUST_TARGET}
+		COMMAND ${RUST_ENV} cargo build ${RUST_FLAGS} --package recorder --package live
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${RUST_OUT}/record ${RUST_OUT}/rtspLive ${CMAKE_CURRENT_BINARY_DIR}
 		WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/rust
 		VERBATIM

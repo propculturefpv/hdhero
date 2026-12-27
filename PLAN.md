@@ -57,5 +57,10 @@ builds. The closed libraries, FFmpeg and LVGL stay C behind bindings.
 - [x] Toolchain and checked bindings
 - [x] Recorder, `record`. `host-tested`, `emulator-tested`, `needs-hardware`
 - [x] Live stream server, `rtspLive`. `host-tested`, `emulator-tested`, `needs-hardware`
-- [ ] The app, `HDZGOGGLE`, module by module
+- [ ] The app, `HDZGOGGLE`, module by module. The Rust part is a library,
+      `rust/app`, that is linked into the C app.
+  - [x] `src/util` and `src/platform/paths.c`. `host-tested`, `emulator-tested`, `needs-hardware`
+  - [ ] `src/driver`, `src/core`, `src/player`, `src/ui`, `src/lang`, `src/emulator`, `lib/log`
+  - Stays C, because it is not ours: LVGL, FFmpeg, the closed libraries,
+    `lib/esp-loader`, `lib/minIni`, and Bosch's driver in `src/bmi270`
 - [ ] Nix build: it has no Rust yet, so `nix/app.nix` cannot build this branch

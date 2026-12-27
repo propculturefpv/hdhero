@@ -1,3 +1,4 @@
+include ../rust/app.mk
 CC ?= cc
 CFLAGS ?= -std=gnu11 -Wall -Wextra
 INCLUDES := -I../../src
@@ -6,8 +7,8 @@ INCLUDES := -I../../src
 
 all: test_wav_info
 
-test_wav_info: test_wav_info.c ../../src/util/wav_info.c
-	$(CC) $(CFLAGS) $(INCLUDES) $^ -o $@
+test_wav_info: test_wav_info.c
+	$(CC) $(CFLAGS) $(INCLUDES) $^ $(RUST_APP) -o $@
 
 run: test_wav_info
 	./test_wav_info

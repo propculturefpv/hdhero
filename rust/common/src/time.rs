@@ -54,11 +54,16 @@ pub fn now() -> i64 {
 /// Milliseconds since boot. Wraps after 49 days, so only subtract
 /// (`wrapping_sub`), never compare.
 pub fn tick_ms() -> u32 {
+    monotonic_ms() as u32
+}
+
+/// Milliseconds since boot. Setting the clock does not change it.
+pub fn monotonic_ms() -> u64 {
     let mut ts = MaybeUninit::<libc::timespec>::zeroed();
     // SAFETY: the pointer is valid, and CLOCK_MONOTONIC cannot fail.
     let ts = unsafe {
         libc::clock_gettime(libc::CLOCK_MONOTONIC, ts.as_mut_ptr());
         ts.assume_init()
     };
-    (ts.tv_sec as u32).wrapping_mul(1000).wrapping_add(ts.tv_nsec as u32 / 1_000_000)
+    ts.tv_sec as u64 * 1000 + ts.tv_nsec as u64 / 1_000_000
 }

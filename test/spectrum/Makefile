@@ -1,3 +1,4 @@
+include ../rust/app.mk
 CC ?= cc
 CFLAGS ?= -std=gnu11 -Wall
 INCLUDES := -I../../src -I../../src/core -I../../lib/lvgl -I../../lib/lvgl/lvgl -I../../lib/log/include -I../../lib/minIni
@@ -10,8 +11,8 @@ all: test_spectrum
 channels.inc: ../../src/core/scan_core.c
 	sed -n '/^const uint16_t scan_analog_idx_to_mhz/,/^};/p' $< | sed '1d;$$d' > $@
 
-test_spectrum: test_spectrum.c ../../src/core/spectrum.c ../../src/driver/rtc6715.c ../../src/util/time.c channels.inc
-	$(CC) $(CFLAGS) -DHDZGOGGLE2 $(INCLUDES) $(filter %.c,$^) -lpthread -o $@
+test_spectrum: test_spectrum.c ../../src/core/spectrum.c ../../src/driver/rtc6715.c channels.inc
+	$(CC) $(CFLAGS) -DHDZGOGGLE2 $(INCLUDES) $(filter %.c,$^) $(RUST_APP) -o $@
 
 run: test_spectrum
 	./test_spectrum

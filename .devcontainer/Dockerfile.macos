@@ -62,4 +62,10 @@ RUN curl -fsSL https://github.com/libsdl-org/SDL/releases/download/release-${SDL
  && rm -rf /tmp/sdl2 /tmp/sdl2.tgz
 ENV SDL2_MACOS=/opt/sdl2-macos
 
+# Parts of the app are Rust. Same version as rust/rust-toolchain.toml.
+COPY --from=rust:1.100.1-slim-bookworm /usr/local/rustup /usr/local/rustup
+COPY --from=rust:1.100.1-slim-bookworm /usr/local/cargo /usr/local/cargo
+ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo PATH=/usr/local/cargo/bin:$PATH
+RUN rustup target add aarch64-apple-darwin
+
 WORKDIR /work

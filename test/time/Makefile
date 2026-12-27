@@ -1,3 +1,4 @@
+include ../rust/app.mk
 CC ?= cc
 CFLAGS ?= -std=gnu11 -Wall -Wextra -Werror
 
@@ -5,8 +6,8 @@ CFLAGS ?= -std=gnu11 -Wall -Wextra -Werror
 run: test_time
 	./test_time
 
-test_time: test_time.c ../../src/util/time.c
-	$(CC) $(CFLAGS) -I../../src $^ -o $@
+test_time: test_time.c
+	$(CC) $(CFLAGS) -I../../src $^ $(RUST_APP) -o $@
 
 clean:
 	rm -f test_time

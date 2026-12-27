@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "app"
+version = "0.1.0"
+dependencies = [
+ "hdhero-common",
+ "libc",
+]
+
+[[package]]
 name = "aw-sys"
 version = "0.1.0"
 

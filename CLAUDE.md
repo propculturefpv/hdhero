@@ -1,0 +1,58 @@
+# HD Hero
+
+Unofficial open firmware for the HDZero Goggles 2 (G2), based on Ripples 1.2.3.
+Read `PLAN.md` for status and `DECISIONS.md` for choices already made.
+
+## Commands
+
+Everything runs in containers through one script.
+
+| Command | Does |
+|---|---|
+| `.devcontainer/build.sh check` | firmware, emulator and tests side by side, then every menu page. Run after each change. |
+| `.devcontainer/build.sh firmware-g2` | ARM firmware, `build_goggle2/out/HDZERO_GOGGLE2-*.bin` |
+| `.devcontainer/build.sh linux-g2` | G2 emulator, `build_emu_linux_g2/HDZGOGGLE` |
+| `.devcontainer/build.sh test` | host tests (`test/run.sh`) |
+| `.devcontainer/build.sh pages` | opens each page, screenshots in `emu-out/pages/`. Look at `contact.png`. |
+
+Logs are in `tmp/logs/`. `test/framebuffer` needs Linux headers, so
+`test/run.sh` does not pass directly on macOS.
+
+## Layout
+
+- `src/core`, `src/ui`, `src/driver`: the LVGL app, `HDZGOGGLE`
+- `src/record`: the separate DVR process. `src/core/dvr.c` drives it.
+- `src/rtspLive`: live stream server
+- `src/emulator`, `src/platform`: desktop build only
+- `mkapp/app`: files copied into the app partition. `script/rc.sh` starts everything.
+- `mkapp/hal`: RX and VA firmware, closed binaries
+- `test`: host tests. `test/update` runs the flash scripts against fake chips.
+
+This repo builds only the app partition: a jffs2 image of at most 8,388,608
+bytes. The bootloader, kernel and root filesystem are not in the source.
+
+## Rules
+
+- Never flash, connect to a device, or write to a block device.
+- Never push, publish, or open a PR or issue without being asked.
+- Closed binaries are carried byte for byte: `mkapp/hal`, `mkapp/app/ko`,
+  `lib/softwinner`, `mkapp/app/app/record/libs`.
+- Do not change G2 video timing, clock phase, OLED, power or RF register values
+  unless porting a specific public commit. Cite it.
+- Label claims `host-tested`, `emulator-tested` or `needs-hardware`. Nobody has
+  run this on goggles until `DECISIONS.md` says so.
+- A bug fix starts with a test that fails. If the host cannot test it, say why
+  in the commit.
+- Never skip or loosen a test. Never remove `-Werror`.
+- Never merge upstream: there is no common ancestor. Port changes by hand and
+  name the original commit and author.
+- One logical change per commit. Keep `LICENSE` and credit people in `NOTICE.md`.
+- Keep the names inside the firmware package. Stock goggles look for them.
+
+## Things that bite
+
+- LVGL calls need `lvgl_mutex`. The main loop holds it while pages run, so a
+  page callback must not block.
+- An update erases the partition the app and its scripts run from. Update code
+  must not read `/mnt/app` after it starts.
+- RX, VA and app are a matched set. An SD card test replaces only the app.

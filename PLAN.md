@@ -56,6 +56,6 @@ builds. The closed libraries, FFmpeg and LVGL stay C behind bindings.
 
 - [x] Toolchain and checked bindings
 - [x] Recorder, `record`. `host-tested`, `emulator-tested`, `needs-hardware`
-- [ ] Live stream server, `rtspLive`
+- [x] Live stream server, `rtspLive`. `host-tested`, `emulator-tested`, `needs-hardware`
 - [ ] The app, `HDZGOGGLE`, module by module
 - [ ] Nix build: it has no Rust yet, so `nix/app.nix` cannot build this branch

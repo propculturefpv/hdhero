@@ -27,12 +27,10 @@ in `LICENSE`, copyright (c) 2022 The HDZero Goggle Project.
 | esp-serial-flasher | `lib/esp-loader` | Apache 2.0 |
 | pl_mpeg (emulator only) | `lib/pl_mpeg` | MIT |
 | BMI270 driver, Bosch | `src/bmi270` | BSD 3-clause |
-| LIVE555 | `lib/live`, `src/rtspLive/server` | LGPL v3 or later |
-| Allwinner sample code | parts of `src/rtspLive`, `src/player` | **unclear**: "Copyright Allwinner Tech", no license |
-| Divimath code | parts of `src/rtspLive` | "Copyright Divimath"; published by them in an MIT repository |
+| Allwinner sample code | parts of `src/player` | **unclear**: "Copyright Allwinner Tech", no license |
 | Recorder | `rust/recorder` | rewritten in Rust from the Allwinner and Divimath code that was in `src/record`, so the same open question applies |
 | Media library bindings | `rust/aw-sys/src/bindings.rs` | generated from the headers in `lib/softwinner` and `lib/ffmpeg`; their terms apply |
-| Rust standard library, `libc` crate | linked into `record` | MIT or Apache 2.0 |
+| Rust standard library, `libc` crate | linked into `record` and `rtspLive` | MIT or Apache 2.0 |
 
 ## Binaries without source here
 

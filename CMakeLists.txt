@@ -100,7 +100,6 @@ if(EMULATOR_BUILD)
 	find_package(SDL2 REQUIRED)
 else()
 	add_subdirectory(lib/ffmpeg)
-	add_subdirectory(lib/live)
 endif()
 
 # main application
@@ -231,46 +230,17 @@ elseif(EMULATOR_BUILD AND APPLE)
 endif()
 
 if(NOT EMULATOR_BUILD)
-	# record application, in Rust. Cargo itself knows what has to be rebuilt.
+	# record and rtspLive, in Rust. Cargo itself knows what has to be rebuilt.
 	set(RUST_TARGET armv7-unknown-linux-musleabihf)
-	add_custom_target(record ALL
+	set(RUST_OUT ${CMAKE_CURRENT_BINARY_DIR}/rust/${RUST_TARGET}/release)
+	add_custom_target(rust ALL
 		COMMAND ${CMAKE_COMMAND} -E env
 			CARGO_TARGET_DIR=${CMAKE_CURRENT_BINARY_DIR}/rust
 			CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER=${CMAKE_C_COMPILER}
-			cargo build --release --locked --package recorder --target ${RUST_TARGET}
-		COMMAND ${CMAKE_COMMAND} -E copy_if_different
-			${CMAKE_CURRENT_BINARY_DIR}/rust/${RUST_TARGET}/release/record ${CMAKE_CURRENT_BINARY_DIR}/record
+			cargo build --release --locked --package recorder --package live --target ${RUST_TARGET}
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${RUST_OUT}/record ${RUST_OUT}/rtspLive ${CMAKE_CURRENT_BINARY_DIR}
 		WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/rust
 		VERBATIM
-	)
-
-	# rtspLive application
-	file(GLOB SRC_FILES_RTSPLIVE "src/rtspLive/*.cpp" "src/rtspLive/*.hh")
-	file(GLOB SRC_FILES_RTSPLIVE_STREAM "src/rtspLive/stream/*.c" "src/rtspLive/stream/*.h")
-	file(GLOB SRC_FILES_RTSPLIVE_SERVER "src/rtspLive/server/*.cpp" "src/rtspLive/server/*.hh")
-
-	set(RTSPLIVE_BUILD_FLAGS "-DNO_OPENSSL=1 -fno-pie -no-pie")
-
-	add_executable(rtspLive
-		${SRC_FILES_RTSPLIVE}
-		${SRC_FILES_RTSPLIVE_STREAM}
-		${SRC_FILES_RTSPLIVE_SERVER}
-	)
-	target_include_directories(rtspLive PRIVATE 
-		src/rtspLive
-		src/rtspLive/stream
-		src/rtspLive/server
-	)
-	set_target_properties(rtspLive PROPERTIES
-		COMPILE_FLAGS ${RTSPLIVE_BUILD_FLAGS}
-		LINK_FLAGS ${RTSPLIVE_BUILD_FLAGS}
-	)
-	target_link_libraries(rtspLive PRIVATE
-		${STANDARD_LIBRARIES}
-
-		log
-		live
-		minIni
 	)
 
 	# image build
@@ -291,5 +261,5 @@ if(NOT EMULATOR_BUILD)
 		COMMAND cp rtspLive ${RECORD_APP_PATH}
 		COMMAND cd ${CMAKE_CURRENT_BINARY_DIR} && ./mkapp/mkapp_ota.sh
 	)
-	add_dependencies(${PROJECT_NAME}-OTA MKAPP ${PROJECT_NAME} record rtspLive)
+	add_dependencies(${PROJECT_NAME}-OTA MKAPP ${PROJECT_NAME} rust)
 endif()

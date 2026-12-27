@@ -13,8 +13,9 @@
 #   build.sh pages        open every G2 menu page -> emu-out/pages/        (image: hdzero-dev)
 #   build.sh scenes       screenshots of on-screen messages -> emu-out/scenes/
 #   build.sh recorder     run the built recorder on emulated ARM against fake media libraries
+#   build.sh live         run the built live stream server on emulated ARM and watch its stream
 #   build.sh package      check the built firmware package                 (image: hdzero-test)
-#   build.sh check        firmware-g2, linux-g2 and test at once, then package, pages and recorder
+#   build.sh check        firmware-g2, linux-g2 and test at once, then package, pages, recorder and live
 #   build.sh all          images + linux + windows + mac
 #
 # Nothing is compiled on the host. The ONLY host-side step is prepare-mac, which
@@ -132,6 +133,13 @@ recorder() {
     "$REPO_ROOT/test/recorder/run.sh"
 }
 
+# Needs the firmware build.
+live() {
+    toolchain
+    DRUN -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash test/live/build.sh build_goggle2/rtspLive &&
+    "$REPO_ROOT/test/live/run.sh"
+}
+
 pages() {
     ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
     DRUN hdzero-dev python3 test/emulator/walk_pages.py build_emu_linux_g2/HDZGOGGLE emu-out/pages
@@ -195,17 +203,22 @@ check() {
     fi
     recorder > "$logs/recorder.log" 2>&1 &
     pids=($!)
+    live > "$logs/live.log" 2>&1 &
+    pids+=($!)
     if [ "${SKIP_PAGES:-0}" = 0 ]; then
         pages > "$logs/pages.log" 2>&1 || failed=1
         grep -vE ': PASS$|WARNING' "$logs/pages.log"
     fi
-    if wait "${pids[0]}"; then
-        echo "recorder: PASS"
-    else
-        echo "recorder: FAIL"
-        tail -n 40 "$logs/recorder.log"
-        failed=1
-    fi
+    for name in recorder live; do
+        if wait "${pids[0]}"; then
+            echo "$name: PASS"
+        else
+            echo "$name: FAIL"
+            grep -E ': FAIL|^[-+]|rror' "$logs/$name.log" | tail -n 40
+            failed=1
+        fi
+        pids=("${pids[@]:1}")
+    done
     return $failed
 }
 
@@ -219,11 +232,12 @@ case "${1:-all}" in
     pages)       pages ;;
     scenes)      scenes ;;
     recorder)    recorder ;;
+    live)        live ;;
     package)     check_package ;;
     check)       check ;;
     dist)        dist ;;
     windows)     windows ;;
     mac)         mac ;;
     all)         images; linux; windows; mac ;;
-    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|recorder|package|check|dist|windows|mac|all}"; exit 2 ;;
+    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|recorder|live|package|check|dist|windows|mac|all}"; exit 2 ;;
 esac

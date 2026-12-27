@@ -91,3 +91,22 @@ Newest last. Each can be reversed on its own.
      Normally that takes no time, at worst a second and a half.
    - The live stream and the headphones are stopped before the process ends.
 6. **`src/record/record_definitions.h` stays** until the app is ported too.
+7. **The live stream server no longer uses LIVE555.** That is C++, and Rust can
+   only call it through more C++. The new one is written from the RTSP and RTP
+   standards. This also takes one LGPL library out of the firmware.
+   Compared with the old server on emulated ARM: the same answers, and the same
+   video units over TCP, UDP, HTTP and multicast. FFmpeg plays all but multicast,
+   which has only our own test. VLC was not tried. `emulator-tested`,
+   `needs-hardware`
+8. **Different on purpose in the live stream:**
+   - Packets fit in one Wi-Fi frame. They were up to 8 KB, and losing one part
+     lost all of it.
+   - A viewer starts with a key frame, and waits up to two seconds for one. It
+     used to start in the middle, with a broken picture. How often the goggles'
+     encoder sends key frames is not known. `needs-hardware`
+   - A viewer that is too slow misses pictures. It used to get a corrupted stream.
+   - Viewers go on when the recorder starts again. They used to stay frozen.
+   - Turning Wi-Fi off while someone watches stops the encoder. It used to go on.
+   - It reads the settings file that the app writes, as the recorder does, and
+     not first an old copy in `/data/confs`.
+   - Gone: the switches `-nt`, `-nl` and `-ds`, which nothing used.

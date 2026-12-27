@@ -9,13 +9,14 @@ Everything runs in containers through one script.
 
 | Command | Does |
 |---|---|
-| `.devcontainer/build.sh check` | firmware, emulator and tests side by side, then every menu page. Run after each change. |
+| `.devcontainer/build.sh check` | firmware, emulator and tests side by side, then every menu page, the recorder and the live stream. Run after each change. |
 | `.devcontainer/build.sh firmware-g2` | ARM firmware, `build_goggle2/out/HDZERO_GOGGLE2-*.bin` |
 | `.devcontainer/build.sh linux-g2` | G2 emulator, `build_emu_linux_g2/HDZGOGGLE` |
 | `.devcontainer/build.sh test` | host tests (`test/run.sh`) |
 | `.devcontainer/build.sh pages` | opens each page, screenshots in `emu-out/pages/`. Look at `contact.png`. |
 | `.devcontainer/build.sh scenes` | screenshots of the in-flight warnings |
 | `.devcontainer/build.sh recorder` | runs the built recorder on emulated ARM against fake media libraries (`test/recorder`) |
+| `.devcontainer/build.sh live` | runs the built live stream server on emulated ARM and watches its stream (`test/live`) |
 | `.devcontainer/build.sh package` | inspects the built package: size, execute bits, libraries |
 | `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/` |
 
@@ -27,9 +28,9 @@ Logs are in `tmp/logs/`. `test/framebuffer` needs Linux headers, so
 - `src/core/product.h`: product name, version and web page. Change them only there.
 - `src/core`, `src/ui`, `src/driver`: the LVGL app, `HDZGOGGLE`
 - `rust/recorder`: the separate DVR process, `record`. `src/core/dvr.c` drives it.
-- `rust/common`: log, trace, ini files and message queues. Same formats as `lib/log` and `lib/minIni`.
+- `rust/common`: log, trace, ini files, message queues and the shared memory between recorder and live stream. Same formats as `lib/log` and `lib/minIni`.
 - `rust/aw-sys`: generated bindings to the closed media libraries and FFmpeg. Regenerate with `bindings.sh`, never by hand.
-- `src/rtspLive`: live stream server
+- `rust/live`: live stream server, `rtspLive`. The Wi-Fi scripts in `src/ui/page_wifi.c` start it.
 - `src/emulator`, `src/platform`: desktop build only
 - `mkapp/app`: files copied into the app partition. `script/rc.sh` starts everything.
 - `mkapp/hal`: RX and VA firmware, closed binaries

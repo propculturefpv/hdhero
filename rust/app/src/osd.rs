@@ -20,6 +20,7 @@ use crate::ffi::{self, g_setting, g_source_info, rx_status};
 use crate::lvgl::{rgb, Lock, Object};
 use crate::osd_packets::{Cells, COLUMNS, ROWS};
 use crate::shared::Shared;
+use crate::ui::style;
 
 const WHITE: ffi::lv_color_t = rgb(255, 255, 255);
 const RED: ffi::lv_color_t = rgb(255, 32, 32);
@@ -540,11 +541,7 @@ fn create(root: Object) {
         screen.panel.never_scroll();
         screen.panel.set_size(width as i32, height as i32);
         screen.panel.show(false);
-        extern "C" {
-            static mut style_osd: ffi::lv_style_t;
-        }
-        // SAFETY: it is complete before the first screen is made.
-        unsafe { screen.panel.add_style(&raw mut style_osd) };
+        screen.panel.add_style(&style::OSD, 0);
     }
     for (large, screen) in [false, true].into_iter().zip(&mut screens) {
         CELLS.lock().unwrap()[usize::from(large)] = create_cells(screen.panel, large);

@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::sync::OnceLock;
 
+use crate::c;
 use crate::ffi::{self, lang_e};
 use crate::log::{error, info};
 
@@ -18,7 +19,8 @@ const LANGUAGES: [(&str, &str); ffi::LANG_END as usize] = [
     ("de_de", "GER.TXT"),
 ];
 
-type Translations = HashMap<CString, CString>;
+/// From English.
+type Translations = HashMap<Vec<u8>, CString>;
 
 static TRANSLATIONS: OnceLock<[Translations; LANGUAGES.len()]> = OnceLock::new();
 
@@ -27,7 +29,7 @@ static TRANSLATIONS: OnceLock<[Translations; LANGUAGES.len()]> = OnceLock::new()
 unsafe extern "C" fn add(_: *const c_char, english: *const c_char, text: *const c_char, all: *mut c_void) -> c_int {
     // SAFETY: promised by the caller.
     unsafe {
-        let english = CStr::from_ptr(english).into();
+        let english = c::bytes(english).into();
         (*all.cast::<Translations>()).entry(english).or_insert_with(|| CStr::from_ptr(text).into());
     }
     1
@@ -62,7 +64,16 @@ extern "C" fn language_init() {
 unsafe extern "C" fn translate_string(text: *const c_char, language: lang_e) -> *const c_char {
     let all = TRANSLATIONS.get().and_then(|all| all.get(language as usize));
     // SAFETY: promised by the caller.
-    all.and_then(|all| all.get(unsafe { CStr::from_ptr(text) })).map_or(text, |found| found.as_ptr())
+    all.and_then(|all| all.get(unsafe { c::bytes(text) })).map_or(text, |found| found.as_ptr())
+}
+
+/// The text in the language of the menu, or itself if there is no translation.
+pub fn tr(english: &str) -> &str {
+    // SAFETY: a plain number.
+    let language = unsafe { (&raw const ffi::g_setting.language.lang).read_volatile() };
+    let all = TRANSLATIONS.get().and_then(|all| all.get(usize::from(language)));
+    let found = all.and_then(|all| all.get(english.as_bytes()));
+    found.and_then(|found| found.to_str().ok()).unwrap_or(english)
 }
 
 /// The language that a file on the card asks for, such as `GER.TXT`.

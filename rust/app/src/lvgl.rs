@@ -1,8 +1,14 @@
 //! The mutex that everyone holds who calls LVGL or switches the video source.
 
-use std::ffi::CStr;
+use std::ffi::{c_char, CStr, CString};
+
+#[allow(dead_code)] // Until the last page is Rust.
+mod more;
 
 use crate::ffi;
+use crate::ui::style::Style;
+
+pub use more::*;
 
 pub struct Lock(());
 
@@ -46,16 +52,48 @@ pub const fn percent(part: i32) -> i32 {
 ///
 /// `NONE` stands for something that this product or this setting does not have.
 /// It can be used like any other, and nothing happens.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
+#[repr(transparent)]
 pub struct Object(*mut ffi::lv_obj_t);
 
 // SAFETY: LVGL does not care which thread it is, only that there is one at a time.
 unsafe impl Send for Object {}
 unsafe impl Sync for Object {}
 
+/// What LVGL takes as a text. It makes a copy.
+pub trait Text {
+    fn with<R>(&self, use_it: impl FnOnce(*const c_char) -> R) -> R;
+}
+
+impl Text for &CStr {
+    fn with<R>(&self, use_it: impl FnOnce(*const c_char) -> R) -> R {
+        use_it(self.as_ptr())
+    }
+}
+
+impl Text for &CString {
+    fn with<R>(&self, use_it: impl FnOnce(*const c_char) -> R) -> R {
+        use_it(self.as_ptr())
+    }
+}
+
+/// Without what follows a zero byte.
+impl Text for &str {
+    fn with<R>(&self, use_it: impl FnOnce(*const c_char) -> R) -> R {
+        let text = self.split('\0').next().unwrap_or_default();
+        use_it(CString::new(text).unwrap_or_default().as_ptr())
+    }
+}
+
+impl Text for &String {
+    fn with<R>(&self, use_it: impl FnOnce(*const c_char) -> R) -> R {
+        self.as_str().with(use_it)
+    }
+}
+
 /// The part and the state of an object that a style is for.
-const MAIN: u32 = ffi::LV_PART_MAIN | ffi::LV_STATE_DEFAULT as u32;
-const INDICATOR: u32 = ffi::LV_PART_INDICATOR | ffi::LV_STATE_DEFAULT as u32;
+pub const MAIN: u32 = ffi::LV_PART_MAIN | ffi::LV_STATE_DEFAULT as u32;
+pub const INDICATOR: u32 = ffi::LV_PART_INDICATOR | ffi::LV_STATE_DEFAULT as u32;
 
 // SAFETY, for all of these: not null, so it was created by LVGL and still exists.
 // Whoever has an `Object` holds the mutex. LVGL copies the texts.
@@ -145,9 +183,9 @@ impl Object {
         }
     }
 
-    pub fn set_text(self, text: &CStr) {
+    pub fn set_text(self, text: impl Text) {
         if self.exists() {
-            unsafe { ffi::lv_label_set_text(self.0, text.as_ptr()) };
+            text.with(|text| unsafe { ffi::lv_label_set_text(self.0, text) });
         }
     }
 
@@ -239,11 +277,17 @@ impl Object {
         }
     }
 
-    /// # Safety
-    /// Nobody changes the style any more, and it is there for as long as the app.
-    pub unsafe fn add_style(self, style: *mut ffi::lv_style_t) {
+    /// For a part or a state of it, or 0.
+    pub fn add_style(self, style: &'static Style, part: Part) {
         if self.exists() {
-            unsafe { ffi::lv_obj_add_style(self.0, style, 0) };
+            unsafe { ffi::lv_obj_add_style(self.0, style.as_ptr(), part) };
+        }
+    }
+
+    #[allow(dead_code)] // Until the last page is Rust.
+    pub fn remove_style(self, style: &'static Style, part: Part) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_remove_style(self.0, style.as_ptr(), part) };
         }
     }
 }

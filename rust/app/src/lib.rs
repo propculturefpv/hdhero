@@ -45,5 +45,6 @@ mod start;
 mod startup_screen;
 mod state;
 mod telemetry;
+mod ui;
 mod util;
 mod watch;

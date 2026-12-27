@@ -137,13 +137,15 @@ const size_t scan_freq_table_len =
 // ordering (A, B, E, F, R, L). Used to fall back when an analog channel idx
 // isn't directly present in scan_freq_table (because multiple analog indices
 // alias the same frequency and are merged — see the 5880 MHz note above).
+// The analog L rows of scan_freq_table still carry the 5333.. labels: correcting
+// those merges them with the HDZero Lowband rows, which changes Auto Detect.
 const uint16_t scan_analog_idx_to_mhz[48] = {
     5865, 5845, 5825, 5805, 5785, 5765, 5745, 5725, // A1..A8
     5733, 5752, 5771, 5790, 5809, 5828, 5847, 5866, // B1..B8
     5705, 5685, 5665, 5645, 5885, 5905, 5925, 5945, // E1..E8
     5740, 5760, 5780, 5800, 5820, 5840, 5860, 5880, // F1..F8
     5658, 5695, 5732, 5769, 5806, 5843, 5880, 5917, // R1..R8
-    5333, 5373, 5413, 5453, 5493, 5533, 5573, 5613, // L1..L8
+    5362, 5399, 5436, 5473, 5510, 5547, 5584, 5621, // L1..L8, what tab[] really tunes
 };
 
 int scan_freq_table_find_by_mhz(uint16_t mhz) {

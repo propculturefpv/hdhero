@@ -28,3 +28,7 @@ Newest last. Each can be reversed on its own.
    someone to approve it. The overnight commits used `commit.gpgsign=false` per
    command; the git configuration was not changed. To sign them all:
    `git rebase --exec 'git commit --amend --no-edit -S' 66dc8f9`
+10. **Nothing was ported from official or g2-legacy.** Every G2 change is present
+   or solved another way; `docs/upstream-audit.md` has the reasons. The one
+   behaviour you might miss: with bay power on Auto, official keeps the module
+   on in the menu, and this firmware turns it off.

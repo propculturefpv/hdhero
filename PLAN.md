@@ -16,10 +16,10 @@ Labels: `host-tested`, `emulator-tested`, `needs-hardware`.
 - [x] Package names unchanged
 
 ## Phase 2: reconcile with official
-- [ ] `docs/upstream-audit.md`
-- [ ] First-look commits
-- [ ] g2-legacy timing comparison
-- [ ] Nicholas's fork: SD format fix, spectrum analyzer, owner's notes
+- [x] `docs/upstream-audit.md`
+- [x] First-look commits
+- [x] g2-legacy timing comparison
+- [x] Nicholas's fork reviewed: SD format fix already covered, spectrum analyzer to port
 
 ## Phase 3: DVR
 - [ ] State machine review and tests

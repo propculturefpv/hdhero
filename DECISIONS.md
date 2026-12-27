@@ -155,3 +155,12 @@ Newest last. Each can be reversed on its own.
     help, as such a packet can be whole. `test/osd/overflow.c` failed on the C
     code and passes now. `host-tested`, `needs-hardware`. rc1 still has the fault.
     Also, the link quality no longer sticks at 0 after 18 hours.
+16. **The backpack code differs in three rare cases.** A command without its data
+    is ignored, or the missing bytes count as 0; the C code took what was left
+    from an earlier packet. Two answers in a row are both kept; the C code kept
+    the second one twice. Waiting for an answer no longer depends on the clock,
+    which the radio can set. `host-tested`, `needs-hardware`.
+    One old risk is still there: the watchdog switches the backpack off from the
+    main thread and waits for its reader. If the radio changes the channel at
+    that moment, both wait for each other. That can happen once in a flight at
+    most, and only when the backpack does not answer.

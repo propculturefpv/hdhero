@@ -18,7 +18,7 @@ struct Running {
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
 
 #[no_mangle]
-extern "C" fn enable_esp32() {
+pub extern "C" fn enable_esp32() {
     let mut running = RUNNING.lock().unwrap();
     if running.is_some() {
         return;
@@ -43,7 +43,7 @@ extern "C" fn enable_esp32() {
 }
 
 #[no_mangle]
-extern "C" fn disable_esp32() {
+pub extern "C" fn disable_esp32() {
     // The reader may be in a handler that wants to call these functions, so do
     // not hold the lock while it finishes.
     let Some(Running { fd, stop, reader }) = RUNNING.lock().unwrap().take() else { return };

@@ -13,15 +13,20 @@ use crate::ffi::{self, camera_video_t, osd_resolution_t, video_resolution_t};
 use crate::shared::Shared;
 use crate::util::time_s;
 
-const ROWS: usize = ffi::HD_VMAX as usize;
-const COLUMNS: usize = ffi::HD_HMAX as usize;
+pub const ROWS: usize = ffi::HD_VMAX as usize;
+pub const COLUMNS: usize = ffi::HD_HMAX as usize;
 const SPACE: u16 = b' ' as u16;
 const SPACES: [u16; COLUMNS] = [SPACE; COLUMNS];
+
+/// Rows of characters. Font page and code: 0 to 511.
+pub type Cells = [[u16; COLUMNS]; ROWS];
+pub const NO_CELLS: Cells = [SPACES; ROWS];
+
 const STATE: u8 = 0xff;
 
-/// The characters on the screen. Font page and code: 0 to 511.
+/// The characters on the screen.
 #[no_mangle]
-static fc_osd: Shared<[[u16; COLUMNS]; ROWS]> = Shared::new([[0; COLUMNS]; ROWS]);
+static fc_osd: Shared<Cells> = Shared::new([[0; COLUMNS]; ROWS]);
 #[no_mangle]
 static osd_resolution: Shared<osd_resolution_t> = Shared::new(ffi::SD_3016);
 /// The name of the flight controller firmware, which selects the font.
@@ -362,7 +367,7 @@ extern "C" fn lqStatistics() {
 
 #[no_mangle]
 extern "C" fn clear_screen() {
-    fc_osd.set([SPACES; ROWS]);
+    fc_osd.set(NO_CELLS);
 }
 
 #[no_mangle]

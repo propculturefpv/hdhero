@@ -17006,67 +17006,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn dvr_clear_race_label();
 }
-pub const MSP_IDLE: mspState_e = 0;
-pub const MSP_HEADER_START: mspState_e = 1;
-pub const MSP_HEADER_X: mspState_e = 2;
-pub const MSP_HEADER_V2_NATIVE: mspState_e = 3;
-pub const MSP_PAYLOAD_V2_NATIVE: mspState_e = 4;
-pub const MSP_CHECKSUM_V2_NATIVE: mspState_e = 5;
-pub const MSP_COMMAND_RECEIVED: mspState_e = 6;
-pub type mspState_e = ::core::ffi::c_uint;
 pub const MSP_PACKET_UNKNOWN: mspPacketType_e = 33;
 pub const MSP_PACKET_COMMAND: mspPacketType_e = 60;
 pub const MSP_PACKET_RESPONSE: mspPacketType_e = 62;
 pub type mspPacketType_e = ::core::ffi::c_uint;
-#[repr(C, packed)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct mspHeaderV2_t {
-    pub flags: u8,
-    pub function: u16,
-    pub payload_size: u16,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of mspHeaderV2_t"][::core::mem::size_of::<mspHeaderV2_t>() - 5usize];
-    ["Alignment of mspHeaderV2_t"][::core::mem::align_of::<mspHeaderV2_t>() - 1usize];
-    ["Offset of field: mspHeaderV2_t::flags"][::core::mem::offset_of!(mspHeaderV2_t, flags) - 0usize];
-    ["Offset of field: mspHeaderV2_t::function"][::core::mem::offset_of!(mspHeaderV2_t, function) - 1usize];
-    ["Offset of field: mspHeaderV2_t::payload_size"][::core::mem::offset_of!(mspHeaderV2_t, payload_size) - 3usize];
-};
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct mspPacket_t {
-    pub type_: mspPacketType_e,
-    pub flags: u8,
-    pub function: u16,
-    pub payload_size: u16,
-    pub payload: [u8; 64usize],
-    pub payload_offset: u16,
-    pub read_error: bool,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of mspPacket_t"][::core::mem::size_of::<mspPacket_t>() - 80usize];
-    ["Alignment of mspPacket_t"][::core::mem::align_of::<mspPacket_t>() - 4usize];
-    ["Offset of field: mspPacket_t::type_"][::core::mem::offset_of!(mspPacket_t, type_) - 0usize];
-    ["Offset of field: mspPacket_t::flags"][::core::mem::offset_of!(mspPacket_t, flags) - 4usize];
-    ["Offset of field: mspPacket_t::function"][::core::mem::offset_of!(mspPacket_t, function) - 6usize];
-    ["Offset of field: mspPacket_t::payload_size"][::core::mem::offset_of!(mspPacket_t, payload_size) - 8usize];
-    ["Offset of field: mspPacket_t::payload"][::core::mem::offset_of!(mspPacket_t, payload) - 10usize];
-    ["Offset of field: mspPacket_t::payload_offset"][::core::mem::offset_of!(mspPacket_t, payload_offset) - 74usize];
-    ["Offset of field: mspPacket_t::read_error"][::core::mem::offset_of!(mspPacket_t, read_error) - 76usize];
-};
-impl Default for mspPacket_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
 pub const AWAIT_SUCCESS: mspAwaitResposne_e = 0;
 pub const AWAIT_TIMEDOUT: mspAwaitResposne_e = 1;
 pub const AWAIT_FAILED: mspAwaitResposne_e = 2;

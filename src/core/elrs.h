@@ -11,28 +11,10 @@ extern "C" {
 #include "core/msp_displayport.h"
 
 typedef enum {
-    MSP_IDLE,
-    MSP_HEADER_START,
-    MSP_HEADER_X,
-
-    MSP_HEADER_V2_NATIVE,
-    MSP_PAYLOAD_V2_NATIVE,
-    MSP_CHECKSUM_V2_NATIVE,
-
-    MSP_COMMAND_RECEIVED
-} mspState_e;
-
-typedef enum {
     MSP_PACKET_UNKNOWN = '!',
     MSP_PACKET_COMMAND = '<',
     MSP_PACKET_RESPONSE = '>'
 } mspPacketType_e;
-
-typedef struct __attribute__((packed)) {
-    uint8_t flags;
-    uint16_t function;
-    uint16_t payload_size;
-} mspHeaderV2_t;
 
 #define MSP_GET_BAND_CHAN  0x0300
 #define MSP_SET_BAND_CHAN  0x0301
@@ -56,16 +38,6 @@ typedef struct __attribute__((packed)) {
 #define MSP_SET_PTR        0x0383 // goggles to backpack
 
 #define MSP_PORT_INBUF_SIZE 64
-
-typedef struct {
-    mspPacketType_e type;
-    uint8_t flags;
-    uint16_t function;
-    uint16_t payload_size;
-    uint8_t payload[MSP_PORT_INBUF_SIZE];
-    uint16_t payload_offset;
-    bool read_error;
-} mspPacket_t;
 
 typedef enum {
     AWAIT_SUCCESS = 0,

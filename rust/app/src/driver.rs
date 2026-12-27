@@ -3,7 +3,7 @@
 pub mod beep;
 pub mod dm5680;
 pub mod dm6302;
-mod esp32;
+pub mod esp32;
 pub mod fans;
 #[cfg(not(feature = "emulator"))]
 mod fbtools;
@@ -17,7 +17,7 @@ mod it66021;
 mod it66121;
 mod mcp3021;
 mod nct75;
-mod rtc;
+pub mod rtc;
 pub mod rtc6715;
 pub mod screen;
 pub mod tp2825;

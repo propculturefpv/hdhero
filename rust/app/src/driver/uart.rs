@@ -127,6 +127,11 @@ pub fn write_each(fd: c_int, data: &[u8]) {
     }
 }
 
+pub fn write(fd: c_int, data: &[u8]) {
+    // SAFETY: the buffer is valid. A bad descriptor is an error, no more.
+    unsafe { libc::write(fd, data.as_ptr().cast(), data.len()) };
+}
+
 #[no_mangle]
 unsafe extern "C" fn uart_read(fd: c_int, data: *mut u8, length: c_int) -> c_int {
     // SAFETY: the caller passes a buffer of this length.

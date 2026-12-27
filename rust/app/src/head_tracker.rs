@@ -305,7 +305,7 @@ extern "C" fn ht_set_maxangle(angle: c_int) {
 }
 
 #[no_mangle]
-extern "C" fn ht_set_center_position() {
+pub extern "C" fn ht_set_center_position() {
     TRACKER.lock().unwrap().set_center();
 }
 

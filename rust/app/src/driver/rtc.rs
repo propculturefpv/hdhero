@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Mutex;
 
 use crate::c::put;
-use crate::ffi::{self, g_setting, rtc_date};
+use crate::ffi::{g_setting, rtc_date};
 use crate::log::info;
 
 #[cfg(not(feature = "emulator"))]
@@ -65,7 +65,7 @@ fn now() -> rtc_date {
     date
 }
 
-fn set(date: &rtc_date) {
+pub fn set(date: &rtc_date) {
     if write(date) > 0 {
         HAS_BATTERY.store(true, Relaxed);
     }
@@ -158,7 +158,7 @@ unsafe fn save(setting: *mut c_int, key: &std::ffi::CStr, value: c_int) {
     unsafe {
         if *setting != value {
             *setting = value;
-            ffi::ini_putl(c"clock".as_ptr(), key.as_ptr(), value.into(), ffi::SETTING_INI.as_ptr().cast());
+            crate::settings::save(c"clock", key, value);
         }
     }
 }

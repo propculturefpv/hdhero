@@ -63,7 +63,8 @@ builds. The closed libraries, FFmpeg and LVGL stay C behind bindings.
   - [x] `src/driver`, for all three products.
         `host-tested`, `emulator-tested`, `needs-hardware`
   - [x] From `src/core`: battery, head tracker, spectrum, sleep, self test,
-        subtitles, ESP32 loader port, settings, OSD packets. All of `src/lang`. `host-tested`, `emulator-tested`, `needs-hardware`
+        subtitles, ESP32 loader port, settings, OSD packets,
+        ExpressLRS backpack. All of `src/lang`. `host-tested`, `emulator-tested`, `needs-hardware`
   - [ ] The rest of `src/core`, `src/player`, `src/ui`, `src/emulator`, `lib/log`
   - Stays C, because it is not ours: LVGL, FFmpeg, the closed libraries,
     `lib/esp-loader`, `lib/minIni`, and Bosch's driver in `src/bmi270`

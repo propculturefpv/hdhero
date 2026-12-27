@@ -23,4 +23,5 @@ sleep 0.3
 [ "$2" != killed ] || (sleep 4; kill -TERM "$(tr -d '\0' < /tmp/live.pid)") &
 LD_LIBRARY_PATH=/t/lib /app/rtspLive
 echo $? > /tmp/code
-sleep 60
+# run.sh still wants to ask how it went, and then stops the container.
+sleep 600

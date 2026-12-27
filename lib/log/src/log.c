@@ -89,6 +89,7 @@ static void *log_sync_thread(void *arg) {
         pthread_mutex_unlock(&file_mutex);
         sleep(1);
     }
+    return NULL;
 }
 
 /**

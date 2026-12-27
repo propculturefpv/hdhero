@@ -43,7 +43,7 @@ if [ -z "$VTX_BIN" ]; then
     fi
 fi
 
-if [ -e $VTX_BIN ]
+if [ -e "$VTX_BIN" ]
 then
 	echo "Flashing $VTX_BIN"
         gpio_export
@@ -53,10 +53,10 @@ then
 
         if [ ! -z "$value" ]
 	then
-                filesize=`ls -l $VTX_BIN | awk '{print $5}'`
+                filesize=`wc -c < "$VTX_BIN" | tr -d ' '`
                 mtd_debug erase /dev/mtd8 0 65536 > /dev/null
-		cp $VTX_BIN /tmp/
-		mtd_debug write /dev/mtd8 0 $filesize $VTX_BIN > /dev/null
+		cp "$VTX_BIN" /tmp/
+		mtd_debug write /dev/mtd8 0 $filesize "$VTX_BIN" > /dev/null
 		mtd_debug read /dev/mtd8 0 $filesize /tmp/HDZERO_TX_RB.bin > /dev/null
 		echo "all done"
 	else
@@ -66,7 +66,8 @@ then
 	gpio_clear_reset
 	sleep 1
         rmmod w25q128.ko
+	# The last line above is the result; rmmod's own status is not.
+	exit 0
 else
         echo "skip"
 fi
-

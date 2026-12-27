@@ -31,6 +31,7 @@
 #include "util/filesystem.h"
 #include "util/strings.h"
 #include "util/system.h"
+#include "util/update_monitor.h"
 
 enum {
     ROW_GOGGLE_CUR_VERSION = 0,
@@ -133,6 +134,7 @@ static fw_select_t *fw_select_current = &fw_select_vtx;
 
 static bool is_need_update_progress = false;
 static bool reboot_flag = false;
+static bool update_incomplete = false;
 static lv_obj_t *cur_ver_label;
 static int reset_all_settings_confirm = CONFIRMATION_UNCONFIRMED;
 static atomic_bool autoscan_filesystem = true; // was ATOMIC_VAR_INIT(true) — macro removed in C23 / modern GCC
@@ -226,45 +228,41 @@ static bool flash_elrs() {
     return ret;
 }
 
-static int flash_hdzero(const char *dst_path, const char *dst_file,
-                        const char *src_path, const char *src_file,
-                        const char *update_script, bool is_zipped) {
-    uint8_t ret = 2;
-    char cmd_buff[1024] = {0};
+static update_result_t flash_hdzero(const char *dst_path, const char *dst_file,
+                                    const char *src_path, const char *src_file,
+                                    const char *update_script, bool is_zipped) {
+    char command[1024];
+    char src[512];
+    char dst[512];
+
+    snprintf(src, sizeof(src), "%s/%s", src_path, src_file);
+    snprintf(dst, sizeof(dst), "%s/%s", dst_path, dst_file);
 
     // Flush working directory
-    snprintf(cmd_buff,
-             sizeof(cmd_buff),
-             "rm -rf %s && mkdir -p %s",
-             dst_path, dst_path);
+    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dst_path, dst_path);
+    if (system_exec(command) != 0)
+        return UPDATE_FAILED;
 
-    if (0 == system_exec(cmd_buff)) {
-        // Extract or copy files to working directory
-        if (is_zipped) {
-            snprintf(cmd_buff, sizeof(cmd_buff),
-                     "unzip %s/%s -d %s",
-                     src_path, src_file, dst_path);
-        } else {
-            snprintf(cmd_buff, sizeof(cmd_buff),
-                     "cp -a %s/%s %s/%s",
-                     src_path, src_file,
-                     dst_path, dst_file);
-        }
-        // Now begin flashing
-        if (0 == system_exec(cmd_buff)) {
-            snprintf(cmd_buff, sizeof(cmd_buff),
-                     "%s %s/%s",
-                     update_script, dst_path, dst_file);
-            ret = command_monitor(cmd_buff);
-        }
-    }
+    // Extract or copy files to working directory. File names come from the SD
+    // card, so they are always quoted.
+    snprintf(command, sizeof(command), is_zipped ? "unzip" : "cp -a");
+    if (update_command_append(command, sizeof(command), src) != 0)
+        return UPDATE_FAILED;
+    if (is_zipped)
+        strncat(command, " -d", sizeof(command) - strlen(command) - 1);
+    if (update_command_append(command, sizeof(command), is_zipped ? dst_path : dst) != 0 ||
+        system_exec(command) != 0)
+        return UPDATE_FAILED;
 
-    return ret;
+    // Now begin flashing
+    snprintf(command, sizeof(command), "%s", update_script);
+    if (update_command_append(command, sizeof(command), dst) != 0)
+        return UPDATE_FAILED;
+    return update_monitor_run(command);
 }
 
 static void flash_vtx() {
-    uint8_t ret = 2;
-    char cmd_buff[1024] = {0};
+    update_result_t ret;
     char buf[128];
 
     lv_obj_clear_flag(bar_vtx, LV_OBJ_FLAG_HIDDEN);
@@ -281,7 +279,7 @@ static void flash_vtx() {
                        fw_select_vtx.zipped);
     is_need_update_progress = false;
 
-    if (ret == 1) {
+    if (ret == UPDATE_DONE) {
         if (fs_compare_files("/tmp/HDZERO_TX.bin", "/tmp/HDZERO_TX_RB.bin")) {
             snprintf(buf, sizeof(buf), "#00FF00 %s#", _lang("SUCCESS"));
             lv_label_set_text(btn_vtx, buf);
@@ -289,7 +287,7 @@ static void flash_vtx() {
             snprintf(buf, sizeof(buf), "#FF0000 %s#", _lang("Verification failed, try it again"));
             lv_label_set_text(btn_vtx, buf);
         }
-    } else if (ret == 2) {
+    } else if (ret == UPDATE_NOT_FOUND) {
         snprintf(buf, sizeof(buf), "#FFFF00 %s.#", _lang("No firmware found"));
         lv_label_set_text(btn_vtx, buf);
     } else {
@@ -308,9 +306,16 @@ static void flash_vtx() {
     lv_obj_add_flag(bar_vtx, LV_OBJ_FLAG_HIDDEN);
 }
 
+// Part of the flash holds the new firmware and part does not, so the goggles
+// may not start again. Stays on the page until an update succeeds.
+static void show_update_incomplete(void) {
+    char buf[128];
+    snprintf(buf, sizeof(buf), "#FF0000 %s. %s!# %s.", _lang("FAILED"), _lang("DO NOT POWER OFF"), _lang("Try again"));
+    lv_label_set_text(btn_goggle, buf);
+}
+
 static void flash_goggle() {
-    uint8_t ret = 0;
-    char cmd_buff[1024] = {0};
+    update_result_t ret;
     char buf[128];
 
     lv_obj_clear_flag(bar_goggle, LV_OBJ_FLAG_HIDDEN);
@@ -334,9 +339,10 @@ static void flash_goggle() {
                        shell_path,
                        fw_select_goggle.zipped);
     is_need_update_progress = false;
+    update_incomplete = ret == UPDATE_INCOMPLETE;
 
     lv_obj_add_flag(bar_goggle, LV_OBJ_FLAG_HIDDEN);
-    if (ret == 1) {
+    if (ret == UPDATE_DONE) {
         lv_obj_clear_flag(msgbox_update_complete, LV_OBJ_FLAG_HIDDEN);
         lv_timer_handler();
         app_state_push(APP_STATE_USER_INPUT_DISABLED);
@@ -347,14 +353,16 @@ static void flash_goggle() {
         beep();
         reboot_flag = true;
         lv_timer_handler();
-    } else if (ret == 2) {
+    } else if (ret == UPDATE_NOT_FOUND) {
         snprintf(buf, sizeof(buf), "#FFFF00 %s.#", _lang("No firmware found"));
         lv_label_set_text(btn_goggle, buf);
-    } else if (ret == 3) {
+    } else if (ret == UPDATE_AMBIGUOUS) {
         snprintf(buf, sizeof(buf), "#FFFF00 %s. %s.#", _lang("Multiple versions been found"), _lang("Keep only one"));
         lv_label_set_text(btn_goggle, buf);
+    } else if (ret == UPDATE_INCOMPLETE) {
+        show_update_incomplete();
     } else {
-        snprintf(buf, sizeof(buf), "#FF0000 %s#", _lang("FAILED"));
+        snprintf(buf, sizeof(buf), "#FF0000 %s.# %s.", _lang("FAILED"), _lang("Nothing was changed"));
         lv_label_set_text(btn_goggle, buf);
     }
     lv_obj_add_flag(bar_goggle, LV_OBJ_FLAG_HIDDEN);
@@ -797,40 +805,6 @@ static void page_version_on_update(uint32_t delta_ms) {
     }
 }
 
-uint8_t command_monitor(char *cmd) {
-    FILE *stream;
-    char buf[128];
-    uint8_t ret;
-
-    stream = popen(cmd, "r");
-    if (!stream)
-        return 0;
-
-    LOGI("---%s---", cmd);
-    ret = 0;
-    // Read the script's output a line at a time. fgets always
-    // NUL-terminates and never splits a status token across reads, so the
-    // final "all done" is detected reliably. The old fixed-size fread()
-    // chopped output into 128-byte chunks and could straddle "all done"
-    // across a boundary, reporting FAILED on a successful update.
-    while (fgets(buf, sizeof(buf), stream)) {
-        LOGI("%s", buf);
-        if (strstr(buf, "all done")) {
-            ret = 1;
-            break;
-        } else if (strstr(buf, "skip")) {
-            ret = 2;
-            break;
-        } else if (strstr(buf, "repeat")) {
-            ret = 3;
-            break;
-        }
-    }
-    pclose(stream);
-    LOGI("");
-    return ret;
-}
-
 static void elrs_version_timer(struct _lv_timer_t *timer) {
     char label[80];
     uint8_t version[32] = {0};
@@ -988,7 +962,9 @@ void version_update_title() {
         lv_label_set_text(btn_vtx, buf);
     }
 
-    if (!reboot_flag) {
+    if (update_incomplete) {
+        show_update_incomplete();
+    } else if (!reboot_flag) {
         snprintf(buf, sizeof(buf), "%s %s", _lang("Update"), _lang("Goggle"));
         lv_label_set_text(btn_goggle, buf);
     }
@@ -997,38 +973,6 @@ void version_update_title() {
         snprintf(buf, sizeof(buf), "%s ESP32", _lang("Update"));
         lv_label_set_text(btn_esp, buf);
     }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-// for progress info
-static int get_progress_info(int *v0, int *v1, int *v2) {
-    FILE *stream;
-    char buf[128];
-    memset(buf, '\0', sizeof(buf));
-    stream = popen("/mnt/app/script/get_progress_info.sh", "r");
-    fread(buf, sizeof(char), sizeof(buf), stream);
-    pclose(stream);
-
-    char *pos0 = strchr(buf, 0xa);
-    char *pos1 = pos0 ? strchr(pos0 + 1, 0xa) : NULL;
-    char buf_v0[10];
-    char buf_v1[10];
-    char buf_v2[10];
-    memset(buf_v0, '\0', sizeof(buf_v0));
-    memset(buf_v1, '\0', sizeof(buf_v1));
-    memset(buf_v2, '\0', sizeof(buf_v2));
-    memcpy(buf_v0, buf, pos0 - buf);
-    if (pos1) {
-        memcpy(buf_v1, pos0 + 1, pos1 - (pos0 + 1));
-        memcpy(buf_v2, pos1 + 1, strlen(buf) - (pos1 - buf - 1));
-    } else {
-        memcpy(buf_v1, pos0 + 1, strlen(buf) - (pos0 - buf - 1));
-    }
-
-    *v0 = atoi(buf_v0);
-    *v1 = atoi(buf_v1);
-    *v2 = pos1 ? atoi(buf_v2) : 0;
-    return 0;
 }
 
 // This thread calls process_bar_update()/lv_timer_handler() below without
@@ -1046,9 +990,7 @@ static int get_progress_info(int *v0, int *v1, int *v2) {
 void *thread_version(void *ptr) {
     int count = 0;
     int sec = 0;
-    int v0 = 0;
-    int v1 = 0;
-    int v2 = 0;
+    update_progress_t progress;
     bool is_step1 = false;
     bool is_step2 = false;
     int step1_start_sec = 0;
@@ -1057,7 +999,12 @@ void *thread_version(void *ptr) {
     int percentage = 0;
     for (;;) {
         if (is_need_update_progress) {
-            get_progress_info(&v0, &v1, &v2);
+            // Read the files here rather than through a script: the partition
+            // holding our scripts is erased while this runs.
+            update_progress_read("/tmp", &progress);
+            const int v0 = progress.vtx;
+            const int v1 = progress.goggle;
+            const int v2 = progress.seconds;
             if (v1 == 0) {
                 percentage = 0;
             } else if (v1 == 1 || v1 == 6) {
@@ -1102,6 +1049,10 @@ void *thread_version(void *ptr) {
 
             process_bar_update(v0, percentage);
             lv_timer_handler();
+        } else {
+            // A failed update never reaches 100. Start the next one from zero.
+            is_step1 = false;
+            is_step2 = false;
         }
 
         if (count >= 10) {

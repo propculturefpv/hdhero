@@ -32,7 +32,6 @@ void version_update_title();
 int generate_current_version(sys_version_t *sys_ver);
 
 void *thread_version(void *ptr);
-uint8_t command_monitor(char *cmd);
 
 #ifdef __cplusplus
 }

@@ -1,5 +1,6 @@
 #include "sleep_mode.h"
 
+#include "core/spectrum.h"
 #include "core/app_state.h"
 #include "core/common.hh"
 #include "core/dvr.h"
@@ -30,6 +31,9 @@ static void sleep_after_dvr(uintptr_t unused) {
 void go_sleep() {
     if (dvr_defer_transition(sleep_after_dvr, 0)) return;
     LOGI("Entering sleep mode");
+#if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
+    spectrum_stop();
+#endif
     previousState = g_app_state;
     app_state_push(APP_STATE_SLEEP);
 

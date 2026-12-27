@@ -94,6 +94,8 @@ void screen_vtmg_invalidate(void) {}
 static void analog_init(bool power, bool audio) {}
 rtc6715_t rtc6715 = {.init = analog_init};
 uint8_t hdzero_effective_bw(void) { return 0; }
+static int sweep_stops;
+void spectrum_stop(void) { sweep_stops++; }
 void scan_core_notify_analog_powered_off(void) {}
 int DM6302_init(uint8_t freq, uint8_t bw) { return rf_init_error; }
 void DM6302_SetChannel(uint8_t band, uint8_t channel) { channel_tunes++; }
@@ -126,6 +128,12 @@ screen_t screen = {
 };
 
 int main(void) {
+#if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
+    // The radio can switch to video from the Spectrum page.
+    sweep_stops = 0;
+    app_switch_to_hdzero(true);
+    assert(sweep_stops == 1);
+#endif
     hw_stat_init();
     assert(pthread_mutex_lock(&hardware_mutex) == 0);
     alarm(5); // Readback must not wait on the mode-change lock.

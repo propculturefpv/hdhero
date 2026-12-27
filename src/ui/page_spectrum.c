@@ -65,7 +65,6 @@ static lv_obj_t *readout_label;
 static lv_coord_t live_points[SPECTRUM_MAX_BINS];
 static lv_coord_t peak_points[SPECTRUM_MAX_BINS];
 
-static bool page_active = false;
 static uint32_t last_refresh_ms = 0;
 static int range_sel = RANGE_5G8;
 static int step_sel = 0;
@@ -293,13 +292,11 @@ static void on_enter(void) {
     // Take the receiver: on Goggle 2 this is the same tuner feeding the analog
     // picture, so anything showing behind the menu will break up while sweeping.
     rtc6715.init(1, 0);
-    page_active = true;
     last_refresh_ms = time_ms();
     restart_sweep();
 }
 
 static void on_exit(void) {
-    page_active = false;
     spectrum_stop();
     rtc6715.init(0, 0);
     scan_core_notify_analog_powered_off();
@@ -308,7 +305,7 @@ static void on_exit(void) {
 static void on_update(uint32_t delta_ms) {
     (void)delta_ms;
 
-    if (!page_active) {
+    if (!spectrum_is_running()) {
         return;
     }
 

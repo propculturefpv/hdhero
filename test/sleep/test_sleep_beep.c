@@ -24,6 +24,8 @@ fan_speed_t fan_speed;
 static void rx_init(bool power_on, bool audio_on) {}
 rtc6715_t rtc6715 = {.init = rx_init};
 void app_state_push(app_state_t state) { g_app_state = state; }
+static int sweep_stops;
+void spectrum_stop(void) { sweep_stops++; }
 void app_switch_to_menu() {}
 void app_exit_menu() {}
 void submenu_exit() {}
@@ -90,6 +92,14 @@ int main(void) {
     // Asleep again, the interval starts over rather than running on from before.
     now_ms += 12345;
     check_beeps(5, SLEEP_BEEP_INTERVAL_MS - 5, 0, "a second sleep, just short of one interval");
+
+    // Sleep can be entered from the Spectrum page.
+    sweep_stops = 0;
+    go_sleep();
+    if (sweep_stops != 1) {
+        fprintf(stderr, "FAIL: the spectrum sweep runs on while asleep\n");
+        failures++;
+    }
 
     if (failures)
         return 1;

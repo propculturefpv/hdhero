@@ -15,6 +15,7 @@
 #include "driver/hardware.h"
 #include "driver/it66121.h"
 #include "driver/rtc6715.h"
+#include "core/spectrum.h"
 #include "driver/screen.h"
 #include "ui/page_common.h"
 #include "ui/page_imagesettings.h"
@@ -78,6 +79,14 @@ void app_switch_to_menu() {
     dvr_stop_live();
 }
 
+// The radio can switch to video from any page without leaving the page first, so
+// the Spectrum page may still be sweeping the receiver.
+static void release_tuner(void) {
+#if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
+    spectrum_stop();
+#endif
+}
+
 static void exit_menu_after_dvr(uintptr_t unused) { (void)unused; app_exit_menu(); }
 static void analog_after_dvr(uintptr_t av) { app_switch_to_analog((bool)av); }
 static void hdmi_after_dvr(uintptr_t unused) { (void)unused; app_switch_to_hdmi_in(); }
@@ -96,6 +105,7 @@ void app_exit_menu() {
 }
 
 void app_switch_to_analog(bool is_av_in) {
+    release_tuner();
     if (dvr_defer_transition(analog_after_dvr, is_av_in)) return;
     bool use_internal = !is_av_in;
 #if defined(HDZGOGGLE2)
@@ -153,6 +163,7 @@ void app_switch_to_analog(bool is_av_in) {
 }
 
 void app_switch_to_hdmi_in() {
+    release_tuner();
     if (dvr_defer_transition(hdmi_after_dvr, 0)) return;
 #if defined(HDZGOGGLE2)
     goggle2_set_analog_video_active(false);
@@ -194,6 +205,7 @@ void app_switch_to_hdmi_in() {
 //    true = load from g_settings
 //    false = user selected from auto scan page
 void app_switch_to_hdzero(bool is_default) {
+    release_tuner();
     if (dvr_defer_transition(hdz_after_dvr, is_default)) return;
     int ch;
 

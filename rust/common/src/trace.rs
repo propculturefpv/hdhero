@@ -19,7 +19,7 @@ const QUEUE: usize = 64;
 const TEXT: usize = 479;
 
 struct Record {
-    when: libc::time_t,
+    when: i64,
     generation: u32,
     text: String,
 }

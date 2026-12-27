@@ -50,11 +50,8 @@ pub fn write(level: Level, file: &str, line: u32, message: Arguments) {
     };
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
     let file = file.rsplit('/').next().unwrap_or(file);
-    let text = format!(
-        "{}.{:03} [{name}][{file}:{line}] {message}\r\n",
-        utc(now.as_secs() as libc::time_t),
-        now.subsec_millis()
-    );
+    let text =
+        format!("{}.{:03} [{name}][{file}:{line}] {message}\r\n", utc(now.as_secs() as i64), now.subsec_millis());
     let mut buffer = BUFFER.lock().unwrap();
     if buffer.text.len() + text.len() > CAPACITY {
         buffer.dropped += buffer.text.len();
@@ -77,11 +74,11 @@ pub fn flush() {
     let _ = out.flush();
 }
 
-fn utc(seconds: libc::time_t) -> String {
+fn utc(seconds: i64) -> String {
     let mut tm = std::mem::MaybeUninit::<libc::tm>::zeroed();
     // SAFETY: both pointers are valid; a failed call leaves zeros behind.
     let tm = unsafe {
-        libc::gmtime_r(&seconds, tm.as_mut_ptr());
+        libc::gmtime_r(&(seconds as _), tm.as_mut_ptr());
         tm.assume_init()
     };
     format!(

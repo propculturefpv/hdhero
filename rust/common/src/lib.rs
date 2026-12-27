@@ -1,5 +1,5 @@
-//! What the HD Hero programs share. The message layouts and file formats here
-//! are also spoken by the C app (`lib/log`, `src/record/appmsg.h` before this).
+//! What the HD Hero programs share. The C app still speaks the same message
+//! layouts and file formats (`lib/log`, `lib/minIni`).
 
 pub mod control;
 pub mod gogglemsg;

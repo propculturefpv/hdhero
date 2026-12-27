@@ -17,11 +17,11 @@ impl LocalTime {
         Self::at(now())
     }
 
-    pub fn at(seconds: libc::time_t) -> Self {
+    pub fn at(seconds: i64) -> Self {
         let mut tm = MaybeUninit::<libc::tm>::zeroed();
         // SAFETY: both pointers are valid; a failed call leaves zeros behind.
         let tm = unsafe {
-            libc::localtime_r(&seconds, tm.as_mut_ptr());
+            libc::localtime_r(&(seconds as _), tm.as_mut_ptr());
             tm.assume_init()
         };
         Self {
@@ -45,10 +45,10 @@ impl LocalTime {
     }
 }
 
-/// Seconds since 1970, as the C library counts them.
-pub fn now() -> libc::time_t {
+/// Seconds since 1970.
+pub fn now() -> i64 {
     // SAFETY: a null pointer asks for the return value only.
-    unsafe { libc::time(std::ptr::null_mut()) }
+    unsafe { libc::time(std::ptr::null_mut()) as i64 }
 }
 
 /// Milliseconds since boot. Wraps after 49 days, so only subtract

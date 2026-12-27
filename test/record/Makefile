@@ -4,7 +4,7 @@ CFLAGS ?= -std=gnu11 -Wall -Wextra -Wno-unused-parameter
 
 .PHONY: all run clean
 
-all: test_avshare_reset test_dvr_naming
+all: test_write_health test_avshare_reset test_dvr_naming test_dvr_restart
 
 test_dvr_trace: test_dvr_trace.c ../../lib/log/src/dvr_trace.c ../../lib/log/include/log/dvr_trace.h
 	$(CC) $(CFLAGS) -DDVR_TRACE_PATH='"dvr-trace-fifo"' -I../../lib/log/include test_dvr_trace.c ../../lib/log/src/dvr_trace.c -pthread -o $@
@@ -35,9 +35,17 @@ endif
 test_dvr_naming: test_dvr_naming.c ../../src/core/dvr.c ../../src/driver/rtc.h ../../lib/log/src/dvr_trace.c ../../lib/log/src/record_control.c
 	$(CC) $(CFLAGS) $(NAMING_CPPFLAGS) $(NAMING_CFLAGS) $< ../../lib/log/src/dvr_trace.c ../../lib/log/src/record_control.c $(NAMING_LDFLAGS) -pthread -o $@
 
+test_dvr_restart: test_dvr_restart.c ../../src/core/dvr.c ../../lib/log/src/dvr_trace.c ../../lib/log/src/record_control.c
+	$(CC) $(CFLAGS) $(NAMING_CPPFLAGS) $(NAMING_CFLAGS) $< ../../lib/log/src/dvr_trace.c ../../lib/log/src/record_control.c $(NAMING_LDFLAGS) -pthread -o $@
+
+test_write_health: test_write_health.c ../../src/record/write_health.h
+	$(CC) $(CFLAGS) $< -o $@
+
 run: all
+	./test_write_health
 	./test_avshare_reset
 	./test_dvr_naming
+	./test_dvr_restart
 
 clean:
-	rm -f test_avshare_reset test_dvr_naming test_dvr_trace test_record_control
+	rm -f test_write_health test_avshare_reset test_dvr_naming test_dvr_restart test_dvr_trace test_record_control

@@ -124,9 +124,9 @@ aww 0x050967c0 0x110e6100
 source /mnt/app//app/record/record-env.sh
 if [ -e /mnt/extsd/RECORD.log ]; then
 	rotate_console_log /mnt/extsd/RECORD.log
-	/mnt/app/app/record/record >> /mnt/extsd/RECORD.log 2>&1 &
+	/mnt/app/script/run_record.sh >> /mnt/extsd/RECORD.log 2>&1 &
 else
-	/mnt/app/app/record/record &
+	/mnt/app/script/run_record.sh &
 fi
 
 /mnt/app/script/sdstat_log_backup.sh

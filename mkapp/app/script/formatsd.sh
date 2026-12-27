@@ -110,7 +110,7 @@ if [ -e /tmp/resource ]; then
     rm -rf /tmp/resource
 fi
 
-/mnt/app/app/record/record &
+/mnt/app/script/run_record.sh &
 /mnt/app/app/record/sdstat &
 
 # Report last: the app keeps its card watcher paused until this file appears.

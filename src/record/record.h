@@ -10,6 +10,7 @@ extern "C" {
 #include "ffpack.h"
 #include "disk.h"
 #include "record_definitions.h"
+#include "write_health.h"
 
 typedef enum
 {
@@ -105,6 +106,9 @@ typedef struct
     uint32_t nbFramesLive;
     uint64_t ptsBaseLive;
     VencSpspps_t spspps;
+
+    WriteHealth_t writeHealth;
+    bool          writeFailed; //writes to the card keep failing
 } RecordContext_t;
 
 #ifdef __cplusplus

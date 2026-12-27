@@ -40,5 +40,5 @@ else
 fi
 sleep 1
 
-/mnt/app/app/record/record &
+/mnt/app/script/run_record.sh &
 /mnt/app/app/record/sdstat &

@@ -303,6 +303,19 @@ void record_stop(RecordContext_t *recCtx, bool fileError) {
     }
 }
 
+// Tell the app which file is being written. Renamed into place, so a reader
+// never sees half a name.
+static void record_publishClip(const char *path) {
+    FILE *file = fopen(NOW_RECORDING_FILE ".new", "w");
+    if (file == NULL) {
+        return;
+    }
+    fprintf(file, "%s", path);
+    if (fclose(file) == 0) {
+        rename(NOW_RECORDING_FILE ".new", NOW_RECORDING_FILE);
+    }
+}
+
 int record_start(RecordContext_t *recCtx) {
     if (recCtx->ff != NULL) {
         LOGD("recording ...");
@@ -435,6 +448,8 @@ int record_start(RecordContext_t *recCtx) {
     recCtx->ptsBaseDeltaV = 0;
     recCtx->fpsStatus.tickFps = recCtx->tickBegin;
     recCtx->fpsStatus.nbFrames = 0;
+    write_health_reset(&recCtx->writeHealth);
+    recCtx->writeFailed = false;
 
     // Add metadata to the program context
     // Note: ts container does not support date so this will only be visible when
@@ -473,11 +488,7 @@ int record_start(RecordContext_t *recCtx) {
     record_saveStatus(recCtx, REC_statusRun);
     recCtx->nbFileIndex++;
 
-    FILE *recording_file = fopen(NOW_RECORDING_FILE, "w");
-    if (recording_file) {
-        fprintf(recording_file, "%s", sFile);
-        fclose(recording_file);
-    }
+    record_publishClip(sFile);
 
     switch (recCtx->params.fileNaming) {
     case NAMING_CONTIGUOUS:
@@ -615,6 +626,7 @@ bool record_pack(RecordContext_t *recCtx) {
     vi2venc_requestIFrame(recCtx->vv);
 
     pthread_mutex_unlock(&recCtx->mutex);
+    record_publishClip(sFile);
 
     switch (recCtx->params.fileNaming) {
     case NAMING_CONTIGUOUS:
@@ -645,6 +657,13 @@ failed:
     recCtx->stateGo = REC_statStop;
     record_stop(recCtx, true);
     return true;
+}
+
+// Called with recCtx->mutex held, for each packet handed to the muxer.
+static void record_noteWrite(RecordContext_t *recCtx, bool ok) {
+    if (write_health_report(&recCtx->writeHealth, ok, get_tickCount())) {
+        recCtx->writeFailed = true; // record_run() stops the recording.
+    }
 }
 
 int vv_onFrame(void *vvPtr, uint8_t *frameData, int frameLen, VencFrameType_e frameType, uint64_t pts, void *context) {
@@ -690,10 +709,7 @@ int vv_onFrame(void *vvPtr, uint8_t *frameData, int frameLen, VencFrameType_e fr
     // LOGD("%llu, %llu", pts2, recCtx->ptsBase);
 
     ret = ffpack_input(ff, streamIndex, frameData, frameLen, frameType == FRAME_typeI, pts2);
-    if (ret == -5) {
-        /* I/O error, need to check disk immediately */
-        // record_checkDiskImmediately(recCtx);
-    }
+    record_noteWrite(recCtx, ret == 0);
     recCtx->nbFramesTotal++;
     recCtx->fpsStatus.nbFrames++;
 
@@ -772,10 +788,7 @@ int aa_onFrame(void *aaPtr, uint8_t *frameData, int frameLen, uint64_t pts, void
     // LOGD("len=%d, %llu, %llu", frameLen, pts2, recCtx->ptsBaseAudio);
 
     ret = ffpack_input(ff, streamIndex, frameData, frameLen, FRAME_typeI, pts2);
-    if (ret == -5) {
-        /* I/O error, need to check disk immediately */
-        // record_checkDiskImmediately(recCtx);
-    }
+    record_noteWrite(recCtx, ret == 0);
 
     recCtx->nbAudioFrames++;
 
@@ -827,9 +840,8 @@ static uint32_t record_rollingTargetMB(uint32_t lowMB) {
 
 /* Name of the clip the muxer currently has open, or "" when none is.
  *
- * Read from the muxer rather than from NOW_RECORDING_FILE: that file is written
- * once at record_start() and is not refreshed on a segment rollover, so after
- * the first rollover it names a clip that is finished and reclaimable. */
+ * Read from the muxer, which always has the truth, rather than from
+ * NOW_RECORDING_FILE, which is only written when it can be. */
 static void record_rollingCurrentClip(RecordContext_t *recCtx, char *out, size_t size) {
     out[0] = '\0';
 
@@ -930,6 +942,12 @@ void record_run(RecordContext_t *recCtx, RecordState_e stateGo) {
     } else if (recCtx->stateGoing == REC_statRun) {
         if (record_shouldStop(recCtx)) {
             record_stop(recCtx, false);
+        } else if (recCtx->writeFailed) {
+            // Stop for good: the app decides whether to try again, and tells the pilot.
+            LOGE("writes to the card keep failing");
+            rec_dbg_log("write failure, stopping");
+            recCtx->stateGo = REC_statStop;
+            record_stop(recCtx, true);
         } else {
             uint32_t tickNow = get_tickCount();
             if ((tickNow - recCtx->fpsStatus.tickFps) >= 1000) {

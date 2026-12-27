@@ -32,6 +32,7 @@
 #include "ui/page_scannow.h"
 #include "ui/page_sleep.h"
 #include "ui/page_source.h"
+#include "ui/page_spectrum.h"
 #include "ui/page_storage.h"
 #include "ui/page_version.h"
 #include "ui/page_wifi.h"
@@ -51,7 +52,7 @@ static lv_obj_t *root_page;
  * To contain all menu pages.
  */
 
-#define PAGE_PACK_MAX_NUM 20
+#define PAGE_PACK_MAX_NUM 24
 
 static page_pack_t *page_packs[PAGE_PACK_MAX_NUM];
 static size_t page_packs_count = 0;
@@ -340,6 +341,7 @@ void main_menu_init(void) {
     page_packs[page_packs_count++] = &pp_input;
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
     page_packs[page_packs_count++] = &pp_analog_rssi;
+    page_packs[page_packs_count++] = &pp_spectrum;
 #endif
     page_packs[page_packs_count++] = &pp_sleep;
 

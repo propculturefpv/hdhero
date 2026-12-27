@@ -19,7 +19,7 @@
 
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
 
-static void MM_Write(uint8_t addr, uint32_t dat) {
+static void MM_Write_ex(uint8_t addr, uint32_t dat, uint32_t settle_us) {
     uint8_t val;
 #if defined(HDZBOXPRO)
     // spi_addr
@@ -48,7 +48,11 @@ static void MM_Write(uint8_t addr, uint32_t dat) {
     // wrte cmd
     I2C_Write(ADDR_FPGA, 0xb0, 0x01);
 #endif
-    usleep(10000);
+    usleep(settle_us);
+}
+
+static void MM_Write(uint8_t addr, uint32_t dat) {
+    MM_Write_ex(addr, dat, 10000);
 }
 
 static void rtc6715_power(bool is_on) {
@@ -91,6 +95,24 @@ static void rtc6715_set_ch(int ch) {
     MM_Write(0x01, tab[ch]);
 
     LOGI("Set_RTC6715: %d", (uint16_t)ch);
+}
+
+uint32_t rtc6715_freq_to_reg(uint16_t freq_mhz) {
+    // The synthesiser mixes down to a 479MHz IF and its N/A divider pair works
+    // on half the LO frequency, so f_lo/2 = N * 32 + A with A in bits [6:0] and
+    // N in bits [12:7]. This is the same encoding the channel table above uses:
+    // 5865MHz -> (5865-479)/2 = 2693 -> N=84, A=5 -> 0x2a05, which is band A
+    // channel 1 in that table.
+    uint32_t f_lo = ((uint32_t)freq_mhz - 479) / 2;
+    return ((f_lo / 32) << 7) | (f_lo % 32);
+}
+
+void rtc6715_tune_prepare(void) {
+    MM_Write(0x00, 0x08);
+}
+
+void rtc6715_tune_fast(uint16_t freq_mhz, uint32_t settle_us) {
+    MM_Write_ex(0x01, rtc6715_freq_to_reg(freq_mhz), settle_us);
 }
 
 int rtc6715_get_rssi() {

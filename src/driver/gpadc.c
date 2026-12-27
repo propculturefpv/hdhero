@@ -2,9 +2,11 @@
 
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
 
+#include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #include <log/log.h>
@@ -67,8 +69,57 @@ int gpdac0_get() {
     fclose(file);
     return -1;
 }
+
+#define GPADC0_DATA_REG 0x05070080
+
+static volatile uint32_t *gpadc0_reg = NULL;
+
+int gpadc_fast_init(void) {
+#ifdef EMULATOR_BUILD
+    return -1;
+#else
+    if (gpadc0_reg != NULL) {
+        return 0;
+    }
+
+    int fd = open("/dev/mem", O_RDONLY | O_SYNC);
+    if (fd < 0) {
+        LOGI("gpadc: /dev/mem unavailable, using awr fallback");
+        return -1;
+    }
+
+    long page = sysconf(_SC_PAGESIZE);
+    if (page <= 0) {
+        page = 4096;
+    }
+    off_t base = GPADC0_DATA_REG & ~(off_t)(page - 1);
+
+    void *map = mmap(NULL, (size_t)page, PROT_READ, MAP_SHARED, fd, base);
+    close(fd);
+
+    if (map == MAP_FAILED) {
+        LOGI("gpadc: mmap failed, using awr fallback");
+        return -1;
+    }
+
+    gpadc0_reg = (volatile uint32_t *)((uint8_t *)map + (GPADC0_DATA_REG - base));
+    LOGI("gpadc: fast sampling enabled");
+    return 0;
+#endif
+}
+
+int gpdac0_get_fast(void) {
+    if (gpadc0_reg == NULL) {
+        return gpdac0_get();
+    }
+    // The converter is 12 bit; the same masking is implicit in the awr path
+    // because gpdac0_get()'s caller scales by 4096.
+    return (int)(*gpadc0_reg & 0xfff);
+}
 #else
 void gpadc_init() {}
 void gpadc_on(uint8_t is_on) {}
-int gpdac0_get() {}
+int gpdac0_get() { return -1; }
+int gpadc_fast_init(void) { return -1; }
+int gpdac0_get_fast(void) { return -1; }
 #endif

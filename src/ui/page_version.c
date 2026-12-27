@@ -458,6 +458,9 @@ static int page_version_get_latest_fw_files(fw_select_t *fw_select, const char *
             fw_select->ready = true;
         }
     }
+    // The file picked before may be gone.
+    if (fw_select->which >= fw_select->count)
+        fw_select->which = 0;
 
     return fw_select->count;
 }
@@ -522,6 +525,8 @@ static void page_version_fw_select_populate(fw_select_t *fw_select) {
         for (int i = 0; i < fw_select->count; ++i) {
             int len = strlen(fw_select->files[i]);
             max_line_length = len > max_line_length ? len : max_line_length;
+            if (written + len + 2 > (int)sizeof(buffer))
+                break;
             written += snprintf(&buffer[written], sizeof(buffer) - written, "%s\n", fw_select->files[i]);
         }
         buffer[written - 1] = '\0';

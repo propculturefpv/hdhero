@@ -115,8 +115,13 @@ impl Trace {
         line += &format!("{stamp} {}\n", record.text);
         // Open for each record, so that an old descriptor cannot pin a card
         // that was taken out. Never sync: this is not recording data.
-        let result =
-            OpenOptions::new().append(true).create(true).open(path).and_then(|mut f| f.write_all(line.as_bytes()));
+        let result = OpenOptions::new().append(true).create(true).open(path).and_then(|mut file| {
+            // Opening can take long, and logging may be off by now.
+            if record.generation != self.generation.load(SeqCst) {
+                return Ok(());
+            }
+            file.write_all(line.as_bytes())
+        });
         if record.generation != self.generation.load(SeqCst) {
             return;
         }
@@ -194,5 +199,63 @@ mod tests {
             std::thread::sleep(Duration::from_millis(5));
         }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A card that hangs: opening a pipe that nobody reads never returns.
+    #[test]
+    fn a_stuck_card_never_stops_the_caller() {
+        let dir = std::env::temp_dir().join(format!("trace-stuck-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("pipe");
+        let name = std::ffi::CString::new(path.to_str().unwrap()).unwrap();
+        // SAFETY: a C string.
+        assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
+        let trace = Arc::new(Trace::default());
+        trace.start(path.clone());
+        trace.start(path.clone()); // Once is enough.
+        trace.set_enabled(true);
+        // The caller drops a record rather than wait for a busy lock.
+        while trace.queue.lock().unwrap().is_empty() {
+            trace.write("app", format_args!("stale"));
+        }
+        while !trace.queue.lock().unwrap().is_empty() {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        std::thread::sleep(Duration::from_millis(50)); // Now the worker is stuck.
+        let before = trace.dropped.load(SeqCst);
+        let began = std::time::Instant::now();
+        for i in 0..1024 {
+            trace.write("app", format_args!("queued {i}"));
+        }
+        assert!(began.elapsed() < Duration::from_secs(1));
+        assert_eq!(trace.queue.lock().unwrap().len(), QUEUE);
+        assert_eq!(trace.dropped.load(SeqCst) - before, 1024 - QUEUE as u32);
+        assert_eq!(trace.written.load(SeqCst), 0);
+        trace.set_enabled(false);
+        trace.write("app", format_args!("disabled"));
+        assert!(!trace.enabled() && trace.queue.lock().unwrap().is_empty());
+        trace.set_enabled(true);
+        trace.write("app", format_args!("first"));
+
+        let mut reader = std::io::BufReader::new(std::fs::File::open(&path).unwrap());
+        let mut read = || {
+            let mut line = String::new();
+            // Between two records nobody has the pipe open.
+            while std::io::BufRead::read_line(&mut reader, &mut line).unwrap() == 0 {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            line
+        };
+        // The stale record is not written, though its file was being opened.
+        let lines = [read(), read()];
+        assert!(lines[0].contains(" [trace] dropped=") && lines[1].ends_with(" [app] first\n"), "{lines:?}");
+        while trace.written.load(SeqCst) == 0 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert_eq!(trace.written.load(SeqCst), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+        trace.set_enabled(false);
+        trace.write("app", format_args!("no file for this"));
+        assert!(!path.exists());
     }
 }

@@ -338,7 +338,7 @@ static void flash_goggle() {
                        shell_path,
                        fw_select_goggle.zipped);
     is_need_update_progress = false;
-    update_incomplete = ret == UPDATE_INCOMPLETE;
+    update_incomplete = update_still_incomplete(update_incomplete, ret);
 
     lv_obj_add_flag(bar_goggle, LV_OBJ_FLAG_HIDDEN);
     if (ret == UPDATE_DONE) {
@@ -352,14 +352,14 @@ static void flash_goggle() {
         beep();
         reboot_flag = true;
         lv_timer_handler();
+    } else if (update_incomplete) {
+        show_update_incomplete();
     } else if (ret == UPDATE_NOT_FOUND) {
         snprintf(buf, sizeof(buf), "#FFFF00 %s.#", _lang("No firmware found"));
         lv_label_set_text(btn_goggle, buf);
     } else if (ret == UPDATE_AMBIGUOUS) {
         snprintf(buf, sizeof(buf), "#FFFF00 %s. %s.#", _lang("Multiple versions been found"), _lang("Keep only one"));
         lv_label_set_text(btn_goggle, buf);
-    } else if (ret == UPDATE_INCOMPLETE) {
-        show_update_incomplete();
     } else {
         snprintf(buf, sizeof(buf), "#FF0000 %s.# %s.", _lang("FAILED"), _lang("Nothing was changed"));
         lv_label_set_text(btn_goggle, buf);

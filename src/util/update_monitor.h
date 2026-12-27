@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 
 // Results of running a firmware update script. See the exit statuses in
@@ -21,6 +22,11 @@ typedef struct {
 // Run a shell command to its end and work out what happened. Blocks until the
 // command has exited, so UPDATE_DONE means there is no work left to do.
 update_result_t update_monitor_run(const char *command);
+
+// Whether the flash is still half updated after a run that ended in `result`.
+// Only a finished update clears it: a second try that is refused before it
+// touches anything changes nothing about the first.
+bool update_still_incomplete(bool before, update_result_t result);
 
 // Read the progress files the update scripts write to `dir` ("/tmp"). Missing
 // or damaged files read as 0.

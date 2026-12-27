@@ -92,6 +92,16 @@ static void test_quoting(void) {
     assert(small[0] == '\0');
 }
 
+static void test_incomplete_until_done(void) {
+    assert(update_still_incomplete(false, UPDATE_INCOMPLETE));
+    // A second try that is refused leaves the goggles half updated.
+    assert(update_still_incomplete(true, UPDATE_FAILED));
+    assert(update_still_incomplete(true, UPDATE_NOT_FOUND));
+    assert(update_still_incomplete(true, UPDATE_AMBIGUOUS));
+    assert(!update_still_incomplete(true, UPDATE_DONE));
+    assert(!update_still_incomplete(false, UPDATE_FAILED));
+}
+
 int main(void) {
     assert(mkdtemp(dir));
     test_results();
@@ -100,6 +110,7 @@ int main(void) {
     test_long_lines();
     test_progress();
     test_quoting();
+    test_incomplete_until_done();
     puts("update monitor: all checks passed");
     return 0;
 }

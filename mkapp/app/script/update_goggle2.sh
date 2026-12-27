@@ -24,7 +24,8 @@ echo "#######################################"
 # worse than one nobody is watching.
 trap '' PIPE HUP INT TERM
 
-if ! . /mnt/app/script/flash_lib.sh; then
+# The shell itself exits with 2 when "." cannot find its file.
+if [ ! -r /mnt/app/script/flash_lib.sh ] || ! . /mnt/app/script/flash_lib.sh; then
 	echo "ERROR: flash_lib.sh is missing"
 	exit 1
 fi

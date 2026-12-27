@@ -10,6 +10,10 @@
 
 #include <log/log.h>
 
+bool update_still_incomplete(bool before, update_result_t result) {
+    return result == UPDATE_INCOMPLETE || (before && result != UPDATE_DONE);
+}
+
 update_result_t update_monitor_run(const char *command) {
     char line[128];
     char last[sizeof(line)] = "";

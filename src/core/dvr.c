@@ -560,7 +560,7 @@ static struct {
     bool retrying; // The current START is a retry.
     unsigned tries, due, lost_at, good_since, rest_until;
 } retry;
-enum { NOTICE_NONE, NOTICE_RESTARTING, NOTICE_RESTARTED, NOTICE_NO_CARD, NOTICE_FULL, NOTICE_GAVE_UP };
+enum { NOTICE_NONE, NOTICE_RESTARTING, NOTICE_RESTARTED, NOTICE_NO_CARD, NOTICE_FULL, NOTICE_GAVE_UP, NOTICE_NO_RECORDER };
 static atomic_uint notice, notice_until; // 0 = until the next notice.
 
 static void notify(unsigned what, unsigned seconds) {
@@ -571,7 +571,8 @@ static void notify(unsigned what, unsigned seconds) {
 static void retry_give_up_locked(unsigned what) {
     retry.pending = retry.retrying = false;
     retry.tries = 0;
-    retry.rest_until = monotonic_seconds() + DVR_RETRY_REST_S;
+    // A card that comes back is a fresh start, so auto-record need not wait.
+    retry.rest_until = what == NOTICE_NO_CARD ? 0 : monotonic_seconds() + DVR_RETRY_REST_S;
     control.stop++; // The recorder may still be trying by itself.
     notify(what, 3 * DVR_NOTICE_S);
     LOGE("DVR not recording, giving up (%u)", what);
@@ -610,8 +611,9 @@ static void recording_lost_locked(void) {
 
 static void retry_tick_locked(void) {
     const unsigned now = monotonic_seconds();
-    if (!retry.pending || now < retry.due) return;
     const bool card = g_sdcard_enable && g_sdcard_ready;
+    if (!retry.pending && card && atomic_load(&notice) == NOTICE_NO_CARD) notify(NOTICE_NONE, 0);
+    if (!retry.pending || now < retry.due) return;
     if (card && !dvr_space_allows_start()) {
         retry_give_up_locked(NOTICE_FULL);
     } else if (card && !atomic_load(&recorder_unavailable)) {
@@ -692,6 +694,7 @@ static void recorder_set_unavailable(bool unavailable, const char *why) {
         record_pending = false;
     } else {
         start_refusal_logged = false;
+        if (atomic_load(&notice) == NOTICE_NO_RECORDER) notify(NOTICE_NONE, 0);
     }
     pthread_mutex_unlock(&dvr_mutex);
     if (unavailable) atomic_store(&control_error, 0);
@@ -778,7 +781,8 @@ static void *dvr_worker(void *unused) {
     bool recording = recorder_adopt(&reply, 0), connected = true, refusing = false;
     unsigned written_vi = 0, refusing_since = 0;
     int logged_error = 0;
-    unsigned last_health = monotonic_seconds();
+    unsigned last_health = monotonic_seconds(), clip_checked = 0;
+    bool clip_was_recording = false;
     for (;;) {
         if (!connected) {
             // The storage scripts quit the recorder and start a new one; a crash
@@ -792,7 +796,11 @@ static void *dvr_worker(void *unused) {
             logged_error = 0;
             last_health = monotonic_seconds();
         }
-        clip_refresh(recording);
+        if (recording != clip_was_recording || monotonic_seconds() != clip_checked) {
+            clip_was_recording = recording;
+            clip_checked = monotonic_seconds();
+            clip_refresh(recording);
+        }
         pthread_mutex_lock(&dvr_mutex);
         retry_tick_locked();
         bool stop = control.stop != control.stopped || (recording && !control.desired);
@@ -1031,6 +1039,7 @@ const char *dvr_transition_status(void) {
     case NOTICE_RESTARTED: return "Recording again. There is a gap in the footage.";
     case NOTICE_NO_CARD: return "NOT RECORDING: no SD card";
     case NOTICE_FULL: return "NOT RECORDING: SD card is full";
+    case NOTICE_NO_RECORDER: return "NOT RECORDING: the recorder does not answer. Restart the goggles.";
     case NOTICE_GAVE_UP: return "NOT RECORDING: check the SD card";
     }
     return NULL;
@@ -1051,9 +1060,14 @@ void dvr_cmd(osd_dvr_cmd_t cmd) {
     dvr_snapshot_t snapshot = {0};
     if (cmd != DVR_STOP) snapshot = dvr_snapshot();
     pthread_mutex_lock(&dvr_mutex);
-    retry_cancel_locked();
     bool start = cmd == DVR_START || (cmd == DVR_TOGGLE && !control.desired);
-    if (start && atomic_load(&recorder_unavailable)) {
+    const bool refused = start && atomic_load(&recorder_unavailable);
+    // Straight from one notice to the next: a gap would beep again each time
+    // auto-record asks.
+    if (refused) notify(NOTICE_NO_RECORDER, 3 * DVR_NOTICE_S);
+    else notify(NOTICE_NONE, 0);
+    memset(&retry, 0, sizeof(retry));
+    if (refused) {
         if (!start_refusal_logged) LOGW("DVR start refused: recorder unavailable");
         start_refusal_logged = true;
     } else if (start && !control.resume && !control.resuming && !control.pause && !control.paused) {
@@ -1072,7 +1086,9 @@ void dvr_auto_start(void) {
     pthread_mutex_lock(&dvr_mutex);
     // While retries are pending or resting they set the pace. Asking again every
     // second would never let them give up.
-    bool wait = control.desired || retry.pending || monotonic_seconds() < retry.rest_until;
+    // Without a card, wait for it: the notice goes away when it is back.
+    bool wait = control.desired || retry.pending || monotonic_seconds() < retry.rest_until ||
+                atomic_load(&notice) == NOTICE_NO_CARD;
     pthread_mutex_unlock(&dvr_mutex);
     if (!wait) dvr_cmd(DVR_START);
 }

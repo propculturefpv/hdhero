@@ -193,14 +193,29 @@ int main(void) {
     assert(rec->starts == starts);
     g_sdcard_enable = g_sdcard_ready = true;
     assert(within(3, shows_again) && is_recording());
-    // Not back in time: give up.
+    // Not back in time: give up, but auto-record starts as soon as it is back.
     g_sdcard_enable = g_sdcard_ready = false;
     rec->drop = 1;
     assert(within(3, shows_no_card));
     sleep(4);
+    assert(!retry.pending && is_stopped() && shows_no_card());
+    dvr_auto_start();
+    assert(shows_no_card());
     g_sdcard_enable = g_sdcard_ready = true;
     sleep(1);
-    assert(is_stopped() && shows_no_card());
+    assert(is_stopped() && shown(NULL));
+    dvr_auto_start();
+    assert(within(3, is_recording));
+    settle();
+
+    // Asking a dead recorder to record says why nothing happens.
+    recorder_set_unavailable(true, "test");
+    dvr_cmd(DVR_START);
+    assert(shown("does not answer") && !control.desired);
+    dvr_auto_start();
+    assert(shown("does not answer"));
+    recorder_set_unavailable(false, "test");
+    assert(shown(NULL));
 
     // Changing source cancels a pending restart.
     rec->refuse = 1;

@@ -48,12 +48,19 @@ fi
 
 echo "${APP_VERSION}" > ${APP_DIR}/version
 
+# The same commit must give the same package, byte for byte. Every file is
+# dated by the commit and owned by root, whoever runs the build and whenever.
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}"
+find ${APP_DIR} -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+TAR="tar --format=gnu --sort=name --mtime=@${SOURCE_DATE_EPOCH} --owner=0 --group=0 --numeric-owner"
+
 rm -rf $IMG_DIR
 mkdir -p $IMG_DIR
 
 mkfs.jffs2 \
     --little-endian \
     --eraseblock=0x10000 \
+    --squash-uids \
     --root=${APP_DIR} \
     --output=${APP_IMAGE}
 make_img_md5 ${APP_IMAGE}
@@ -66,7 +73,7 @@ fi
 
 echo -e "\npacking app:"
 cd $IMG_DIR
-tar cvf $IMG_DIR/hdzgoggle_app_ota-${APP_VERSION}.tar *
+$TAR -cvf hdzgoggle_app_ota-${APP_VERSION}.tar app.fex app.fex.md5
 
 if [ $PLATFORM == "HDZGOGGLE" ]; then
     HAL_VERSION="$(cat "$MKAPP_DIR/hal/goggle/version")"
@@ -94,23 +101,17 @@ elif [ $PLATFORM == "HDZGOGGLE2" ]; then
 fi
 
 echo -e "\npacking ota:"
-rm $ROOT_DIR/out/${PLATFORM_APP}-* || true
+rm -f $ROOT_DIR/out/${PLATFORM_APP}-*
 
-if [ $PLATFORM == "HDZGOGGLE" ]; then
-    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_VERSION}.bin \
-        hdzgoggle_app_ota-${APP_VERSION}.tar \
-        HDZGOGGLE_RX-${HAL_RX_VER}.bin \
-        HDZGOGGLE_VA-${HAL_VA_VER}.bin
-elif [ $PLATFORM == "HDZBOXPRO" ]; then
-    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_VERSION}.bin \
-        hdzgoggle_app_ota-${APP_VERSION}.tar \
-        HDZBOXPRO_RX-${HAL_RX_VER}.bin \
-        HDZBOXPRO_VA-${HAL_VA_VER}.bin
-elif [ $PLATFORM == "HDZGOGGLE2" ]; then
-    tar cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_VERSION}.bin \
-        hdzgoggle_app_ota-${APP_VERSION}.tar \
-        HDZGOGGLE_RX-${HAL_RX_VER}.bin \
-        HDZGOGGLE_VA-${HAL_VA_VER}.bin
+# Goggles 2 uses the Goggles 1 file names for RX and VA. Stock updaters look
+# for exactly these names and ignore any other file, such as hdhero.md5.
+if [ $PLATFORM == "HDZBOXPRO" ]; then
+    FILE_PREFIX=HDZBOXPRO
+else
+    FILE_PREFIX=HDZGOGGLE
 fi
+PARTS="hdzgoggle_app_ota-${APP_VERSION}.tar ${FILE_PREFIX}_RX-${HAL_RX_VER}.bin ${FILE_PREFIX}_VA-${HAL_VA_VER}.bin"
+md5sum $PARTS > hdhero.md5
+$TAR -cvf $ROOT_DIR/out/${PLATFORM_APP}-${OTA_VERSION}.bin $PARTS hdhero.md5
 
 echo -e "\ngenerated out/${PLATFORM_APP}-${OTA_VERSION}.bin"

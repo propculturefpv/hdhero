@@ -30,7 +30,7 @@ extern "C"
 void show_version(int argc, char* argv[])
 {
     if( (argc > 1)  && (strcmp(argv[1], "-v") == 0) ) {
-        alogd("version: %s(%s, %s)\n", VERSION_FULL, __DATE__, __TIME__);
+        alogd("version: %s\n", VERSION_FULL);
         exit(0);
     }
 }

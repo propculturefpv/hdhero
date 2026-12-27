@@ -284,7 +284,9 @@ if(NOT EMULATOR_BUILD)
 
 	# image build
 	add_custom_target(MKAPP ALL
-		COMMAND rsync -rp ${PROJECT_SOURCE_DIR}/mkapp ${CMAKE_CURRENT_BINARY_DIR}/
+		# --delete: a file removed from the source must leave the package too. The
+		# excluded files are written into the build directory by the build.
+		COMMAND rsync -rp --delete --exclude=/mkapp/app/platform --exclude=/mkapp/app/app/record/record --exclude=/mkapp/app/app/record/rtspLive ${PROJECT_SOURCE_DIR}/mkapp ${CMAKE_CURRENT_BINARY_DIR}/
 	)
 	# Always repackage: a changed script or resource has no build rule of its own.
 	add_custom_target(${PROJECT_NAME}-OTA ALL

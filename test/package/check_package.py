@@ -120,6 +120,12 @@ def check_image(image):
     for name in ("app/HDZGOGGLE", "app/record/record", "app/record/rtspLive", "version"):
         check(name in files, "%s is missing" % name)
 
+    known = {path.relative_to(source).as_posix() for path in source.rglob("*")}
+    libs = {path.name for path in (ROOT / "lib").rglob("*.so*")}
+    for name in files:
+        built = name in ("app/HDZGOGGLE", "app/record/record", "app/record/rtspLive", "version", "platform", "ko/vdpo.ko")
+        check(built or name in known or Path(name).name in libs, "%s is not in the source" % name)
+
     libraries = {Path(name).name for name in files if ".so" in Path(name).name}
     programs = 0
     for name, (mode, data) in files.items():

@@ -110,6 +110,7 @@ bool fw_notice_popup_active(void) {
 // setting.ini: [notice] unofficial_seen=true after "Do Not Show Again".
 void fw_notice_tick(void) {
     static bool done;
+    static bool shown;
     static uint32_t shown_at;
     if (done || g_init_done == 0 || startup_screen_active())
         return;
@@ -118,13 +119,14 @@ void fw_notice_tick(void) {
     if (!popup) {
         // Shown once: a closed popup means a key press ended it. When the
         // goggles start on video, wait for the menu; never cover the picture.
-        if (shown_at) {
+        if (shown) {
             done = true;
         } else if (in_menu) {
             if (settings_get_bool("notice", "unofficial_seen", false)) {
                 done = true;
             } else {
                 popup_create();
+                shown = true;
                 shown_at = time_ms();
             }
         }

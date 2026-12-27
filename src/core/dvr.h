@@ -10,6 +10,7 @@ typedef atomic_bool dvr_atomic_bool;
 #endif
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "msp_displayport.h"
@@ -47,6 +48,10 @@ bool dvr_live_audio_is_enabled(void);
 // longer a reason to refuse the start.
 bool dvr_space_allows_start(void);
 void dvr_cmd(osd_dvr_cmd_t cmd);
+// Start because a signal is present, not because a person asked.
+void dvr_auto_start(void);
+// The clip being written and how long ago it began. False when not recording.
+bool dvr_current_clip(char *path, size_t size, uint32_t *elapsed_ms);
 void dvr_update_vi_conf(video_resolution_t fmt);
 void dvr_toggle();
 void dvr_star();

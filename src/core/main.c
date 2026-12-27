@@ -354,7 +354,10 @@ int main(int argc, char *argv[]) {
         }
         if (dvr_status && dvr_previous != dvr_message) {
             lv_label_set_text(dvr_status, dvr_message ? dvr_message : "");
-            if (dvr_message) lv_obj_clear_flag(dvr_status, LV_OBJ_FLAG_HIDDEN);
+            if (dvr_message) {
+                lv_obj_clear_flag(dvr_status, LV_OBJ_FLAG_HIDDEN);
+                beep();
+            }
             else lv_obj_add_flag(dvr_status, LV_OBJ_FLAG_HIDDEN);
             dvr_previous = dvr_message;
         }

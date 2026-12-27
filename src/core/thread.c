@@ -82,7 +82,7 @@ static void detect_sdcard(void) {
             }
 
             if (record_pending && g_sdcard_ready && dvr_space_allows_start()) {
-                dvr_cmd(DVR_START);
+                dvr_auto_start();
             }
 
             sdcard_enable_last = g_sdcard_enable;
@@ -216,7 +216,7 @@ static void check_source_signal(int vtmg_change) {
                 cnt = 0;
                 LOGI("Signal accquired");
                 if (dvr_space_allows_start()) {
-                    dvr_cmd(DVR_START);
+                    dvr_auto_start();
                 }
             }
         } else

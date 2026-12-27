@@ -39,7 +39,6 @@
 dvr_atomic_bool dvr_is_recording = false;
 dvr_atomic_bool record_pending = false;
 
-static time_t dvr_recording_start = 0;
 static pthread_mutex_t dvr_mutex = PTHREAD_MUTEX_INITIALIZER;
 typedef struct {
     setting_record_t record;
@@ -70,7 +69,9 @@ static bool live_audio_muted_for_dvr = false;
 // heat (e.g. freestyle) doesn't inherit the race's name.
 #define DVR_RACE_LABEL_TTL_S (5 * 60)
 static char dvr_race_label[REC_labelMAXLEN] = "";
-static time_t dvr_race_label_time = 0;
+static unsigned dvr_race_label_time = 0;
+
+static unsigned monotonic_seconds(void);
 
 static dvr_snapshot_t dvr_snapshot(void) {
     dvr_snapshot_t snapshot = {.record = g_setting.record, .camera = CAM_MODE,
@@ -84,7 +85,7 @@ static dvr_snapshot_t dvr_snapshot(void) {
     }
     pthread_mutex_lock(&dvr_mutex);
     if (snapshot.record.naming == SETTING_NAMING_ELRS &&
-        time(NULL) - dvr_race_label_time <= DVR_RACE_LABEL_TTL_S)
+        monotonic_seconds() - dvr_race_label_time <= DVR_RACE_LABEL_TTL_S)
         snprintf(snapshot.label, sizeof(snapshot.label), "%s", dvr_race_label);
     pthread_mutex_unlock(&dvr_mutex);
     return snapshot;
@@ -114,7 +115,7 @@ void dvr_set_race_label(const uint8_t *label, uint16_t len) {
         return;
     }
     strcpy(dvr_race_label, clean);
-    dvr_race_label_time = time(NULL);
+    dvr_race_label_time = monotonic_seconds();
     pthread_mutex_unlock(&dvr_mutex);
     LOGI("dvr race label set to \"%s\"", clean);
 }
@@ -344,27 +345,55 @@ void dvr_toggle() {
     dvr_cmd(DVR_TOGGLE);
 }
 
-static void dvr_write_star(void) {
-    if (dvr_is_recording) {
-        char current_dvr_file[256] = "";
-        FILE *now_recording_file = fopen(NOW_RECORDING_FILE, "r");
-        if (now_recording_file) {
-            const size_t read_count = fread(current_dvr_file, 1, sizeof(current_dvr_file) - 1, now_recording_file);
-            if (ferror(now_recording_file) == 0) {
-                current_dvr_file[read_count] = '\0';
-                strcat(current_dvr_file, REC_starSUFFIX);
-                FILE *like_file = fopen(current_dvr_file, "a");
-                if (like_file) {
-                    unsigned recording_duration_s = time(NULL) - dvr_recording_start;
-                    unsigned minutes = recording_duration_s / 60;
-                    unsigned seconds = recording_duration_s % 60;
-                    fprintf(like_file, REC_starFORMAT, minutes, seconds);
-                    fclose(like_file);
-                }
-            }
-            fclose(now_recording_file);
-        }
+// The clip being written. The recorder names it in NOW_RECORDING_FILE, and names
+// a new one when it moves on to the next segment. Seen by the worker once a
+// second, so times can be up to a second out after a rollover.
+static struct {
+    char path[256];
+    uint64_t began_ms;
+} clip;
+
+static uint64_t monotonic_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+static void clip_refresh(bool recording) {
+    char path[sizeof(clip.path)] = "";
+    FILE *file = recording ? fopen(NOW_RECORDING_FILE, "r") : NULL;
+    if (file) {
+        path[fread(path, 1, sizeof(path) - 1, file)] = '\0';
+        fclose(file);
+        path[strcspn(path, "\r\n")] = '\0';
     }
+    pthread_mutex_lock(&dvr_mutex);
+    // The recorder is between writes of the file: keep what we have.
+    if ((!recording || path[0]) && strcmp(path, clip.path)) {
+        snprintf(clip.path, sizeof(clip.path), "%s", path);
+        clip.began_ms = monotonic_ms();
+    }
+    pthread_mutex_unlock(&dvr_mutex);
+}
+
+bool dvr_current_clip(char *path, size_t size, uint32_t *elapsed_ms) {
+    pthread_mutex_lock(&dvr_mutex);
+    bool active = clip.path[0] != '\0' && snprintf(path, size, "%s", clip.path) < (int)size;
+    if (active) *elapsed_ms = monotonic_ms() - clip.began_ms;
+    pthread_mutex_unlock(&dvr_mutex);
+    return active;
+}
+
+static void dvr_write_star(void) {
+    char path[sizeof(clip.path) + sizeof(REC_starSUFFIX)];
+    uint32_t elapsed_ms;
+    clip_refresh(dvr_is_recording);
+    if (!dvr_current_clip(path, sizeof(clip.path), &elapsed_ms)) return;
+    strcat(path, REC_starSUFFIX);
+    FILE *file = fopen(path, "a");
+    if (!file) return;
+    fprintf(file, REC_starFORMAT, elapsed_ms / 60000, elapsed_ms / 1000 % 60);
+    fclose(file);
 }
 
 // Never perform debug storage I/O while a DVR caller may hold UI/control locks.
@@ -491,6 +520,97 @@ static atomic_bool recorder_trace_enabled;
 static atomic_bool recorder_unavailable;
 static bool start_refusal_logged;
 
+// Recording that ends without anyone asking is started again, a few times, and
+// the pilot is told. dvr_mutex guards this, except the notice itself.
+#ifndef DVR_RETRY_DELAYS
+#define DVR_RETRY_DELAYS {1, 3, 10} // Seconds before each try.
+#endif
+#ifndef DVR_RETRY_STABLE_S
+#define DVR_RETRY_STABLE_S 60 // Recording this long earns a fresh set of tries.
+#endif
+#ifndef DVR_RETRY_WAIT_S
+#define DVR_RETRY_WAIT_S 30 // How long to wait for the card or the recorder.
+#endif
+#ifndef DVR_RETRY_REST_S
+#define DVR_RETRY_REST_S 60 // After giving up, auto-record stays quiet this long.
+#endif
+#define DVR_NOTICE_S 10
+static struct {
+    bool pending;  // Waiting to start again.
+    bool retrying; // The current START is a retry.
+    unsigned tries, due, lost_at, good_since, rest_until;
+} retry;
+enum { NOTICE_NONE, NOTICE_RESTARTING, NOTICE_RESTARTED, NOTICE_NO_CARD, NOTICE_FULL, NOTICE_GAVE_UP };
+static atomic_uint notice, notice_until; // 0 = until the next notice.
+
+static void notify(unsigned what, unsigned seconds) {
+    atomic_store(&notice_until, seconds ? monotonic_seconds() + seconds : 0);
+    atomic_store(&notice, what);
+}
+
+static void retry_give_up_locked(unsigned what) {
+    retry.pending = retry.retrying = false;
+    retry.tries = 0;
+    retry.rest_until = monotonic_seconds() + DVR_RETRY_REST_S;
+    control.stop++; // The recorder may still be trying by itself.
+    notify(what, 3 * DVR_NOTICE_S);
+    LOGE("DVR not recording, giving up (%u)", what);
+}
+
+// Forget the retries: a person, or a change of source, decided what happens next.
+static void retry_cancel_locked(void) {
+    notify(NOTICE_NONE, 0);
+    memset(&retry, 0, sizeof(retry));
+}
+
+// The recording that should be running is not. Leaves `desired` false, as every
+// other path expects, and plans another start unless a stop was asked for.
+static void recording_lost_locked(void) {
+    static const unsigned delays[] = DVR_RETRY_DELAYS;
+    const unsigned count = sizeof(delays) / sizeof(delays[0]);
+    if (!control.desired) return;
+    control.desired = false;
+    if (control.resume || control.stop != control.stopped) return;
+    const unsigned now = monotonic_seconds();
+    if (retry.good_since && now - retry.good_since >= DVR_RETRY_STABLE_S) retry.tries = 0;
+    retry.good_since = 0;
+    retry.retrying = false;
+    if (g_sdcard_enable && !dvr_space_allows_start()) {
+        retry_give_up_locked(NOTICE_FULL);
+    } else if (retry.tries >= count) {
+        retry_give_up_locked(NOTICE_GAVE_UP);
+    } else {
+        retry.pending = true;
+        retry.lost_at = now;
+        retry.due = now + delays[retry.tries++];
+        notify(g_sdcard_enable ? NOTICE_RESTARTING : NOTICE_NO_CARD, 0);
+        LOGW("DVR stopped without being asked, try %u in %u s", retry.tries, retry.due - now);
+    }
+}
+
+static void retry_tick_locked(void) {
+    const unsigned now = monotonic_seconds();
+    if (!retry.pending || now < retry.due) return;
+    const bool card = g_sdcard_enable && g_sdcard_ready;
+    if (card && !dvr_space_allows_start()) {
+        retry_give_up_locked(NOTICE_FULL);
+    } else if (card && !atomic_load(&recorder_unavailable)) {
+        if (control.pause || control.paused || control.stop != control.stopped) return;
+        retry.pending = false;
+        retry.retrying = true;
+        control.desired = true;
+        control.confirmed_idle = false;
+    } else if (now - retry.lost_at >= DVR_RETRY_WAIT_S) {
+        retry_give_up_locked(card ? NOTICE_GAVE_UP : NOTICE_NO_CARD);
+    }
+}
+
+static void recording_began_locked(void) {
+    retry.good_since = monotonic_seconds();
+    if (retry.retrying) notify(NOTICE_RESTARTED, DVR_NOTICE_S);
+    retry.pending = retry.retrying = false;
+}
+
 static int transport_lost(void) {
     return errno > 0 ? -errno : -EIO;
 }
@@ -545,7 +665,7 @@ static void recorder_set_unavailable(bool unavailable, const char *why) {
     pthread_mutex_lock(&dvr_mutex);
     bool changed = atomic_exchange(&recorder_unavailable, unavailable) != unavailable;
     if (unavailable) {
-        control.desired = false;
+        recording_lost_locked();
         // A pending continuation still needs its pause: if a recorder answers
         // before dvr_poll proceeds, that pause is what lets the transition finish.
         if (!control.resume) control.pause = false;
@@ -570,6 +690,9 @@ static void recorder_connect(int *queue, record_control_reply_t *reply) {
         if (*queue >= 0 && control_transaction(*queue, RECORD_HELLO, 0, reply, DVR_HELLO_WAIT_S) >= 0) return;
         if (monotonic_seconds() - began >= DVR_RECORDER_GRACE_S)
             recorder_set_unavailable(true, "not reachable");
+        pthread_mutex_lock(&dvr_mutex);
+        retry_tick_locked();
+        pthread_mutex_unlock(&dvr_mutex);
         usleep(100000);
     }
 }
@@ -579,7 +702,7 @@ static void recorder_connect(int *queue, record_control_reply_t *reply) {
 static bool recorder_adopt(const record_control_reply_t *reply, unsigned previous) {
     bool recording = reply->recording;
     pthread_mutex_lock(&dvr_mutex);
-    if (previous && !(recording && reply->recorder == previous)) control.desired = false;
+    if (previous && !(recording && reply->recorder == previous)) recording_lost_locked();
     control.pause = control.pause || (control.paused && control.resume);
     control.paused = false;
     control.stopped = control.stop;
@@ -649,7 +772,9 @@ static void *dvr_worker(void *unused) {
             logged_error = 0;
             last_health = monotonic_seconds();
         }
+        clip_refresh(recording);
         pthread_mutex_lock(&dvr_mutex);
+        retry_tick_locked();
         bool stop = control.stop != control.stopped || (recording && !control.desired);
         bool start = control.desired && !recording && !control.resume && !control.pause && !control.paused &&
                      g_sdcard_enable && g_sdcard_ready && dvr_space_allows_start();
@@ -735,7 +860,8 @@ static void *dvr_worker(void *unused) {
                         bool still_requested = control.desired && control.stop == epoch;
                         pthread_mutex_unlock(&dvr_mutex);
                         if (start && still_requested && !recording && !error) error = EIO;
-                        if (start && recording) dvr_recording_start = time(NULL);
+                        // Refused because it is already recording: that is what we want.
+                        if (start && still_requested && recording) error = 0;
                         if (live_stop) {
                             pthread_mutex_lock(&dvr_mutex);
                             control.live_stop = false;
@@ -752,12 +878,18 @@ static void *dvr_worker(void *unused) {
             error = control_transaction(queue, RECORD_HELLO, epoch, &reply, DVR_ACK_ABANDON_S);
             last_health = monotonic_seconds();
             if (error >= 0) {
+                pthread_mutex_lock(&dvr_mutex);
                 if (recording && !reply.recording) {
-                    pthread_mutex_lock(&dvr_mutex);
-                    control.desired = false;
+                    recording_lost_locked();
                     control.confirmed_idle = true;
-                    pthread_mutex_unlock(&dvr_mutex);
+                } else if (!recording && reply.recording && retry.pending) {
+                    // The recorder came back by itself, for example when the
+                    // card did. Keep that recording.
+                    retry.pending = false;
+                    retry.retrying = true;
+                    control.desired = true;
                 }
+                pthread_mutex_unlock(&dvr_mutex);
                 recording = reply.recording;
             }
         }
@@ -770,7 +902,8 @@ static void *dvr_worker(void *unused) {
         }
         if (error == ECANCELED) error = 0;
         pthread_mutex_lock(&dvr_mutex);
-        if (error) control.desired = false; // A failed command never retries START by itself.
+        if (error) recording_lost_locked();
+        if (recording && control.desired && !dvr_is_recording) recording_began_locked();
         dvr_is_recording = recording;
         record_pending = control.desired && !recording;
         if (recording) control.confirmed_idle = false;
@@ -836,6 +969,7 @@ bool dvr_defer_transition(void (*resume)(uintptr_t), uintptr_t argument) {
                  (control.paused && control.confirmed_idle && !control.desired && control.stop == control.stopped &&
                   !atomic_load(&control_error) && atomic_load(&control_phase) == DVR_IDLE);
     if (!ready) {
+        retry_cancel_locked();
         if (!control.resume && resume) { control.resume = resume; control.argument = argument; }
         control.desired = false;
         control.live_stop = false; // Supersede any old source's queued unpause.
@@ -869,6 +1003,15 @@ void dvr_poll(void) {
 
 const char *dvr_transition_status(void) {
     if (atomic_load(&control_error)) return "DVR: recorder delayed/error - keep card inserted";
+    const unsigned until = atomic_load(&notice_until);
+    if (until && monotonic_seconds() >= until) return NULL;
+    switch (atomic_load(&notice)) {
+    case NOTICE_RESTARTING: return "Recording stopped. Starting again...";
+    case NOTICE_RESTARTED: return "Recording again. There is a gap in the footage.";
+    case NOTICE_NO_CARD: return "NOT RECORDING: no SD card";
+    case NOTICE_FULL: return "NOT RECORDING: SD card is full";
+    case NOTICE_GAVE_UP: return "NOT RECORDING: check the SD card";
+    }
     return NULL;
 }
 
@@ -887,6 +1030,7 @@ void dvr_cmd(osd_dvr_cmd_t cmd) {
     dvr_snapshot_t snapshot = {0};
     if (cmd != DVR_STOP) snapshot = dvr_snapshot();
     pthread_mutex_lock(&dvr_mutex);
+    retry_cancel_locked();
     bool start = cmd == DVR_START || (cmd == DVR_TOGGLE && !control.desired);
     if (start && atomic_load(&recorder_unavailable)) {
         if (!start_refusal_logged) LOGW("DVR start refused: recorder unavailable");
@@ -901,4 +1045,13 @@ void dvr_cmd(osd_dvr_cmd_t cmd) {
     }
     record_pending = control.desired && !dvr_is_recording;
     pthread_mutex_unlock(&dvr_mutex);
+}
+
+void dvr_auto_start(void) {
+    pthread_mutex_lock(&dvr_mutex);
+    // While retries are pending or resting they set the pace. Asking again every
+    // second would never let them give up.
+    bool wait = control.desired || retry.pending || monotonic_seconds() < retry.rest_until;
+    pthread_mutex_unlock(&dvr_mutex);
+    if (!wait) dvr_cmd(DVR_START);
 }

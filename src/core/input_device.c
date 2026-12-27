@@ -30,6 +30,7 @@
 #include "osd.h"
 
 #include "core/app_state.h"
+#include "core/battery.h"
 #include "core/dvr.h"
 #include "core/elrs.h"
 #include "core/scan_core.h"
@@ -695,7 +696,7 @@ void btn_click(void) // short press enter key
         pthread_mutex_lock(&lvgl_mutex);
         if (tune_state == 2) {
             tune_channel_confirm();
-        } else {
+        } else if (!battery_alert_ack()) { // A click first silences a battery warning.
             (*btn_click_callback)();
         }
         pthread_mutex_unlock(&lvgl_mutex);

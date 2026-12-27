@@ -4,13 +4,17 @@ INCLUDES := -I../../src -I../../src/core -I../../lib/lvgl -I../../lib/lvgl/lvgl 
 
 .PHONY: all run clean
 
-all: test_battery_cells
+all: test_battery_cells test_battery_alert
 
-test_battery_cells: test_battery_cells.c ../../src/core/battery.c
+test_battery_cells: test_battery_cells.c ../../src/core/battery.c ../../src/util/time.c
 	$(CC) $(CFLAGS) -DHDZBOXPRO $(INCLUDES) $^ -o $@
 
-run: test_battery_cells
+test_battery_alert: test_battery_alert.c ../../src/core/battery.c
+	$(CC) $(CFLAGS) -DHDZGOGGLE2 $(INCLUDES) $^ -o $@
+
+run: all
 	./test_battery_cells
+	./test_battery_alert
 
 clean:
-	rm -f test_battery_cells
+	rm -f test_battery_cells test_battery_alert

@@ -36,6 +36,15 @@ void battery_update();
 bool battery_is_low();
 battery_warn_level_t battery_warn_level(void);
 int battery_get_millivolts(bool per_cell);
+
+// Beeps and the warning icon run while this is true. A pilot can silence a low
+// battery once; it comes back at the critical level, where it can only be put
+// off for a minute at a time. The voltage keeps its warning colour throughout.
+bool battery_alert_active(void);
+// Silence the alert if there is one. False if there was nothing to silence.
+bool battery_alert_ack(void);
+// Confirmation to show after an ack, or NULL.
+const char *battery_alert_notice(void);
 void battery_get_voltage_str(char *buf);
 
 #ifdef __cplusplus

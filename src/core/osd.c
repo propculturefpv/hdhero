@@ -239,7 +239,7 @@ void osd_battery_low_show() {
     } else
         show_gif = battery_is_low();
 
-    if (show_gif && !blink && g_setting.osd.element[OSD_GOGGLE_BATTERY_LOW].show) {
+    if (show_gif && !blink && battery_alert_active() && g_setting.osd.element[OSD_GOGGLE_BATTERY_LOW].show) {
         osd_resource_path(buf, "%s", is_fhd, lowBattery_gif);
         osd_gif_set_src_cached(g_osd_hdzero.battery_low[is_fhd], osd_gif_src_battery_low[is_fhd],
                                sizeof(osd_gif_src_battery_low[is_fhd]), buf);

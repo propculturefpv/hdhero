@@ -3,6 +3,7 @@
 #include "core/settings.h"
 #include "driver/mcp3021.h"
 #include "ui/page_common.h"
+#include "util/time.h"
 #include <stdio.h>
 
 sys_battery_t g_battery;
@@ -75,6 +76,65 @@ battery_warn_level_t battery_warn_level(void) {
         return BATTERY_WARN_SLOW;
     }
     return BATTERY_WARN_SUBTLE;
+}
+
+// Below the warning voltage by this much per cell counts as critical, for the
+// warning types that have only one level of their own.
+#define CRITICAL_DROP_MV 200
+// A pack this far above the warning voltage is a fresh one: forget the ack.
+#define FRESH_PACK_MV 200
+#define CRITICAL_SNOOZE_S 60
+#define ACK_NOTICE_S 5
+
+static bool low_acked;
+static uint32_t critical_acked_at, ack_notice_at; // 0 = not set
+static bool ack_was_critical;
+
+static battery_warn_level_t alert_level(void) {
+    if (g_setting.power.warning_type == SETTING_POWER_WARNING_TYPE_GRADUAL) {
+        const battery_warn_level_t level = battery_warn_level();
+        return level >= BATTERY_WARN_SLOW ? level : BATTERY_WARN_NONE;
+    }
+    if (!battery_is_low())
+        return BATTERY_WARN_NONE;
+    if (g_battery.type == 0 || battery_get_millivolts(true) <= g_setting.power.voltage - CRITICAL_DROP_MV)
+        return BATTERY_WARN_CRITICAL;
+    return BATTERY_WARN_SLOW;
+}
+
+bool battery_alert_active(void) {
+    const battery_warn_level_t level = alert_level();
+    if (level == BATTERY_WARN_NONE) {
+        int top = g_setting.power.voltage;
+        if (g_setting.power.warning_type == SETTING_POWER_WARNING_TYPE_GRADUAL && g_setting.power.warning_voltage_gradual > top)
+            top = g_setting.power.warning_voltage_gradual;
+        if (battery_get_millivolts(true) >= top + FRESH_PACK_MV) {
+            low_acked = false;
+            critical_acked_at = 0;
+        }
+        return false;
+    }
+    if (level == BATTERY_WARN_CRITICAL)
+        return !critical_acked_at || time_s() - critical_acked_at >= CRITICAL_SNOOZE_S;
+    return !low_acked;
+}
+
+bool battery_alert_ack(void) {
+    if (!battery_alert_active())
+        return false;
+    ack_was_critical = alert_level() == BATTERY_WARN_CRITICAL;
+    if (ack_was_critical)
+        critical_acked_at = time_s();
+    low_acked = true;
+    ack_notice_at = time_s();
+    return true;
+}
+
+const char *battery_alert_notice(void) {
+    if (!ack_notice_at || time_s() - ack_notice_at >= ACK_NOTICE_S)
+        return NULL;
+    return ack_was_critical ? "Battery CRITICAL. Warning silenced for one minute."
+                            : "Battery low. Silenced until it is critical.";
 }
 
 int battery_get_millivolts(bool per_cell) {

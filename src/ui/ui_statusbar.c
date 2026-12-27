@@ -221,6 +221,7 @@ void statubar_update(void) {
         static uint8_t beep_gap = 0;
 
         const bool low = battery_is_low();
+        const bool alert = battery_alert_active();
         if (low)
             lv_img_set_src(img_battery, &img_lowBattery);
         else
@@ -233,7 +234,7 @@ void statubar_update(void) {
         switch (g_setting.power.warning_type) {
         case SETTING_POWER_WARNING_TYPE_BEEP:
             if (low) {
-                if (beep_gap++ == BEEP_INTERVAL) {
+                if (alert && beep_gap++ >= BEEP_INTERVAL) {
                     beep();
                     beep_gap = 0;
                 }
@@ -250,7 +251,7 @@ void statubar_update(void) {
 
         case SETTING_POWER_WARNING_TYPE_BOTH:
             if (low) {
-                if (beep_gap++ == BEEP_INTERVAL) {
+                if (alert && beep_gap++ >= BEEP_INTERVAL) {
                     beep();
                     beep_gap = 0;
                 }
@@ -310,7 +311,9 @@ void statubar_update(void) {
                 warn_since = 0;
             }
 
-            if (lvl == BATTERY_WARN_SLOW) {
+            if (!alert) {
+                // Silenced by the pilot.
+            } else if (lvl == BATTERY_WARN_SLOW) {
                 if (warn_since && (now - warn_since) >= GRADUAL_SLOW_CONFIRM_MS &&
                     (now - last_slow_beep) >= GRADUAL_SLOW_BEEP_MS) {
                     beep();

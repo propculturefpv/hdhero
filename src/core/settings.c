@@ -11,11 +11,14 @@
 
 #include "../conf/targets.h"
 
+#include "core/battery.h"
 #include "core/self_test.h"
 #include "lang/language.h"
 #include "ui/page_common.h"
+#include "ui/page_fans.h"
 #include "ui/page_scannow.h"
 #include "util/filesystem.h"
+#include "util/random_password.h"
 #include "util/system.h"
 
 #define SETTINGS_INI_VERSION_UNKNOWN 0
@@ -263,14 +266,14 @@ const setting_t g_setting_defaults = {
         .mode = 0,
         .clientid = {""},
         .ssid = {"HDZero", "MySSID"},
-        .passwd = {"divimath", "MyPassword"},
+        .passwd = {WIFI_SHARED_PASSWD, "MyPassword"},
         .dhcp = true,
         .ip_addr = "192.168.2.122",
         .netmask = "255.255.255.0",
         .gateway = "192.168.2.1",
         .dns = "192.168.2.1",
         .rf_channel = 11,
-        .root_pw = "divimath",
+        .root_pw = WIFI_SHARED_PASSWD,
         .ssh = false,
     },
     .storage = {
@@ -410,15 +413,16 @@ void settings_init(void) {
     // check if backup of old settings file exists after goggle update
     if (fs_file_exists("/mnt/UDISK/setting.ini")) {
         char buf[256];
-        snprintf(buf, sizeof(buf), "cp -f /mnt/UDISK/setting.ini %s", SETTING_INI);
+        // Keep the backup if it could not be copied: the next boot tries again.
+        snprintf(buf, sizeof(buf), "cp -f /mnt/UDISK/setting.ini %s && rm /mnt/UDISK/setting.ini", SETTING_INI);
         system_exec(buf);
-        usleep(10);
-        system_exec("rm /mnt/UDISK/setting.ini");
     }
 
     int file_version = ini_getl("settings", "file_version", SETTINGS_INI_VERSION_UNKNOWN, SETTING_INI);
-    if (file_version != SETTING_INI_VERSION)
+    if (file_version != SETTING_INI_VERSION) {
+        LOGW("settings version %d, expected %d: starting from defaults", file_version, SETTING_INI_VERSION);
         settings_reset();
+    }
 }
 
 static int settings_migrate_dvr_audio_volume(int volume) {
@@ -445,6 +449,87 @@ static int settings_migrate_dvr_audio_volume(int volume) {
         return 8;
     default:
         return volume > 8 ? 8 : volume;
+    }
+}
+
+// A damaged or hand-edited file can hold any number. Several of these pick array
+// entries or go to hardware, so a value the menu could not have set becomes the
+// default. (Fields that are clamped as they are read are not repeated here.)
+static void settings_sanitize(void) {
+#define KEEP(field, min, max)                                                         \
+    do {                                                                              \
+        const long value = (long)g_setting.field;                                     \
+        if (value < (long)(min) || value > (long)(max)) {                             \
+            LOGW("setting " #field " was %ld, using the default", value);             \
+            g_setting.field = g_setting_defaults.field;                               \
+        }                                                                             \
+    } while (0)
+    KEEP(fans.top_speed, MIN_FAN_TOP, MAX_FAN_TOP);
+    KEEP(fans.left_speed, MIN_FAN_SIDE, MAX_FAN_SIDE);
+    KEEP(fans.right_speed, MIN_FAN_SIDE, MAX_FAN_SIDE);
+    KEEP(source.analog_module, 0, SETTING_SOURCES_ANALOG_MODULE_EXTERNAL);
+    KEEP(source.analog_format, 0, SETTING_SOURCES_ANALOG_FORMAT_PAL);
+    KEEP(source.analog_ratio, 0, SETTING_SOURCES_ANALOG_RATIO_16_9);
+    KEEP(source.hdzero_bw, 0, SETTING_SOURCES_HDZERO_BW_BOTH);
+    KEEP(autoscan.status, 0, SETTING_AUTOSCAN_STATUS_OFF);
+    KEEP(autoscan.source, 0, SETTING_AUTOSCAN_SOURCE_AUTO_DETECT);
+    KEEP(autoscan.last_source, 0, SETTING_AUTOSCAN_SOURCE_AUTO_DETECT);
+    KEEP(osd.orbit, 0, 2);
+    KEEP(osd.embedded_mode, 0, EMBEDDED_16x9);
+    KEEP(osd.startup_visibility, 0, SETTING_OSD_SHOW_AT_STARTUP_LAST);
+    for (int i = 0; i < OSD_GOGGLE_NUM; i++) {
+        KEEP(osd.element[i].position.mode_4_3.x, 0, 1920);
+        KEEP(osd.element[i].position.mode_4_3.y, 0, 1080);
+        KEEP(osd.element[i].position.mode_16_9.x, 0, 1920);
+        KEEP(osd.element[i].position.mode_16_9.y, 0, 1080);
+    }
+    KEEP(power.voltage, 2800, 4200);
+    KEEP(power.warning_voltage_gradual, 2800, 4200);
+    KEEP(power.warning_type, 0, SETTING_POWER_WARNING_TYPE_GRADUAL);
+    KEEP(power.cell_count_mode, 0, SETTING_POWER_CELL_COUNT_MODE_MANUAL);
+    KEEP(power.cell_count, CELL_MIN_COUNT, CELL_MAX_COUNT);
+    KEEP(power.osd_display_mode, 0, SETTING_POWER_OSD_DISPLAY_MODE_CELL);
+    KEEP(power.calibration_offset, -2500, 2500);
+    KEEP(record.bitrate_scale, 0, SETTING_RECORD_BITRATE_SCALE_MAX);
+    KEEP(record.audio_source, 0, SETTING_RECORD_AUDIO_SOURCE_AV_IN);
+    KEEP(image.oled, 0, 12);
+    KEEP(image.auto_off, 0, 4);
+    KEEP(ht.max_angle, 0, 360);
+    KEEP(ht.alarm_state, 0, SETTING_HT_ALARM_STATE_ARM);
+    KEEP(clock.month, 1, 12);
+    KEEP(clock.day, 1, 31);
+    KEEP(clock.hour, 0, 23);
+    KEEP(clock.min, 0, 59);
+    KEEP(clock.sec, 0, 59);
+    KEEP(clock.format, 0, 1);
+    KEEP(wifi.mode, 0, WIFI_MODE_COUNT - 1);
+    KEEP(wifi.rf_channel, 1, WIFI_RF_CHANNELS);
+    // The ids in page_input.c. An unknown one has no function to call.
+    KEEP(inputs.roller, 0, 3);
+    KEEP(inputs.left_click, 0, 11);
+    KEEP(inputs.left_press, 0, 11);
+    KEEP(inputs.right_click, 0, 11);
+    KEEP(inputs.right_press, 0, 11);
+    KEEP(inputs.right_double_click, 0, 11);
+    KEEP(language.lang, 0, LANG_END - 1);
+#undef KEEP
+}
+
+// Every goggle used to ship with the same password, and the app writes it to
+// the settings file on each boot, so finding it there does not mean anyone
+// chose it. Give this goggle its own. If the service is switched on, keep the
+// password: a phone or computer may already be using it.
+static void settings_replace_shared_passwords(void) {
+    char fresh[WIFI_GENERATED_LEN + 1];
+    if (!g_setting.wifi.enable && !strcmp(g_setting.wifi.passwd[WIFI_MODE_AP], WIFI_SHARED_PASSWD) &&
+        random_password(fresh, sizeof(fresh))) {
+        strcpy(g_setting.wifi.passwd[WIFI_MODE_AP], fresh);
+        ini_puts("wifi", "ap_passwd", fresh, SETTING_INI);
+    }
+    if (!g_setting.wifi.ssh && !strcmp(g_setting.wifi.root_pw, WIFI_SHARED_PASSWD) &&
+        random_password(fresh, sizeof(fresh))) {
+        strcpy(g_setting.wifi.root_pw, fresh);
+        ini_puts("wifi", "root_pw", fresh, SETTING_INI);
     }
 }
 
@@ -543,7 +628,10 @@ void settings_load(void) {
     g_setting.power.cell_count_mode = ini_getl("power", "cell_count_mode", g_setting_defaults.power.cell_count_mode, SETTING_INI);
     g_setting.power.cell_count = ini_getl("power", "cell_count", g_setting_defaults.power.cell_count, SETTING_INI);
     g_setting.power.osd_display_mode = ini_getl("power", "osd_display_mode", g_setting_defaults.power.osd_display_mode, SETTING_INI);
-    g_setting.power.power_ana = ini_getl("power", "power_ana_rx", g_setting_defaults.power.power_ana, SETTING_INI);
+    // The official firmware calls this one external_analog_power_auto.
+    g_setting.power.power_ana = ini_getl("power", "power_ana_rx",
+                                         ini_getl("power", "external_analog_power_auto", g_setting_defaults.power.power_ana, SETTING_INI),
+                                         SETTING_INI);
     g_setting.power.calibration_offset = ini_getl("power", "calibration_offset_mv", g_setting_defaults.power.calibration_offset, SETTING_INI);
 
     // record
@@ -731,6 +819,9 @@ void settings_load(void) {
         }
     }
     dvr_trace_set_enabled(g_setting.storage.logging);
+
+    settings_sanitize();
+    settings_replace_shared_passwords();
 
 #ifdef HDZBOXPRO
     char buf[64];

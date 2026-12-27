@@ -282,16 +282,20 @@ static void page_wifi_generate_clientid(char *buffer, int size) {
 }
 
 /**
- * Hide password text from being viewed when browsing menu.
+ * Show the passwords other devices need to connect to the goggles. The password
+ * of somebody else's network stays hidden.
  */
-static void page_wifi_mask_password(lv_obj_t *obj, int size) {
-    static char buffer[128];
-    for (int i = 0; i < size; ++i) {
-        buffer[i] = '*';
+static void page_wifi_show_password(int mode, const char *text) {
+    char stars[WIFI_PASSWD_MAX];
+    if (mode == WIFI_MODE_STA) {
+        const size_t len = strnlen(text, sizeof(stars) - 1);
+        memset(stars, '*', len);
+        stars[len] = '\0';
+        text = stars;
     }
-    buffer[size] = 0;
-
-    lv_label_set_text(obj, buffer);
+    lv_label_set_text(page_wifi.page_1.passwd.input, text);
+    const bool shared = mode == WIFI_MODE_AP && !strcmp(text, WIFI_SHARED_PASSWD);
+    lv_label_set_text(page_wifi.page_1.passwd.status, shared ? "#FFFF00 Not unique, please change#" : "");
 }
 
 /**
@@ -699,7 +703,8 @@ static void page_wifi_create_page_1(lv_obj_t *parent) {
     page_wifi.page_1.passwd.label = create_label_item(parent, _lang("Password"), 1, 4, 1);
     page_wifi.page_1.passwd.input = create_label_item(parent, "", 2, 4, 2);
     page_wifi.page_1.passwd.status = create_label_item(parent, "", 4, 4, 2);
-    page_wifi_mask_password(page_wifi.page_1.passwd.input, strlen(g_setting.wifi.passwd[g_setting.wifi.mode]));
+    lv_label_set_recolor(page_wifi.page_1.passwd.input, false); // A password may contain #.
+    page_wifi_show_password(g_setting.wifi.mode, g_setting.wifi.passwd[g_setting.wifi.mode]);
 
     page_wifi.page_1.apply_settings = create_label_item(parent, _lang("Apply Settings"), 1, 5, 3);
     snprintf(buf, sizeof(buf), "< %s", _lang("Back"));
@@ -749,7 +754,8 @@ static void page_wifi_create_page_3(lv_obj_t *parent) {
     page_wifi.page_3.root_pw.label = create_label_item(parent, _lang("Root PW"), 1, 1, 1);
     page_wifi.page_3.root_pw.input = create_label_item(parent, "", 2, 1, 2);
     page_wifi.page_3.root_pw.status = create_label_item(parent, "", 4, 1, 2);
-    page_wifi_mask_password(page_wifi.page_3.root_pw.input, strlen(g_setting.wifi.root_pw));
+    lv_label_set_recolor(page_wifi.page_3.root_pw.input, false);
+    lv_label_set_text(page_wifi.page_3.root_pw.input, g_setting.wifi.root_pw);
 
     create_btn_group_item(&page_wifi.page_3.ssh.button, parent, 2, "SSH", _lang("On"), _lang("Off"), "", "", 2);
     btn_group_set_sel(&page_wifi.page_3.ssh.button, !g_setting.wifi.ssh);
@@ -839,10 +845,9 @@ static void page_wifi_exit() {
     snprintf(page_wifi.page_1.ssid.text[mode], WIFI_SSID_MAX, "%s", g_setting.wifi.ssid[mode]);
     lv_label_set_text(page_wifi.page_1.ssid.input, page_wifi.page_1.ssid.text[mode]);
     snprintf(page_wifi.page_1.passwd.text[mode], WIFI_PASSWD_MAX, "%s", g_setting.wifi.passwd[mode]);
-    page_wifi_mask_password(page_wifi.page_1.passwd.input, strlen(page_wifi.page_1.passwd.text[mode]));
-    lv_label_set_text(page_wifi.page_1.passwd.status, "");
+    page_wifi_show_password(mode, page_wifi.page_1.passwd.text[mode]);
     snprintf(page_wifi.page_3.root_pw.text, WIFI_PASSWD_MAX, "%s", g_setting.wifi.root_pw);
-    page_wifi_mask_password(page_wifi.page_3.root_pw.input, strlen(page_wifi.page_3.root_pw.text));
+    lv_label_set_text(page_wifi.page_3.root_pw.input, page_wifi.page_3.root_pw.text);
     lv_label_set_text(page_wifi.page_3.root_pw.status, "");
 
     page_wifi_dirty_flag_reset();
@@ -948,7 +953,7 @@ static void page_wifi_on_click(uint8_t key, int sel) {
             btn_group_toggle_sel(&page_wifi.page_1.mode.button);
             int mode = btn_group_get_sel(&page_wifi.page_1.mode.button);
             lv_label_set_text(page_wifi.page_1.ssid.input, page_wifi.page_1.ssid.text[mode]);
-            page_wifi_mask_password(page_wifi.page_1.passwd.input, strlen(page_wifi.page_1.passwd.text[mode]));
+            page_wifi_show_password(mode, page_wifi.page_1.passwd.text[mode]);
             page_wifi.page_1.mode.dirty =
                 (btn_group_get_sel(&page_wifi.page_1.mode.button) != g_setting.wifi.mode);
             break;
@@ -1068,7 +1073,7 @@ static void page_wifi_on_right_button(bool is_short) {
             case 1: {
                 int written = keyboard_get_text(page_wifi.page_3.root_pw.text, WIFI_PASSWD_MAX);
                 if (0 < written) {
-                    page_wifi_mask_password(page_wifi.page_3.root_pw.input, strlen(page_wifi.page_3.root_pw.text));
+                    lv_label_set_text(page_wifi.page_3.root_pw.input, page_wifi.page_3.root_pw.text);
                     if (written < 8) {
                         lv_label_set_text(page_wifi.page_3.root_pw.status, INVALID_TOO_SHORT_STR);
                     } else {
@@ -1126,11 +1131,10 @@ static void page_wifi_on_right_button(bool is_short) {
                     int mode = btn_group_get_sel(&page_wifi.page_1.mode.button);
                     int written = keyboard_get_text(page_wifi.page_1.passwd.text[mode], WIFI_PASSWD_MAX);
                     if (0 < written) {
-                        page_wifi_mask_password(page_wifi.page_1.passwd.input, strlen(page_wifi.page_1.passwd.text[mode]));
+                        page_wifi_show_password(mode, page_wifi.page_1.passwd.text[mode]);
                         if (written < 8) {
                             lv_label_set_text(page_wifi.page_1.passwd.status, INVALID_TOO_SHORT_STR);
                         } else {
-                            lv_label_set_text(page_wifi.page_1.passwd.status, "");
                             page_wifi.page_1.passwd.dirty =
                                 (0 != strcmp(page_wifi.page_1.passwd.text[mode], g_setting.wifi.passwd[mode]));
                         }

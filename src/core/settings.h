@@ -271,6 +271,8 @@ typedef struct {
 #define WIFI_SSID_MAX     33 // Includes NULL-Terminator
 #define WIFI_PASSWD_MAX   64 // Includes NULL-Terminator
 #define WIFI_PASSWD_MIN   8  // Minimum characters allowed
+#define WIFI_SHARED_PASSWD "divimath" // the same on every goggle, so never leave it in place
+#define WIFI_GENERATED_LEN 10
 #define WIFI_CLIENTID_MAX 15 // Includes NULL-Terminator
 
 enum {

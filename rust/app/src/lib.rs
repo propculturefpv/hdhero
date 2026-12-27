@@ -22,6 +22,7 @@ mod esp_port;
 )]
 mod ffi;
 mod head_tracker;
+mod input;
 mod language;
 mod log;
 mod lvgl;

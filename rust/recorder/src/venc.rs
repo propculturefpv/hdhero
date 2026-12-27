@@ -6,11 +6,11 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 
 use aw_sys::*;
+use hdhero_common::share::Frame;
 use hdhero_common::{debug, error, warning};
 
 use crate::conf::{Codec, Input, Rate, Video};
 use crate::mpp::{check, first_free, Code, NONE};
-use crate::share::Frame;
 use crate::sps;
 
 const PORT: VI_DEV = 0;

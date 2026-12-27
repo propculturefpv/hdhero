@@ -10,7 +10,6 @@ mod daily_log;
 mod disk;
 mod health;
 mod probe;
-mod share;
 mod sps;
 mod status;
 

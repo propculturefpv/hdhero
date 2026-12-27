@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
 use hdhero_common::ini::Ini;
+use hdhero_common::share::{Frame, Share};
 use hdhero_common::time::{tick_ms, LocalTime};
 use hdhero_common::{debug, error, info, trace};
 
@@ -11,7 +12,6 @@ use crate::audio::{Capture, Monitor};
 use crate::conf::{self, Input, Record, Sound, SoundCodec, Video};
 use crate::health::WriteHealth;
 use crate::mux::Mux;
-use crate::share::{Frame, Share};
 use crate::status::{self, Board, Status};
 use crate::venc::{Channel, Encoder};
 use crate::{clips, daily_log, disk, snapshot};

@@ -7,15 +7,16 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use hdhero_common::gogglemsg::{self, Inbox};
+use hdhero_common::lock::only_one;
 use hdhero_common::time::tick_ms;
-use hdhero_common::{control, debug, error, trace};
+use hdhero_common::{control, debug, error, record_conf, trace};
 
 use crate::recorder::Recorder;
-use crate::{status, venc};
+use crate::venc;
 
 /// Told by the scripts and the app. Do not change without them.
 const VERSION: &str = "1.0.0929";
-const OLD_CONFIG: &str = "/data/confs/record.conf";
+const LOCK: &str = "/tmp/record.pid";
 const CONTROL_FOLDER: &str = "/tmp/hdz-dvr-control";
 const TICK_MS: u32 = 500;
 
@@ -26,14 +27,14 @@ pub fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     debug!("record start");
-    let _lock = match status::only_one() {
+    let _lock = match only_one(LOCK) {
         Ok(Some(lock)) => lock,
         Ok(None) => return fail("already running"),
-        Err(e) => return fail(&format!("{}: {e}", status::LOCK)),
+        Err(e) => return fail(&format!("{}: {e}", LOCK)),
     };
     trace::start();
 
-    let config = argument.as_ref().filter(|path| Path::new(path).is_file()).cloned().unwrap_or_else(find_config);
+    let config = argument.as_ref().filter(|path| Path::new(path).is_file()).cloned().unwrap_or_else(record_conf::find);
     debug!("config: {config}");
     let requests = control::Server::open().map_err(|e| error!("no control queue: {e}")).ok();
     let mut recorder = Recorder::new(config);
@@ -56,24 +57,8 @@ fn fail(reason: &str) -> ExitCode {
     ExitCode::FAILURE
 }
 
-/// Prefer the file next to the program, which the app writes before every
-/// recording. The one in /data is an old copy and may name another file type.
-fn find_config() -> String {
-    let folder =
-        std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.to_str()?.to_owned())).unwrap_or_default();
-    let ours = format!("{folder}/confs/record.conf");
-    if Path::new(&ours).is_file() {
-        ours
-    } else if Path::new(OLD_CONFIG).is_file() {
-        trace::write("rec", format_args!("config_select FALLBACK conf='{OLD_CONFIG}' appConf='{ours}'"));
-        OLD_CONFIG.into()
-    } else {
-        format!("{folder}/record.conf")
-    }
-}
-
 fn serve(recorder: &mut Recorder, requests: Option<&control::Server>, retry_config: bool) {
-    let inbox = match Inbox::open() {
+    let inbox = match Inbox::open(gogglemsg::RECORDER) {
         Ok(inbox) => Some(inbox),
         Err(e) => {
             error!("no command queue: {e}");
@@ -96,8 +81,8 @@ fn serve(recorder: &mut Recorder, requests: Option<&control::Server>, retry_conf
                         format_args!("START while recording: skip reload, packType='{}'", recorder.params.kind),
                     );
                 } else {
-                    if retry_config && recorder.config == OLD_CONFIG {
-                        recorder.config = find_config();
+                    if retry_config && recorder.config == record_conf::OLD {
+                        recorder.config = record_conf::find();
                     }
                     recorder.load_params();
                 }

@@ -509,7 +509,6 @@ pub const SD_HMAX: u32 = 30;
 pub const SD_VMAX: u32 = 16;
 pub const HD_HMAX: u32 = 50;
 pub const HD_VMAX: u32 = 18;
-pub const RXBUF_SIZE: u32 = 64;
 pub const HEADER0: u32 = 86;
 pub const HEADER1: u32 = 128;
 pub const MSP_GET_BAND_CHAN: u32 = 768;
@@ -16851,50 +16850,14 @@ pub const VR_1080P24: video_resolution_t = 8;
 pub const VR_1080P50: video_resolution_t = 9;
 pub const VR_1080P60: video_resolution_t = 10;
 pub type video_resolution_t = ::core::ffi::c_uint;
-pub const RX_HEADER0: rx_state_e = 0;
-pub const RX_HEADER1: rx_state_e = 1;
-pub const RX_INDEX: rx_state_e = 2;
-pub const RX_LENGTH: rx_state_e = 3;
-pub const RX_CONFIG: rx_state_e = 4;
-pub const RX_OSD: rx_state_e = 5;
-pub const RX_CRC0: rx_state_e = 6;
-pub const RX_CRC1: rx_state_e = 7;
-pub type rx_state_e = ::core::ffi::c_uint;
 unsafe extern "C" {
-    pub fn recive_one_frame(uart_buf: *mut u8, uart_buf_len: u8);
-}
-unsafe extern "C" {
-    pub fn parser_rx(function: u8, index: u8, rx_buf: *mut u8);
-}
-unsafe extern "C" {
-    pub fn parser_config(rx_buf: *mut u8);
-}
-unsafe extern "C" {
-    pub fn parser_osd(raw: u8, rx_buf: *mut u8);
+    pub fn recive_one_frame(data: *mut u8, length: u8);
 }
 unsafe extern "C" {
     pub fn clear_screen();
 }
 unsafe extern "C" {
-    pub fn write_string(ch: u8, line_buf: *mut u8, col: u8);
-}
-unsafe extern "C" {
-    pub fn update_osd(line_buf: *mut u16, raw: u8);
-}
-unsafe extern "C" {
-    pub fn camTypeDetect(rData: u8);
-}
-unsafe extern "C" {
-    pub fn fcTypeDetect(rData: *mut u8);
-}
-unsafe extern "C" {
-    pub fn lqDetect(rData: u8);
-}
-unsafe extern "C" {
     pub fn lqStatistics();
-}
-unsafe extern "C" {
-    pub fn vtxTempDetect(rData: u8);
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -16948,12 +16911,6 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub static mut fc_osd: [[u16; 50usize]; 18usize];
-}
-unsafe extern "C" {
-    pub static mut loc_buf: [[u8; 4usize]; 18usize];
-}
-unsafe extern "C" {
-    pub static mut osd_page_buf: [[u8; 7usize]; 18usize];
 }
 unsafe extern "C" {
     pub static mut last_rcv_seconds0: u16;

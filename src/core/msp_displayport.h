@@ -10,9 +10,6 @@ extern "C" {
 #define SD_VMAX    16
 #define HD_HMAX    50
 #define HD_VMAX    18
-#define RXBUF_SIZE 64
-
-// #define DEBUG_DISPLAYPORT
 
 #define HEADER0 0x56
 #define HEADER1 0x80
@@ -39,30 +36,11 @@ typedef enum {
     VR_1080P60
 } video_resolution_t;
 
-typedef enum {
-    RX_HEADER0,
-    RX_HEADER1,
-    RX_INDEX,
-    RX_LENGTH,
-    RX_CONFIG,
-    RX_OSD,
-    RX_CRC0,
-    RX_CRC1
-} rx_state_e;
-
-void recive_one_frame(uint8_t *uart_buf, uint8_t uart_buf_len);
-void parser_rx(uint8_t function, uint8_t index, uint8_t *rx_buf);
-void parser_config(uint8_t *rx_buf);
-void parser_osd(uint8_t raw, uint8_t *rx_buf);
+// Bytes from the transmitter, as they come.
+void recive_one_frame(uint8_t *data, uint8_t length);
 void clear_screen();
-void write_string(uint8_t ch, uint8_t *line_buf, uint8_t col);
-void update_osd(uint16_t *line_buf, uint8_t raw);
-
-void camTypeDetect(uint8_t rData);
-void fcTypeDetect(uint8_t *rData);
-void lqDetect(uint8_t rData);
+// Call it often. It sets the link quality once a second.
 void lqStatistics();
-void vtxTempDetect(uint8_t rData);
 
 typedef struct {
     video_resolution_t mode;
@@ -84,8 +62,6 @@ extern uint8_t vtxType;
 extern uint8_t vtxFcLock;
 
 extern uint16_t fc_osd[HD_VMAX][HD_HMAX];
-extern uint8_t loc_buf[HD_VMAX][4];
-extern uint8_t osd_page_buf[HD_VMAX][7];
 
 extern uint16_t last_rcv_seconds0;
 extern uint16_t last_rcv_seconds1;

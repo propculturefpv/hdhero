@@ -23,6 +23,7 @@ mod ffi;
 mod head_tracker;
 mod language;
 mod log;
+mod osd_packets;
 mod paths;
 mod self_test;
 mod settings;

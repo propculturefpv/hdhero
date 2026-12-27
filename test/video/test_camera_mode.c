@@ -70,12 +70,16 @@ static void test_expansion_power(void) {
 #endif
 
 static void publish(uint8_t mode, uint8_t ratio) {
-    uint8_t packet[13] = {0};
-    packet[1] = mode;
-    memcpy(packet + 2, "BTFL", 4);
-    packet[12] = ratio ? 0xaa : 0x55;
-    parser_config(packet);
-    parser_config(packet); // the existing camera-type debounce needs two packets
+    uint8_t packet[18] = {HEADER0, HEADER1, 0xff, 12, mode, 'B', 'T', 'F', 'L'};
+    packet[15] = ratio ? 0xaa : 0x55;
+    for (int i = 0; i < 16; i++) { // The two checksums.
+        packet[16] ^= packet[i];
+        packet[17] ^= packet[i];
+        for (int bit = 0; bit < 8; bit++)
+            packet[17] = packet[17] & 0x80 ? packet[17] << 1 ^ 0xd5 : packet[17] << 1;
+    }
+    recive_one_frame(packet, sizeof(packet));
+    recive_one_frame(packet, sizeof(packet)); // the existing camera-type debounce needs two packets
 }
 
 static void inject(int point) {

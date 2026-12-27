@@ -149,3 +149,9 @@ Newest last. Each can be reversed on its own.
     "Reset settings" did nothing in the emulator; now it resets that file.
     `host-tested`, `emulator-tested`.
     rc1 has the first fault, but its package has all the files.
+15. **OSD packets for rows that do not exist are ignored.** A packet from the
+    video transmitter can name rows up to 31, and the C code wrote them behind
+    the end of its table for 18 rows, over other variables. The checksums do not
+    help, as such a packet can be whole. `test/osd/overflow.c` failed on the C
+    code and passes now. `host-tested`, `needs-hardware`. rc1 still has the fault.
+    Also, the link quality no longer sticks at 0 after 18 hours.

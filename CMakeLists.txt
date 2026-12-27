@@ -284,10 +284,10 @@ if(NOT EMULATOR_BUILD)
 
 	# image build
 	add_custom_target(MKAPP ALL
-		COMMAND rsync -r ${PROJECT_SOURCE_DIR}/mkapp ${CMAKE_CURRENT_BINARY_DIR}/
+		COMMAND rsync -rp ${PROJECT_SOURCE_DIR}/mkapp ${CMAKE_CURRENT_BINARY_DIR}/
 	)
-	add_custom_command(
-		OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/out/${PROJECT_NAME}
+	# Always repackage: a changed script or resource has no build rule of its own.
+	add_custom_target(${PROJECT_NAME}-OTA ALL
 		COMMAND size -A ${PROJECT_NAME}
 		COMMAND mkdir -p ${CMAKE_CURRENT_BINARY_DIR}/out/
 		COMMAND cp ${PROJECT_NAME} ${CMAKE_CURRENT_BINARY_DIR}/out/
@@ -297,9 +297,6 @@ if(NOT EMULATOR_BUILD)
 		COMMAND cp record ${RECORD_APP_PATH}
 		COMMAND cp rtspLive ${RECORD_APP_PATH}
 		COMMAND cd ${CMAKE_CURRENT_BINARY_DIR} && ./mkapp/mkapp_ota.sh
-		DEPENDS MKAPP ${PROJECT_NAME} record rtspLive
 	)
-	add_custom_target(${PROJECT_NAME}-OTA ALL
-		DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/out/${PROJECT_NAME}
-	)
+	add_dependencies(${PROJECT_NAME}-OTA MKAPP ${PROJECT_NAME} record rtspLive)
 endif()

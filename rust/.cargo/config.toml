@@ -1,0 +1,5 @@
+# The goggles' programs are linked by their own compiler against their own C
+# library, musl 1.1.18, and not against the one that comes with Rust.
+[target.armv7-unknown-linux-musleabihf]
+linker = "../toolchain/bin/arm-buildroot-linux-musleabihf-gcc"
+rustflags = ["-C", "target-feature=-crt-static", "-C", "link-self-contained=no"]

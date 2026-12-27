@@ -11,9 +11,11 @@ name = "record"
 path = "src/main.rs"
 
 [dependencies]
-aw-sys = { path = "../aw-sys" }
 hdhero-common = { path = "../common" }
 libc.workspace = true
+
+[target.'cfg(target_arch = "arm")'.dependencies]
+aw-sys = { path = "../aw-sys" }
 
 [lints]
 workspace = true

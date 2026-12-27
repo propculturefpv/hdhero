@@ -31,7 +31,7 @@ const TOTAL: usize = DATA_AT + SLOTS * (VIDEO + AUDIO);
 pub enum Frame {
     Key = 1,
     Delta = 2,
-    Other = 3,
+    /// Stream headers, and anything that is neither of the above.
     Headers = 4,
 }
 

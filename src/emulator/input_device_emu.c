@@ -22,7 +22,7 @@
 #define RBTN_DOUBLE_CLICK_MS 250
 
 // Drain pending SDL events (keyboard -> goggle buttons/wheel). macOS Cocoa
-// requires this to run on the main thread, so main.c calls it from the main
+// requires this to run on the main thread, so rust/app/src/start.rs calls it from the main
 // loop; other platforms call it from the background input thread below.
 void input_device_pump(void) {
     static uint32_t btn_wheel_start = 0;
@@ -146,7 +146,7 @@ void input_backend_init(void) {
 void *input_backend_thread(void *ptr) {
     (void)ptr;
     // macOS Cocoa and Windows require SDL events to be pumped on the main (window)
-    // thread, so there main.c drives input_device_pump() from its loop and this
+    // thread, so there start.rs drives input_device_pump() from its loop and this
     // thread idles. Elsewhere (Linux/X11) the background thread pumps.
 #if !defined(__APPLE__) && !defined(_WIN32)
     while (true) {

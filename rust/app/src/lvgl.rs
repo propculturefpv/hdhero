@@ -73,6 +73,11 @@ impl Object {
         unsafe { Self(ffi::lv_disp_get_scr_act(ffi::lv_disp_get_default())) }
     }
 
+    /// Above all screens.
+    pub fn top_layer() -> Self {
+        unsafe { Self(ffi::lv_disp_get_layer_top(ffi::lv_disp_get_default())) }
+    }
+
     pub fn panel(self) -> Self {
         unsafe { Self(ffi::lv_obj_create(self.0)) }
     }

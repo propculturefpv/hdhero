@@ -38,6 +38,7 @@ mod sleep;
 mod sources;
 #[cfg(not(feature = "goggle"))]
 mod spectrum;
+mod start;
 mod state;
 mod telemetry;
 mod util;

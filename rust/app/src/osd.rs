@@ -858,8 +858,7 @@ extern "C" fn thread_osd(_: *mut c_void) -> *mut c_void {
 
 /// Some texts as from Betaflight, to see the overlay without a flight controller.
 #[cfg(feature = "emulator")]
-#[no_mangle]
-extern "C" fn osd_inject_mock_fc() {
+pub fn show_example() {
     let mut screen = crate::osd_packets::NO_CELLS;
     for (row, column, text) in [
         (0, 1, "16.8V"),

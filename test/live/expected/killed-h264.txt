@@ -1,0 +1,2 @@
+the connection ends, after a picture: True
+exit code 0, client wanted: no

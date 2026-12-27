@@ -1,0 +1,8 @@
+ffmpeg tcp: exit 0
+ffprobe tcp: hevc,Main,1280,720
+ffmpeg udp: exit 0
+ffprobe udp: hevc,Main,1280,720
+ffmpeg http: exit 0
+ffprobe http: hevc,Main,1280,720
+server alive
+exit code 0, client wanted: no

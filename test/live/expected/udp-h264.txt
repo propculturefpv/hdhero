@@ -1,0 +1,52 @@
+> DESCRIBE
+< RTSP/1.0 200 OK
+< CSeq: 1
+< Date: DATE
+< Content-Base: rtsp://IP:8554/hdzero/
+< Content-Type: application/sdp
+< Content-Length: N
+< 
+< v=0
+< o=- TIME 1 IN IP4 IP
+< s=Session streamed by "HDZERO"
+< i=hdzero
+< t=0 0
+< a=tool:HD Hero
+< a=type:broadcast
+< a=control:*
+< a=range:npt=now-
+< a=x-qt-text-nam:Session streamed by "HDZERO"
+< a=x-qt-text-inf:hdzero
+< m=video 0 RTP/AVP 96
+< c=IN IP4 0.0.0.0
+< b=AS:4000
+< a=rtpmap:96 H264/90000
+< a=fmtp:96 packetization-mode=1;profile-level-id=64001F;sprop-parameter-sets=Z2QAH6yyAKALdgIgAAADACAAAAeB4wZJ,aOvMsiw=
+< a=control:track1
+> SETUP Transport: RTP/AVP;unicast;client_port=40000-40001
+< RTSP/1.0 200 OK
+< CSeq: 2
+< Date: DATE
+< Transport: RTP/AVP;unicast;destination=IP;source=IP;client_port=40000-40001;server_port=PORTS
+< Session: SESSION;timeout=65
+even port: True
+> PLAY
+< RTSP/1.0 200 OK
+< CSeq: 3
+< Date: DATE
+< Range: npt=N-
+< Session: SESSION
+< RTP-Info: url=rtsp://IP:8554/hdzero/track1;seq=N;rtptime=N
+numbers as promised: True
+> TEARDOWN
+< RTSP/1.0 200 OK
+< CSeq: 4
+< Date: DATE
+largest packet fits Wi-Fi without being split: True
+starts with stream headers and a key frame: True
+every unit right: True
+time steps of about 1/30 s: True, one marker a picture: True
+first report: [200, '202:item 1'] from the port above: True
+quiet after TEARDOWN
+server alive
+exit code 0, client wanted: no

@@ -1,0 +1,4 @@
+whole units: True more than 25: True
+whole units: True more than 25: True
+server alive
+exit code 0, client wanted: no

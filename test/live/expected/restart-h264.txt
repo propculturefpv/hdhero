@@ -1,0 +1,4 @@
+whole units: True, more than 90 pictures: True
+time goes on by itself: True
+server alive
+exit code 0, client wanted: no

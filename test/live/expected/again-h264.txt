@@ -1,0 +1,14 @@
+numbers as promised: True
+largest packet fits Wi-Fi without being split: True
+starts with stream headers and a key frame: True
+every unit right: True
+time steps of about 1/30 s: True, one marker a picture: True
+first report: [200, '202:item 1']
+numbers as promised: True
+largest packet fits Wi-Fi without being split: True
+starts with stream headers and a key frame: True
+every unit right: True
+time steps of about 1/30 s: True, one marker a picture: True
+first report: [200, '202:item 1']
+server alive
+exit code 0, client wanted: no

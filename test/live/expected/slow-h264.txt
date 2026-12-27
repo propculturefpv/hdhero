@@ -1,0 +1,4 @@
+whole units, in order: True
+pictures were left out: True
+server alive
+exit code 0, client wanted: no

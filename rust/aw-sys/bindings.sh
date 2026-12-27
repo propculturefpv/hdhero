@@ -8,6 +8,7 @@ FROM rust:1.100.1-slim-bookworm
 RUN apt-get update && apt-get -y install --no-install-recommends libclang-dev clang && \
     cargo install --locked bindgen-cli --version 0.72.1 && rustup component add rustfmt
 D
+[ "${1:-}" != --image-only ] || exit 0
 docker run --rm -v "$PWD:/src" -v hdhero-toolchain:/toolchain:ro -w /src hdzero-bindgen bash -c '
 sys=/toolchain/arm-buildroot-linux-musleabihf/sysroot
 bindgen rust/aw-sys/wrapper.h -o rust/aw-sys/src/bindings.rs \

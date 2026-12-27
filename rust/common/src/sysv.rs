@@ -12,6 +12,9 @@ pub unsafe trait Message: Copy {
     const PAYLOAD: usize = size_of::<Self>() - size_of::<libc::c_long>();
 }
 
+/// For `receive`: cut a message that is too long, instead of leaving it there.
+pub const TRUNCATE: libc::c_int = libc::MSG_NOERROR;
+
 pub fn open(key: libc::key_t, flags: libc::c_int) -> Result<libc::c_int> {
     // SAFETY: no pointers.
     match unsafe { libc::msgget(key, flags) } {

@@ -86,7 +86,7 @@ impl Server {
 
     /// The next valid request. Anything malformed is thrown away.
     pub fn receive(&self) -> Option<Request> {
-        let (raw, n) = sysv::receive::<RawRequest>(self.0, REQUEST, libc::MSG_NOERROR).ok()?;
+        let (raw, n) = sysv::receive::<RawRequest>(self.0, REQUEST, sysv::TRUNCATE).ok()?;
         parse(raw, n)
     }
 
@@ -164,7 +164,7 @@ impl Client {
     /// `None`: not yet. An answer to an earlier request is thrown away.
     pub fn answer(&self, order: &Order) -> Result<Option<Answer>> {
         let order = &order.0;
-        let (raw, n) = match sysv::receive::<RawReply>(self.0, order.owner as libc::c_long + 1024, libc::MSG_NOERROR) {
+        let (raw, n) = match sysv::receive::<RawReply>(self.0, order.owner as libc::c_long + 1024, sysv::TRUNCATE) {
             Err(e) if matches!(e.raw_os_error(), Some(libc::ENOMSG | libc::EINTR)) => return Ok(None),
             received => received?,
         };

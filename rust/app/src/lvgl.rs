@@ -16,18 +16,7 @@ impl Lock {
     /// None once `give_up` says so, for a thread that the holder may wait for.
     pub fn unless(give_up: impl Fn() -> bool) -> Option<Self> {
         while !give_up() {
-            // SAFETY: plain numbers, and the mutex lives as long as the app.
-            let result = unsafe {
-                let mut until = std::mem::zeroed();
-                libc::clock_gettime(libc::CLOCK_REALTIME, &mut until);
-                until.tv_nsec += 100_000_000;
-                if until.tv_nsec >= 1_000_000_000 {
-                    until.tv_nsec -= 1_000_000_000;
-                    until.tv_sec += 1;
-                }
-                libc::pthread_mutex_timedlock(&raw mut ffi::lvgl_mutex, &until)
-            };
-            if result == 0 {
+            if lock_for_a_while() {
                 return Some(Self(()));
             }
         }
@@ -237,4 +226,33 @@ impl Object {
             unsafe { ffi::lv_obj_add_style(self.0, style, 0) };
         }
     }
+}
+
+/// Wait for LVGL's mutex, but at most 100 ms. Returns whether this thread has it.
+#[cfg(not(target_os = "macos"))]
+fn lock_for_a_while() -> bool {
+    // SAFETY: plain numbers, and the mutex lives as long as the app.
+    unsafe {
+        let mut until = std::mem::zeroed();
+        libc::clock_gettime(libc::CLOCK_REALTIME, &mut until);
+        until.tv_nsec += 100_000_000;
+        if until.tv_nsec >= 1_000_000_000 {
+            until.tv_nsec -= 1_000_000_000;
+            until.tv_sec += 1;
+        }
+        libc::pthread_mutex_timedlock(&raw mut ffi::lvgl_mutex, &until) == 0
+    }
+}
+
+/// macOS cannot wait for a mutex for a limited time.
+#[cfg(target_os = "macos")]
+fn lock_for_a_while() -> bool {
+    (0..100).any(|_| {
+        // SAFETY: the mutex lives as long as the app.
+        let locked = unsafe { libc::pthread_mutex_trylock(&raw mut ffi::lvgl_mutex) } == 0;
+        if !locked {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        locked
+    })
 }

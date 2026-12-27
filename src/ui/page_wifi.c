@@ -226,7 +226,10 @@ static void page_wifi_update_services() {
 
     if ((fp = fopen(WIFI_DHCP_CFG, "w"))) {
         int ip[4];
-        sscanf(g_setting.wifi.ip_addr, "%d.%d.%d.%d", &ip[3], &ip[2], &ip[1], &ip[0]);
+        if (sscanf(g_setting.wifi.ip_addr, "%d.%d.%d.%d", &ip[3], &ip[2], &ip[1], &ip[0]) != 4) {
+            // The page says that the address is not valid. Use the network of the default one.
+            ip[3] = 192, ip[2] = 168, ip[1] = 2;
+        }
         fprintf(fp, "start\t%d.%d.%d.100\n", ip[3], ip[2], ip[1]);
         fprintf(fp, "end\t%d.%d.%d.254\n", ip[3], ip[2], ip[1]);
         fprintf(fp, "interface\twlan0\n");

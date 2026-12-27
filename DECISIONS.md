@@ -190,3 +190,11 @@ Newest last. Each can be reversed on its own.
     35,000 lines on emulated ARM. Differences: a sound file for the audio test with
     a sample rate of 0 is refused; the C code divided by it. Memory of a clip that
     could not be opened is given back. `emulator-tested`, `needs-hardware`.
+22. **The Power page no longer writes past its text.** A voltage calibration
+    below zero is one character longer than the space for it was. `test/ui` failed
+    before. `host-tested`, `needs-hardware`. rc1 still has the fault.
+23. **An invalid Wi-Fi address no longer gives a random DHCP range.** The page
+    warns about such an address but lets the pilot apply it. The C code then read
+    memory it had not set. Now it takes the default network, 192.168.2.
+    `test/ui` differed from run to run before. `host-tested`, `needs-hardware`.
+    rc1 still has the fault.

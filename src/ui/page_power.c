@@ -159,8 +159,8 @@ static lv_obj_t *page_power_create(lv_obj_t *parent, panel_arr_t *arr) {
     create_label_item(cont, buf, 1, pp_power.p_arr.max - 1, 1);
 
     // set menu entry min/max values and labels
-    char str[6];
-    snprintf(str, sizeof(buf), "%.2f", g_setting.power.voltage / 1000.0);
+    char str[8];
+    snprintf(str, sizeof(str), "%.2f", g_setting.power.voltage / 1000.0);
     lv_slider_set_range(slider_group_cell_voltage.slider, WARNING_CELL_VOLTAGE_MIN, WARNING_CELL_VOLTAGE_MAX);
     lv_label_set_text(slider_group_cell_voltage.label, str);
 
@@ -170,11 +170,11 @@ static lv_obj_t *page_power_create(lv_obj_t *parent, panel_arr_t *arr) {
     lv_slider_set_value(slider_group_gradual_voltage.slider, g_setting.power.warning_voltage_gradual, LV_ANIM_OFF);
     lv_label_set_text(slider_group_gradual_voltage.label, str_g);
 
-    snprintf(str, sizeof(buf), "%d", g_setting.power.cell_count);
+    snprintf(str, sizeof(str), "%d", g_setting.power.cell_count);
     lv_slider_set_range(slider_group_cell_count.slider, CELL_MIN_COUNT, CELL_MAX_COUNT);
     lv_label_set_text(slider_group_cell_count.label, str);
 
-    snprintf(str, sizeof(buf), "%.2fV", g_setting.power.calibration_offset / 1000.0);
+    snprintf(str, sizeof(str), "%.2fV", g_setting.power.calibration_offset / 1000.0);
     lv_slider_set_range(slider_group_calibration_offset.slider, CALIBRATION_OFFSET_MIN, CALIBRATION_OFFSET_MAX);
     lv_label_set_text(slider_group_calibration_offset.label, str);
 

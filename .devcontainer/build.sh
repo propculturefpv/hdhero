@@ -123,7 +123,8 @@ firmware_g2() {
 
 run_tests() {
     ensure_image hdzero-test Dockerfile.test > /dev/null 2>&1
-    DRUN "${CARGO[@]}" -e CARGO_TARGET_DIR=/cargo/target hdzero-test ./test/run.sh
+    # test/ui keeps its files in memory.
+    DRUN --shm-size=512m "${CARGO[@]}" -e CARGO_TARGET_DIR=/cargo/target hdzero-test ./test/run.sh
 }
 
 # Needs the firmware build.

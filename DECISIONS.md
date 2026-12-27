@@ -169,3 +169,9 @@ Newest last. Each can be reversed on its own.
     pilot sees are the same as in C: `test/record/control.c` compares about
     30,000 lines for each product. `host-tested`, `emulator-tested`,
     `needs-hardware`.
+18. **Old characters no longer stay on the screen after a change of size.** The
+    overlay has one grid of characters for 720 lines and one for 1080. Both shared
+    one note of what they show, so characters of an earlier video could come back
+    with the next change, for example from a 1080p camera to a 720p one. Now each
+    grid has its own. `test/osd/overlay.c` failed before. `host-tested`,
+    `needs-hardware`. rc1 still has the fault.

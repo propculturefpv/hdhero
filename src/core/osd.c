@@ -57,7 +57,8 @@ static sem_t osd_semaphore;
 static osd_resource_t is_fhd;
 static fc_variant_t g_fc_variant_type = FC_VARIANT_UNKNOWN;
 
-static uint16_t osd_buf_shadow[HD_VMAX][HD_HMAX];
+// What each of the two screens shows. They keep it while the other one is on.
+static uint16_t osd_buf_shadow[2][HD_VMAX][HD_HMAX];
 static char clock_date[32] = {"2023/08/10"},
             clock_time[32] = {"12:00:00"},
             clock_format[8] = {"PM"};
@@ -1041,16 +1042,14 @@ int osd_clear(void) {
     return 0;
 }
 
-static int draw_osd_on_screen(uint8_t row, uint8_t col) {
+static void draw_osd_on_screen(uint8_t row, uint8_t col, uint16_t ch) {
     pthread_mutex_lock(&lvgl_mutex);
-    int index = osd_buf_shadow[row][col];
+    osd_buf_shadow[is_fhd][row][col] = ch;
     if (is_fhd)
-        lv_img_set_src(img_arr[is_fhd][row][col], &osd_font_fhd.data[index]);
+        lv_img_set_src(img_arr[is_fhd][row][col], &osd_font_fhd.data[ch]);
     else
-        lv_img_set_src(img_arr[is_fhd][row][col], &osd_font_hd.data[index]);
+        lv_img_set_src(img_arr[is_fhd][row][col], &osd_font_hd.data[ch]);
     pthread_mutex_unlock(&lvgl_mutex);
-
-    return 0;
 }
 
 static void embedded_osd_init(uint8_t fhd) {
@@ -1395,17 +1394,6 @@ void load_fc_osd_font(uint8_t fhd) {
     }
 }
 
-void osd_shadow_clear(void) {
-    for (int i = 0; i < HD_VMAX; i++) {
-        for (int j = 0; j < HD_HMAX; j++) {
-            if (osd_buf_shadow[i][j] != 0x20) {
-                osd_buf_shadow[i][j] = 0x20;
-                draw_osd_on_screen(i, j);
-            }
-        }
-    }
-}
-
 ///////////////////////////////////////////////////////////////////////////////
 // Threads for updating FC OSD
 
@@ -1451,16 +1439,9 @@ void osd_inject_mock_fc(void) {
 #endif
 
 void *thread_osd(void *ptr) {
-    static uint8_t fhd_d = 0;
     for (;;) {
         // wait for signal to render
         sem_wait(&osd_semaphore);
-
-        // clear shadow buffer when mode changes
-        if (fhd_d != is_fhd) {
-            osd_shadow_clear();
-            fhd_d = is_fhd;
-        }
 
         // display osd
         for (int i = 0; i < HD_VMAX; i++) {
@@ -1468,10 +1449,8 @@ void *thread_osd(void *ptr) {
                 uint16_t ch = fc_osd[i][j];
                 if (ch == 0x20)
                     ch = elrs_osd[i][j];
-                if (ch != osd_buf_shadow[i][j]) {
-                    osd_buf_shadow[i][j] = ch;
-                    draw_osd_on_screen(i, j);
-                }
+                if (ch != osd_buf_shadow[is_fhd][i][j])
+                    draw_osd_on_screen(i, j, ch);
             }
         }
     }

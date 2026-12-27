@@ -39,3 +39,4 @@ __pycache__/
 /dist/
 *.dSYM/
 /test/playback/test_clip_files
+/build_emu_mac/

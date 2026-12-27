@@ -142,10 +142,14 @@ dist() {
     bin=("$REPO_ROOT"/build_goggle2/out/HDZERO_GOGGLE2-*.bin)
     [ "${#bin[@]}" = 1 ] && [ -f "${bin[0]}" ] || { echo "need exactly one G2 package in build_goggle2/out"; return 1; }
     [ ! -e "$out" ] || { echo "dist/ exists, move it away first"; return 1; }
-    mkdir -p "$out/sd-test" "$out/emulator" &&
+    mkdir -p "$out/sd-test" "$out/emulator/linux-x86_64" &&
     cp "${bin[0]}" "$out/" &&
     cp "$REPO_ROOT"/misc/sd-test/* "$REPO_ROOT/build_goggle2/out/HDZGOGGLE" "$out/sd-test/" &&
-    cp "$REPO_ROOT/build_emu_linux_g2/HDZGOGGLE" "$out/emulator/HDZGOGGLE-linux-x86_64" &&
+    cp "$REPO_ROOT/build_emu_linux_g2/HDZGOGGLE" "$out/emulator/linux-x86_64/" &&
+    if [ -x "$REPO_ROOT/build_emu_mac/HDZGOGGLE" ]; then
+        # Optional: cmake -S . -B build_emu_mac -DEMULATOR_BUILD=ON -DHDZ_GOGGLE2=ON -DHDZ_GOGGLE=OFF
+        mkdir -p "$out/emulator/macos-arm64" && cp "$REPO_ROOT/build_emu_mac/HDZGOGGLE" "$out/emulator/macos-arm64/"
+    fi &&
     (cd "$out" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs shasum -a 256 > SHA256SUMS && cat SHA256SUMS)
 }
 

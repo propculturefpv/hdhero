@@ -58,3 +58,9 @@ Newest last. Each can be reversed on its own.
 19. **Amber replaces red as the accent.** Red is kept for faults.
 20. **The spectrum analyzer from Nicholas's fork is in,** after Analog RSSI in the
    menu. It moves nothing except Go Sleep, one place down.
+21. **A failed update keeps "do not power off" on screen** until an update succeeds,
+   even if the next try is refused before it starts. If the app write itself was
+   cut off, the scripts for another try may be gone. Then only the recovery card
+   is left. Not solved here.
+22. **Clips whose file name is longer than 63 characters are not listed** in
+   Playback. They used to overflow a buffer.

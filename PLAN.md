@@ -41,8 +41,8 @@ Labels: `host-tested`, `emulator-tested`, `needs-hardware`.
 
 ## Finish
 - [x] Spectrum analyzer from Nicholas's fork
-- [ ] Skeptical review of the full diff
-- [ ] Clean clone build, `dist/`, `MORNING.md`
+- [x] Skeptical review of the full diff
+- [x] Clean clone build, `dist/`, `MORNING.md`
 
 ## Known, not done
 - [ ] New texts are English only

@@ -13,6 +13,11 @@ void set_register(int reg, int value);
 extern int (*registers)(int port, int device, int reg);
 // Called for every register that is written, if set.
 extern void (*written)(int port, int device, int reg, int value);
+// Called for every command to a DM5680, with the first byte after it, if set.
+// The left one is at UART 2, the right one at UART 1.
+extern void (*commanded)(int port, int command, int value);
+// Called for every GPIO that is set, if set.
+extern void (*pin)(int number, bool high);
 // Whether to print the trace. On at first.
 extern bool tracing;
 // A file that can be read. NULL takes it away.

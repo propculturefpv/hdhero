@@ -32,7 +32,7 @@ extern "C" fn IT66121_init() {
 
 /// Shift or invert the pixel clock. Two versions of the chip do it differently.
 #[no_mangle]
-extern "C" fn IT66121_set_phase(phase: u8, invert: u8) {
+pub extern "C" fn IT66121_set_phase(phase: u8, invert: u8) {
     IT66121.write(0x59, 0x40 | (invert & 1) << 3);
     match IT66121.read(0x02) {
         0x12 => IT66121.write(0x70, 0x48 | phase),

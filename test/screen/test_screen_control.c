@@ -1,21 +1,24 @@
+// Who may turn the screens on, seen from the register that does it.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "../drivers/goggles.h"
+#include "driver/i2c.h"
 #include "driver/screen.h"
 
 static int raw_calls;
 static bool raw_state;
 
-static void fake_display_raw(bool on) {
-    raw_calls++;
-    raw_state = on;
+static void on_write(int port, int device, int reg, int value) {
+    // 0x83 comes first in both directions.
+    if (port == 2 && device == ADDR_FPGA && reg == 0xa3 && value != 0x83) {
+        if (value != 0x03 && value != 0x80)
+            abort();
+        raw_calls++;
+        raw_state = value == 0x03;
+    }
 }
-
-screen_t screen = {
-    .display = screen_display_request,
-    .display_raw = fake_display_raw,
-};
 
 static void check(bool condition, const char *message) {
     if (!condition) {
@@ -25,6 +28,10 @@ static void check(bool condition, const char *message) {
 }
 
 int main(void) {
+    tracing = false;
+    written = on_write;
+    iic_init();
+
     // An early hold latches before the physical backend receives its first
     // request; this is how the development marker avoids a relaunch flash.
     screen_set_inhibited(SCREEN_INHIBIT_AUXILIARY, true);

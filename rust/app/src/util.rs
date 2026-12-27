@@ -12,8 +12,9 @@ mod update_monitor;
 mod wav_info;
 
 pub use filesystem::write_text;
+pub use system::execute;
 #[cfg(not(feature = "goggle"))]
-pub use system::{execute, shell};
+pub use system::shell;
 
 /// The whole number that a text starts with, like C's `atoi`: 0 if there is none.
 pub fn leading_number(text: &str) -> i32 {

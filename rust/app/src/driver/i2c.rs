@@ -21,6 +21,9 @@ pub struct Chip {
 }
 
 pub const FPGA: Chip = Chip { port: 2, address: 0x64 };
+/// The FPGA of the first goggles that sits between the main one and the OLEDs.
+#[cfg(not(feature = "boxpro"))]
+pub const AL_FPGA: Chip = Chip { port: 2, address: 0x65 };
 pub const TP2825: Chip = Chip { port: 2, address: if cfg!(feature = "boxpro") { 0x45 } else { 0x44 } };
 pub const IT66121: Chip = Chip { port: 1, address: 0x4c };
 pub const IT66021: Chip = Chip { port: 3, address: 0x49 };

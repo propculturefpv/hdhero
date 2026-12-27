@@ -113,9 +113,24 @@ extern "C" fn DM5680_req_ver() {
     send_both(&[0x01]);
 }
 
+/// The DM6302 radios: 0 holds them in reset, 1 lets them run.
+pub fn reset_radio(run: u8) {
+    send_both(&[0x04, run]);
+}
+
+/// The part of the receivers that turns the signal into a picture.
+pub fn run_baseband(run: u8) {
+    send_both(&[0x10, run]);
+}
+
+/// The module in the bay.
+pub fn analog_module_power(on: bool) {
+    send(Side::Left, &[0x06, on.into()]);
+}
+
 #[no_mangle]
 extern "C" fn DM5680_ResetRF(run: u8) {
-    send_both(&[0x04, run]);
+    reset_radio(run);
 }
 
 #[no_mangle]
@@ -128,15 +143,15 @@ extern "C" fn DM5680_ResetHDMI_RX(run: u8) {
     reset_hdmi_in(run);
 }
 
-/// The receiver takes 0 for on.
+/// Not 1 for on: this turns the module off.
 #[no_mangle]
-extern "C" fn DM5680_ExternalAnalog_Power(on: u8) {
-    send(Side::Left, &[0x06, (on == 0).into()]);
+extern "C" fn DM5680_ExternalAnalog_Power(off: u8) {
+    analog_module_power(off == 0);
 }
 
 #[no_mangle]
 extern "C" fn DM5680_SetBB(run: u8) {
-    send_both(&[0x10, run]);
+    run_baseband(run);
 }
 
 #[no_mangle]
@@ -150,7 +165,7 @@ extern "C" fn DM5680_req_rssi() {
 }
 
 #[no_mangle]
-extern "C" fn DM5680_SetFPS(mode: u8) {
+pub extern "C" fn DM5680_SetFPS(mode: u8) {
     send_both(&[0x17, mode]);
 }
 
@@ -167,12 +182,12 @@ extern "C" fn DM5680_ReadReg(page: u8, register: u8) {
 
 /// 0: 27 MHz, 1: 17 MHz
 #[no_mangle]
-extern "C" fn DM5680_SetBR(narrow: u8) {
+pub extern "C" fn DM5680_SetBR(narrow: u8) {
     send_both(&[0x1a, narrow]);
 }
 
 #[no_mangle]
-extern "C" fn DM5680_clear_vldflg() {
+pub extern "C" fn DM5680_clear_vldflg() {
     rx_status.update(|both| both.iter_mut().for_each(|receiver| receiver.rx_valid = 0));
 }
 

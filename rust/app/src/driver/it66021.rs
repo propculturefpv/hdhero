@@ -23,7 +23,7 @@ extern "C" fn IT66021_close() {
 }
 
 #[no_mangle]
-extern "C" fn IT66021_init() {
+pub extern "C" fn IT66021_init() {
     dm5680::reset_hdmi_in(0);
     // As long as pulling the cable and putting it back. After only 1 ms, a
     // source that was there before the reset was not found again.
@@ -51,20 +51,27 @@ fn write_edid() {
 
 /// 1 if a source sends a picture.
 #[no_mangle]
-extern "C" fn IT66021_Sig_det() -> c_int {
+pub extern "C" fn IT66021_Sig_det() -> c_int {
     select_page(0);
     (IT66021.read(0x99) >> 3 & 1).into()
 }
 
-/// Which of the timings that the goggles know arrives, `HDMIIN_VTMG_*`.
+/// See `timing_of_input`.
 #[no_mangle]
 unsafe extern "C" fn IT66021_Get_VTMG(clock_count: *mut c_int) -> c_int {
+    let (timing, count) = timing_of_input();
+    // SAFETY: the caller passes a valid pointer.
+    unsafe { *clock_count = count };
+    timing as c_int
+}
+
+/// Which of the timings that the goggles know arrives, `HDMIIN_VTMG_*`, and how
+/// long the receiver counts for the pixel clock: the less, the faster it is.
+pub fn timing_of_input() -> (ffi::hdmiin_vtmg_t, c_int) {
     select_page(0);
     let mut counts = [(); 5].map(|()| IT66021.read(0x9a));
     counts.sort_unstable();
     let count = counts[1];
-    // SAFETY: the caller passes a valid pointer.
-    unsafe { *clock_count = count.into() };
 
     let [r9c, r9d, r9e, r9f, ra3, ra4, ra5] =
         [0x9c, 0x9d, 0x9e, 0x9f, 0xa3, 0xa4, 0xa5].map(|register| i32::from(IT66021.read(register)));
@@ -80,7 +87,7 @@ unsafe extern "C" fn IT66021_Get_VTMG(clock_count: *mut c_int) -> c_int {
         19 | 31 => 50.0,
         _ => 6831.0 / f64::from(count) * 1_000_000.0 / f64::from(line) / f64::from(lines),
     };
-    timing(width, height, fps) as c_int
+    (timing(width, height, fps), count.into())
 }
 
 fn timing(width: i32, height: i32, fps: f64) -> ffi::hdmiin_vtmg_t {
@@ -97,7 +104,7 @@ fn timing(width: i32, height: i32, fps: f64) -> ffi::hdmiin_vtmg_t {
 
 /// The color space that the source uses. 0 is RGB.
 #[no_mangle]
-extern "C" fn IT66021_Get_CS() -> c_int {
+pub extern "C" fn IT66021_Get_CS() -> c_int {
     select_page(2);
     let value = IT66021.read(0x15);
     select_page(0);
@@ -105,14 +112,20 @@ extern "C" fn IT66021_Get_CS() -> c_int {
 }
 
 #[no_mangle]
-extern "C" fn IT66021_Set_CSMatrix(color_space: c_int) {
+pub extern "C" fn IT66021_Set_CSMatrix(color_space: c_int) {
     IT66021.change(0x65, 0x03, if color_space == 0 { 0x02 } else { 0x00 });
 }
 
-/// Not for the Goggles 2: there, `pclk_phase_set` writes register 0x50 itself,
-/// because its FPGA firmware wants the opposite edge.
+/// The FPGA of the Goggles 2 wants the opposite edge.
+#[cfg(feature = "goggle2")]
+pub fn set_clock_of_goggles_2(invert: bool) {
+    select_page(0);
+    IT66021.write(0x50, if invert { 0xb3 } else { 0xa1 });
+}
+
+/// Not for the Goggles 2, see above.
 #[no_mangle]
-extern "C" fn IT66021_Set_Pclk(invert: c_int, delay: c_int) {
+pub extern "C" fn IT66021_Set_Pclk(invert: c_int, delay: c_int) {
     select_page(0);
     IT66021.write(0x50, if invert != 0 { 0xa0 } else { 0xb0 } + delay as u8);
 }

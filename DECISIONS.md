@@ -132,4 +132,7 @@ Newest last. Each can be reversed on its own.
     - The thread that listens to the ESP32 waits for data. After the first quiet
       moment it used to ask again and again without a pause, as Linux counts the
       timeout of `select` down.
+    - One transfer at a time to the screens and to the DM6302. Two threads could
+      mix their register writes. The recordings show a single thread, so they do
+      not change.
     - Functions that nothing called are gone.

@@ -18,7 +18,6 @@ pub fn shell(command: &CStr) -> c_int {
 }
 
 /// For a command that is written in this program.
-#[cfg(not(feature = "goggle"))]
 pub fn execute(command: &str) {
     info!("System Execute: {command}");
     if let Ok(command) = std::ffi::CString::new(command) {

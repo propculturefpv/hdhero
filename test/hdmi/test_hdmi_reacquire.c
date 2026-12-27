@@ -1,16 +1,18 @@
+// The HDMI input, seen from the registers of its receiver.
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
-#if defined(HDZGOGGLE)
-#include "../../src/driver/hardware-goggle.c"
-#elif defined(HDZGOGGLE2)
-#include "../../src/driver/hardware-goggle2.c"
-#elif defined(HDZBOXPRO)
-#include "../../src/driver/hardware-boxpro.c"
-#else
-#error "Select a firmware target"
-#endif
+#include "../drivers/goggles.h"
+#include "core/app_state.h"
+#include "core/common.hh"
+#include "core/dvr.h"
+#include "core/input_device.h"
+#include "core/msp_displayport.h"
+#include "core/settings.h"
+#include "driver/dm5680.h"
+#include "driver/hardware.h"
+#include "driver/i2c.h"
 
 static int signal_present;
 static int detected_timing = HDMIIN_VTMG_720P60;
@@ -21,64 +23,68 @@ static int display_enabled;
 static int configured_vi = -1;
 static int receiver_phase = -1;
 
-int IT66021_Sig_det(void) {
-    signal_reads++;
-    return signal_present;
-}
-
-void IT66021_init(void) {
-    receiver_resets++;
-}
-
-int IT66021_Get_VTMG(int *freq_ref) {
-    timing_reads++;
-    *freq_ref = 92;
-    return detected_timing;
-}
-
-int IT66021_Get_CS(void) {
-    return 0;
-}
-
-void IT66021_Set_CSMatrix(int cs) {}
-
-void IT66021_Set_Pclk(int inv, int dly) {
-    receiver_phase = inv;
-}
-
-void IT66021_Mask_WR(uint8_t is_ring, uint8_t addr, uint8_t mask, uint8_t wdat) {}
-
-int i2c_write(int port, uint8_t slave_address, uint8_t addr, uint8_t val) {
-    if (port == 3 && slave_address == ADDR_IT66021 && addr == 0x50)
-        receiver_phase = val;
-    return 0;
-}
-
-void IT66121_set_phase(uint8_t phase, uint8_t inv) {}
-void TP2825_Set_Pclk(uint8_t inv) {}
-
-int system_exec(const char *command) {
-    return 0;
-}
-
-int log_printf(const char *file, const char *func, int line, const int level, const char *fmt, ...) {
-    return 0;
-}
+// The rest of the app.
+setting_t g_setting;
+source_info_t g_source_info;
+app_state_t g_app_state;
+camera_video_t camera_video_snapshot(void) { return (camera_video_t){0}; }
+void dvr_stop_live(void) {}
+void rbtn_click(right_button_t click) {}
+void lqStatistics(void) {}
+void recive_one_frame(uint8_t *buffer, uint8_t length) {}
+int ini_putl(const char *section, const char *key, long value, const char *path) { return 1; }
 
 void dvr_update_vi_conf(video_resolution_t fmt) {
     configured_vi = fmt;
 }
 
-static void test_display(bool on) {
-    display_enabled = on;
+static int on_read(int port, int device, int reg) {
+    if (port != 3 || device != ADDR_IT66021)
+        return 0;
+    const bool known = detected_timing == HDMIIN_VTMG_720P60;
+    const int width = known ? 1280 : 640, height = known ? 720 : 480;
+    switch (reg) {
+    case 0x99:
+        signal_reads++;
+        return signal_present << 3;
+    case 0x9a: // The pixel clock.
+        return 92;
+    case 0x9e:
+        timing_reads++;
+        return width & 0xff;
+    case 0x9f:
+        return width >> 8;
+    case 0xa4:
+        return height >> 8 << 4;
+    case 0xa5:
+        return height & 0xff;
+    case 0x18: // 720p60
+        return 4;
+    }
+    return 0;
 }
 
-static void test_vtmg(int mode) {}
+static void on_write(int port, int device, int reg, int value) {
+    if (port == 3 && device == ADDR_IT66021 && reg == 0x50)
+        receiver_phase = value;
+#if defined(HDZGOGGLE)
+    const bool screen = port == 2 && device == ADDR_AL && reg == 0x13;
+    const int on = 0x03, off = 0x80;
+#elif defined(HDZGOGGLE2)
+    const bool screen = port == 2 && device == ADDR_FPGA && reg == 0xa3;
+    const int on = 0x03, off = 0x80;
+#else
+    const bool screen = port == 2 && device == ADDR_FPGA && reg == 0x8b;
+    const int on = 0xfe, off = 0x81;
+#endif
+    if (screen && (value == on || value == off))
+        display_enabled = value == on;
+}
 
-screen_t screen = {
-    .display = test_display,
-    .vtmg = test_vtmg,
-};
+static void on_command(int port, int command, int value) {
+    if (port == 2 && command == 0x05 && value == 0)
+        receiver_resets++;
+}
 
 static void ticks(int count) {
     for (int i = 0; i < count; i++)
@@ -124,9 +130,10 @@ static void test_transient_loss(void) {
 
 static void test_recovery(void) {
     g_hw_stat.source_mode = SOURCE_MODE_HDMIIN;
-    memcpy(pclk_phase, pclk_phase_default, sizeof(pclk_phase));
-#if defined(HDZGOGGLE) || defined(HDZGOGGLE2)
-    memcpy(vclk_phase, vclk_phase_default, sizeof(vclk_phase));
+    clear_files(); // Then these take the default phases.
+    pclk_phase_init();
+#if defined(HDZGOGGLE2)
+    vclk_phase_init();
 #endif
     ticks(20);
     assert(receiver_resets == 1);
@@ -139,7 +146,7 @@ static void test_recovery(void) {
 #if defined(HDZGOGGLE2)
     assert(receiver_phase == 0xa1);
 #else
-    assert(receiver_phase == 0);
+    assert(receiver_phase == 0xb0); // Not inverted.
 #endif
     ticks(100);
     assert(receiver_resets == 1);
@@ -172,7 +179,12 @@ static void test_present_unknown(void) {
 
 int main(int argc, char **argv) {
     assert(argc == 2);
-    assert(pthread_mutex_init(&hardware_mutex, NULL) == 0);
+    tracing = false;
+    registers = on_read;
+    written = on_write;
+    commanded = on_command;
+    iic_init();
+    uart_init();
     if (strcmp(argv[1], "retry-ui") == 0)
         test_retry(SOURCE_MODE_UI);
     else if (strcmp(argv[1], "retry-hdmi") == 0)
@@ -187,7 +199,6 @@ int main(int argc, char **argv) {
         test_present_unknown();
     else
         assert(!"Unknown test scenario");
-    assert(pthread_mutex_destroy(&hardware_mutex) == 0);
     printf("HDMI reacquire: %s passed\n", argv[1]);
     return 0;
 }

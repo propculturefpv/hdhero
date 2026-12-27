@@ -1,29 +1,20 @@
+include ../rust/app.mk
 CC ?= cc
-TARGET ?= HDZGOGGLE
 CFLAGS ?= -std=gnu11 -Wall -Wextra
-CFLAGS += -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -Wno-deprecated-declarations
-CFLAGS += -ffunction-sections -fdata-sections -D$(TARGET)=1
-CPPFLAGS += -I../../src -I../../src/core -I../../lib/lvgl -I../../lib/log/include -I../../lib/minIni/src
-LDLIBS += -pthread
-
-ifeq ($(shell uname -s),Darwin)
-LDFLAGS += -Wl,-dead_strip
-else
-LDFLAGS += -Wl,--gc-sections
-endif
-
-BINARY = test_hdmi_reacquire_$(TARGET)
+CFLAGS += -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -ffunction-sections -fdata-sections
+CPPFLAGS += -I../../src -I../../src/core -I../../src/driver -I../../lib/lvgl -I../../lib/log/include -I../../lib/minIni/src
+PRODUCTS = HDZGOGGLE HDZGOGGLE2 HDZBOXPRO
 CASES = retry-ui retry-hdmi other-sources transient-loss recovery present-unknown
 
-.PHONY: all run clean
+.PHONY: run clean $(PRODUCTS)
 
-all: $(BINARY)
+run: $(PRODUCTS)
 
-$(BINARY): test_hdmi_reacquire.c $(wildcard ../../src/driver/hardware-*.c) $(wildcard ../../src/driver/*.h)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(LDFLAGS) $(LDLIBS) -o $@
-
-run: $(BINARY)
-	@set -e; for scenario in $(CASES); do ./$(BINARY) $$scenario; done
+# In a folder of its own, for the files that it writes.
+$(PRODUCTS):
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D$@=1 test_hdmi_reacquire.c ../drivers/goggles.c $(call RUST_APP_FOR,$@) -Wl,--gc-sections -o test_hdmi_reacquire_$@
+	mkdir -p root_$@
+	@set -e; cd root_$@; for scenario in $(CASES); do ../test_hdmi_reacquire_$@ $$scenario; done
 
 clean:
-	rm -f test_hdmi_reacquire_HDZGOGGLE test_hdmi_reacquire_HDZGOGGLE2 test_hdmi_reacquire_HDZBOXPRO
+	rm -rf test_hdmi_reacquire_HDZ* root_*

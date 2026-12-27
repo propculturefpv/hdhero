@@ -12,44 +12,60 @@
 #include "core/common.hh"
 #include "core/settings.h"
 #include "ui/ui_main_menu.h"
+#include "driver/beep.h"
+#include "driver/gpio.h"
+#include "driver/i2c.h"
+#include "driver/mcp3021.h"
+#include "driver/dm5680.h"
+#include "core/input_device.h"
+#include "../drivers/goggles.h"
+#include "../drivers/radio.h"
 
 static int inject_at;
 static int fps_calls;
 static int recorded_format;
 static bool late_retime;
-static int rf_init_error, channel_tunes;
+static bool check_readback;
+static int channel_tunes;
 static bool baseband_on;
 setting_t g_setting;
 source_info_t g_source_info;
 progress_bar_t progress_bar;
 int valid_channel_tb[10], user_select_index;
-extern pthread_mutex_t hardware_mutex;
 
 #if defined(HDZGOGGLE2)
-static int bay_power_arg, bay_beeps;
-hw_revision_t getHwRevision(void) { return HW_REV_2; }
-void DM5680_ExternalAnalog_Power(uint8_t on) { bay_power_arg = on; }
-void beep_dur(int ms) { bay_beeps++; }
+static int bay_power = -1, bay_beeps;
+
+static void on_pin(int number, bool high) {
+    if (number == GPIO_BEEP && high)
+        bay_beeps++;
+}
+
+// The beeper has a thread of its own. Let it finish, or it misses the next one.
+static int beeps(void) {
+    pause_ms(50);
+    return bay_beeps;
+}
 
 static void test_expansion_power(void) {
     g_setting.source.analog_module = SETTING_SOURCES_ANALOG_MODULE_EXTERNAL;
     g_setting.power.power_ana = true;
     g_source_info.source = SOURCE_AV_MODULE; // The menu remembers Analog.
     Analog_Module_Power(true);
-    assert(bay_power_arg == 1 && bay_beeps == 0);
+    assert(bay_power == 0 && beeps() == 0);
     goggle2_set_analog_video_active(true);
-    assert(bay_power_arg == 0 && bay_beeps == 1);
+    assert(bay_power == 1 && beeps() == 1);
     goggle2_set_analog_video_active(false);
-    assert(bay_power_arg == 1 && bay_beeps == 2);
+    assert(bay_power == 0 && beeps() == 2);
 
     g_setting.power.power_ana = false;
     Analog_Module_Power(true);
     goggle2_set_analog_video_active(true);
     goggle2_set_analog_video_active(false);
-    assert(bay_power_arg == 0 && bay_beeps == 3);
+    assert(bay_power == 1 && beeps() == 3);
     g_setting.source.auto_protocol_detect = true;
     Analog_Module_Power(false);
-    assert(bay_power_arg == 1 && bay_beeps == 4);
+    assert(bay_power == 0 && beeps() == 4);
 }
 #endif
 
@@ -69,45 +85,61 @@ static void inject(int point) {
     }
 }
 
-void DM5680_SetFPS(uint8_t mode) { fps_calls++; inject(1); }
-void DM6302_openM0(uint32_t on) {}
-void dvr_update_vi_conf(video_resolution_t mode) { recorded_format = mode; inject(2); }
+static void on_command(int port, int command, int value) {
+    if (port != 2) // Both get most of them. Count one.
+        return;
+    switch (command) {
+    case 0x06:
+#if defined(HDZGOGGLE2)
+        bay_power = value;
+#endif
+        break;
+    case 0x10:
+        baseband_on = value;
+        break;
+    case 0x17: // The camera mode.
+        fps_calls++;
+        inject(1);
+        break;
+    }
+}
+// Called while the source changes, so the lock for that is held.
+void dvr_update_vi_conf(video_resolution_t mode) {
+    recorded_format = mode;
+    if (check_readback) {
+        check_readback = false;
+        alarm(5); // Readback must not wait on the mode-change lock.
+        assert(Display_Osd_Readback() == 0x11);
+        alarm(0);
+    }
+    inject(2);
+}
 void dvr_stop_live(void) { inject(3); }
 bool dvr_defer_transition(void (*resume)(uintptr_t), uintptr_t argument) { return false; }
-int system_exec(const char *command) { return 0; }
-int system_script(const char *command) { inject(3); return 0; }
-int i2c_write(int port, uint8_t dev, uint8_t reg, uint8_t value) {
-    if (late_retime && dev == 0x64 && reg == 0x84) {
+// The linker puts this in place of the call in app_state.c.
+void __real_Display_Osd(bool on);
+void __wrap_Display_Osd(bool on) {
+    __real_Display_Osd(on);
+    if (late_retime) {
         late_retime = false;
         publish(0x77, 0);
         assert(HDZERO_detect() == 1);
     }
-    return 1;
 }
-uint8_t i2c_read(int port, uint8_t dev, uint8_t reg) { return dev == 0x64 && reg == 0x84 ? 0x11 : 0; }
-void IT66021_Set_Pclk(int inv, int delay) {}
-void IT66021_Mask_WR(uint8_t bank, uint8_t addr, uint8_t mask, uint8_t value) {}
-void IT66121_set_phase(uint8_t phase, uint8_t invert) {}
-void TP2825_Set_Pclk(uint8_t invert) {}
 void load_fc_osd_font(uint8_t fhd) {}
-void screen_vtmg_invalidate(void) {}
 static void analog_init(bool power, bool audio) {}
 rtc6715_t rtc6715 = {.init = analog_init};
 uint8_t hdzero_effective_bw(void) { return 0; }
 static int sweep_stops;
 void spectrum_stop(void) { sweep_stops++; }
 void scan_core_notify_analog_powered_off(void) {}
-int DM6302_init(uint8_t freq, uint8_t bw) { return rf_init_error; }
 void DM6302_SetChannel(uint8_t band, uint8_t channel) { channel_tunes++; }
-void DM5680_SetBR(uint8_t bw) {}
-void DM5680_SetBB(uint8_t on) { baseband_on = on; }
-void DM5680_ResetRF(uint8_t on) {}
-void DM5680_clear_vldflg(void) {}
-void DM5680_req_vldflg(void) {}
 void osd_detecting_show(bool on) {}
 void osd_fhd(uint8_t fhd) {}
 int osd_clear(void) { return 0; }
 void osd_show(bool on) {}
+void osd_signal_update(void) {}
+void rbtn_click(right_button_t click) {}
 uint8_t channel_osd_mode;
 uint32_t lv_timer_handler(void) { return 0; }
 int lvgl_switch_to_720p(void) { return 0; }
@@ -115,19 +147,24 @@ int lvgl_switch_to_1080p(void) { return 0; }
 void image_settings_apply(setting_image_source_t source) {}
 int ini_putl(const char *section, const char *key, long value, const char *path) { return 1; }
 
-static void display(bool on) {}
-static void vtmg(int mode) {}
-static void ratio(bool is43) {}
-static void mode720(uint8_t mode) {}
-static void mode60(uint8_t mode, bool is43) {}
-static void mode(void) {}
-screen_t screen = {
-    .display = display, .vtmg = vtmg,
-    .mfpga = {.set_ratio = ratio, .set720p90 = mode720, .set720p60 = mode60,
-              .set540p60 = mode, .set1080p30 = mode},
-};
-
 int main(void) {
+    tracing = false;
+    written = on_write;
+    registers = on_read;
+    commanded = on_command;
+    fixed[0x84] = 0x11; // The OSD is on.
+#if defined(HDZGOGGLE2)
+    fixed[0x12] = 1; // The second revision. It can switch the bay.
+#endif
+    iic_init();
+    uart_init();
+    mcp3021_init();
+    fill_chips(3, 1);
+#if defined(HDZGOGGLE2)
+    pin = on_pin;
+    beep_init();
+    pause_ms(50);
+#endif
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
     // The radio can switch to video from the Spectrum page.
     sweep_stops = 0;
@@ -135,11 +172,7 @@ int main(void) {
     assert(sweep_stops == 1);
 #endif
     hw_stat_init();
-    assert(pthread_mutex_lock(&hardware_mutex) == 0);
-    alarm(5); // Readback must not wait on the mode-change lock.
-    assert(Display_Osd_Readback() == 0x11);
-    alarm(0);
-    assert(pthread_mutex_unlock(&hardware_mutex) == 0);
+    check_readback = true;
     for (int point = 1; point <= 3; point++) {
         g_hw_stat.source_mode = SOURCE_MODE_HDZERO;
         g_hw_stat.hdz_mode = VR_720P60;
@@ -157,6 +190,7 @@ int main(void) {
         assert(recorded_format == VR_1080P30);
         assert(HDZERO_detect() == 0);
         assert(fps_calls == 2);
+        assert(!check_readback);
     }
 
     // Direct source entry must update the same applied-mode cache as polling.
@@ -183,10 +217,10 @@ int main(void) {
 #if defined(HDZGOGGLE)
     HDZero_Close();
     channel_tunes = 0;
-    rf_init_error = 1;
+    chips[1].silent = 1;
     app_switch_to_hdzero(true);
     assert(!g_hw_stat.hdzero_open && !baseband_on && channel_tunes == 0);
-    rf_init_error = 0;
+    chips[1].silent = 0;
     app_switch_to_hdzero(true);
     assert(g_hw_stat.hdzero_open && baseband_on && channel_tunes == 1);
 #endif

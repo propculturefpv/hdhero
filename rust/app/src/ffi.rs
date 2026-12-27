@@ -20254,13 +20254,7 @@ pub const CMD_CLEAR_OSD: cmd_5680_t = 11;
 pub const CMD_R_BTN: cmd_5680_t = 12;
 pub type cmd_5680_t = ::core::ffi::c_uint;
 unsafe extern "C" {
-    pub fn DM6302_init(freq: u8, bw: u8) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
     pub fn DM6302_SetChannel(band: u8, ch: u8);
-}
-unsafe extern "C" {
-    pub fn DM6302_openM0(open: u32);
 }
 unsafe extern "C" {
     pub fn DM6302_get_gain(gain: *mut u8);
@@ -20708,9 +20702,6 @@ unsafe extern "C" {
     pub fn hw_stat_init();
 }
 unsafe extern "C" {
-    pub fn hw_screen_on(bON: ::core::ffi::c_int);
-}
-unsafe extern "C" {
     pub fn HDZero_open(bw: ::core::ffi::c_int);
 }
 unsafe extern "C" {
@@ -20978,47 +20969,21 @@ unsafe extern "C" {
 }
 #[repr(C)]
 #[derive(Debug, Default, Copy, Clone)]
-pub struct mfpga_t {
-    pub set720p90: ::core::option::Option<unsafe extern "C" fn(mode: u8)>,
-    pub set720p60: ::core::option::Option<unsafe extern "C" fn(mode: u8, is_43: bool)>,
-    pub set540p60: ::core::option::Option<unsafe extern "C" fn()>,
-    pub set1080p30: ::core::option::Option<unsafe extern "C" fn()>,
-    pub set_ratio: ::core::option::Option<unsafe extern "C" fn(is_43: bool)>,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of mfpga_t"][::core::mem::size_of::<mfpga_t>() - 20usize];
-    ["Alignment of mfpga_t"][::core::mem::align_of::<mfpga_t>() - 4usize];
-    ["Offset of field: mfpga_t::set720p90"][::core::mem::offset_of!(mfpga_t, set720p90) - 0usize];
-    ["Offset of field: mfpga_t::set720p60"][::core::mem::offset_of!(mfpga_t, set720p60) - 4usize];
-    ["Offset of field: mfpga_t::set540p60"][::core::mem::offset_of!(mfpga_t, set540p60) - 8usize];
-    ["Offset of field: mfpga_t::set1080p30"][::core::mem::offset_of!(mfpga_t, set1080p30) - 12usize];
-    ["Offset of field: mfpga_t::set_ratio"][::core::mem::offset_of!(mfpga_t, set_ratio) - 16usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
 pub struct screen_t {
     pub start_up: ::core::option::Option<unsafe extern "C" fn()>,
     pub display: ::core::option::Option<unsafe extern "C" fn(on: bool)>,
-    pub display_raw: ::core::option::Option<unsafe extern "C" fn(on: bool)>,
     pub brightness: ::core::option::Option<unsafe extern "C" fn(level: u8)>,
     pub pattern: ::core::option::Option<unsafe extern "C" fn(enable: bool, mode: u8, speed: u8)>,
-    pub vtmg: ::core::option::Option<unsafe extern "C" fn(mode: ::core::ffi::c_int)>,
-    pub mfpga: mfpga_t,
 }
 #[cfg(target_arch = "arm")]
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
-    ["Size of screen_t"][::core::mem::size_of::<screen_t>() - 44usize];
+    ["Size of screen_t"][::core::mem::size_of::<screen_t>() - 16usize];
     ["Alignment of screen_t"][::core::mem::align_of::<screen_t>() - 4usize];
     ["Offset of field: screen_t::start_up"][::core::mem::offset_of!(screen_t, start_up) - 0usize];
     ["Offset of field: screen_t::display"][::core::mem::offset_of!(screen_t, display) - 4usize];
-    ["Offset of field: screen_t::display_raw"][::core::mem::offset_of!(screen_t, display_raw) - 8usize];
-    ["Offset of field: screen_t::brightness"][::core::mem::offset_of!(screen_t, brightness) - 12usize];
-    ["Offset of field: screen_t::pattern"][::core::mem::offset_of!(screen_t, pattern) - 16usize];
-    ["Offset of field: screen_t::vtmg"][::core::mem::offset_of!(screen_t, vtmg) - 20usize];
-    ["Offset of field: screen_t::mfpga"][::core::mem::offset_of!(screen_t, mfpga) - 24usize];
+    ["Offset of field: screen_t::brightness"][::core::mem::offset_of!(screen_t, brightness) - 8usize];
+    ["Offset of field: screen_t::pattern"][::core::mem::offset_of!(screen_t, pattern) - 12usize];
 };
 unsafe extern "C" {
     pub static mut screen: screen_t;
@@ -21027,9 +20992,6 @@ pub const SCREEN_INHIBIT_SLEEP: screen_inhibit_reason_t = 1;
 pub const SCREEN_INHIBIT_IDLE: screen_inhibit_reason_t = 2;
 pub const SCREEN_INHIBIT_AUXILIARY: screen_inhibit_reason_t = 4;
 pub type screen_inhibit_reason_t = ::core::ffi::c_uint;
-unsafe extern "C" {
-    pub fn screen_display_request(on: bool);
-}
 unsafe extern "C" {
     pub fn screen_set_inhibited(reasons: u32, inhibited: bool);
 }

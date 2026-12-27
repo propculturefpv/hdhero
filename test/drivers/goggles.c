@@ -46,6 +46,8 @@ static long skipped, wall_offset;
 static const char root[] = "root";
 int (*registers)(int port, int device, int reg);
 void (*written)(int port, int device, int reg, int value);
+void (*commanded)(int port, int command, int value);
+void (*pin)(int number, bool high);
 bool tracing = true;
 
 // Accesses to the same place follow each other on one line.
@@ -264,15 +266,36 @@ int close(int fd) {
     return (int)syscall(SYS_close, fd);
 }
 
+// A command is aa 55, how many bytes follow, and those.
+static void uart_byte(int port, uint8_t byte) {
+    static uint8_t frame[4][32];
+    static unsigned have[4];
+    if (have[port] < sizeof(frame[port]))
+        frame[port][have[port]] = byte;
+    have[port]++;
+    if ((have[port] == 1 && byte != 0xaa) || (have[port] == 2 && byte != 0x55))
+        have[port] = 0;
+    if (have[port] > 3 && have[port] == 3u + frame[port][2]) {
+        have[port] = 0;
+        if (commanded)
+            commanded(port, frame[port][3], frame[port][2] > 1 ? frame[port][4] : 0);
+    }
+}
+
 ssize_t write(int fd, const void *data, size_t size) {
     const uint8_t *bytes = data;
     if (fd >= 0 && fd < 1024 && fds[fd].kind == UART) {
-        for (size_t i = 0; i < size; i++)
+        for (size_t i = 0; i < size; i++) {
             trace(fds[fd].name, "%02x", bytes[i]);
+            uart_byte(fds[fd].name[9] - '0', bytes[i]);
+        }
         return (ssize_t)size;
     }
     if (fd >= 0 && fd < 1024 && fds[fd].kind == FILE_ && !strncmp(fds[fd].name, "/sys/", 5)) {
+        int number;
         trace(fds[fd].name, "= %.*s", (int)size, (const char *)data);
+        if (pin && sscanf(fds[fd].name, "/sys/class/gpio/gpio%d/", &number) == 1 && strstr(fds[fd].name, "/value"))
+            pin(number, bytes[0] == '1');
         return (ssize_t)size;
     }
     return syscall(SYS_write, fd, data, size);

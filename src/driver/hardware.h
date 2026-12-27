@@ -83,14 +83,13 @@ extern int fhd_req;
 
 void hw_stat_init();
 
-void hw_screen_on(int bON);
 void HDZero_open(int bw);
 void HDZero_Close();
 
 void Source_HDMI_in();
 void Source_AV(bool is_av_in);
 #if defined(HDZGOGGLE)
-// Light analog NTSC<->PAL re-time for the G1 Auto switch (see hardware-goggle.c).
+// Light analog NTSC<->PAL re-time for the G1 Auto switch.
 void Source_AV_retime(void);
 #endif
 void Display_UI_init();

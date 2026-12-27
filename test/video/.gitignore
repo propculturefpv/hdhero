@@ -2,3 +2,5 @@
 /test_camera_goggle
 /test_camera_goggle2
 /*.dSYM/
+root_*
+/test_camera_HDZ*

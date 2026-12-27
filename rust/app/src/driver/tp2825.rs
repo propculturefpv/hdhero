@@ -20,7 +20,7 @@ extern "C" fn TP2825_open() {
 
 /// `av_in` is the AV input. Otherwise the picture comes from the analog module.
 #[no_mangle]
-extern "C" fn TP2825_init(av_in: bool, pal: bool) {
+pub extern "C" fn TP2825_init(av_in: bool, pal: bool) {
     TP2825_close();
     sleep_us(1000);
     TP2825_open();
@@ -30,22 +30,22 @@ extern "C" fn TP2825_init(av_in: bool, pal: bool) {
 }
 
 #[no_mangle]
-extern "C" fn TP2825_Switch_Mode(pal: bool) {
+pub extern "C" fn TP2825_Switch_Mode(pal: bool) {
     chip::switch_mode(pal);
 }
 
 #[no_mangle]
-extern "C" fn TP2825_Switch_CH(av_in: bool) {
+pub extern "C" fn TP2825_Switch_CH(av_in: bool) {
     chip::select_input(av_in);
 }
 
 #[no_mangle]
-extern "C" fn TP2825_Set_Clamp(level: std::ffi::c_int) {
+pub extern "C" fn TP2825_Set_Clamp(level: std::ffi::c_int) {
     chip::set_clamp(level as usize);
 }
 
 #[no_mangle]
-extern "C" fn TP2825_Set_Pclk(invert: u8) {
+pub extern "C" fn TP2825_Set_Pclk(invert: u8) {
     chip::set_clock(invert != 0);
 }
 
@@ -97,6 +97,9 @@ mod newer {
     pub fn set_clock(_invert: bool) {}
 }
 
+#[cfg(feature = "boxpro")]
+pub use orbit::TP2825_orbit;
+
 /// Moves the picture by a pixel now and then, against burn-in.
 #[cfg(feature = "boxpro")]
 mod orbit {
@@ -121,7 +124,7 @@ mod orbit {
     }
 
     #[no_mangle]
-    extern "C" fn TP2825_orbit(level: c_int) {
+    pub extern "C" fn TP2825_orbit(level: c_int) {
         let mut orbit = ORBIT.lock().unwrap();
         if level <= 0 || orbit.x == 0 {
             return;

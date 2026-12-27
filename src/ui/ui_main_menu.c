@@ -288,6 +288,8 @@ static void main_menu_create_entry(lv_obj_t *menu, lv_obj_t *section, page_pack_
 
     pp->icon = lv_img_create(cont);
     lv_img_set_src(pp->icon, &img_arrow);
+    lv_obj_set_style_img_recolor(pp->icon, lv_color_hex(THEME_ACCENT), 0);
+    lv_obj_set_style_img_recolor_opa(pp->icon, LV_OPA_COVER, 0);
     lv_obj_add_flag(pp->icon, LV_OBJ_FLAG_HIDDEN);
 
     lv_obj_set_style_text_font(cont, UI_MENU_ENTRY_FONT, 0);
@@ -346,7 +348,7 @@ void main_menu_init(void) {
 
     lv_obj_set_style_bg_color(menu, lv_color_make(32, 32, 32), 0);
     lv_obj_set_style_border_width(menu, 2, 0);
-    lv_obj_set_style_border_color(menu, lv_color_make(255, 0, 0), 0);
+    lv_obj_set_style_border_color(menu, lv_color_hex(THEME_ACCENT), 0);
     lv_obj_set_style_border_side(menu, LV_BORDER_SIDE_LEFT | LV_BORDER_SIDE_RIGHT, 0);
     lv_obj_set_size(menu, UI_MENU_SIZE);
     lv_obj_set_pos(menu, UI_MENU_POSITION);
@@ -390,8 +392,6 @@ void main_menu_init(void) {
     lv_obj_add_flag(progress_bar.bar, LV_OBJ_FLAG_HIDDEN);
     progress_bar.start = 0;
     progress_bar.val = 0;
-
-    fw_notice_menu_init(menu, pp_version.label);
 
     // Create Keyboard Object
     keyboard_init();

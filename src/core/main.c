@@ -13,6 +13,7 @@
 #include <lvgl/lvgl.h>
 #include <minIni.h>
 
+#include "../conf/ui.h"
 #include "lang/language.h"
 
 #ifdef EMULATOR_BUILD
@@ -233,7 +234,7 @@ void lvgl_init() {
     style_init();
     lvgl_init_porting();
     lv_disp_t *dispp = lv_disp_get_default();
-    lv_theme_t *theme = lv_theme_default_init(dispp, lv_color_make(0xff, 0xff, 0xff), lv_palette_main(LV_PALETTE_RED),
+    lv_theme_t *theme = lv_theme_default_init(dispp, lv_color_make(0xff, 0xff, 0xff), lv_color_hex(THEME_ACCENT),
                                               false, LV_FONT_DEFAULT);
     lv_disp_set_theme(dispp, theme);
     lv_obj_set_style_bg_color(lv_scr_act(), lv_color_make(64, 64, 64), 0);

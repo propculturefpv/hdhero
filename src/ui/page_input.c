@@ -292,7 +292,7 @@ static void page_input_enter() {
     reset_dropdown_styles();
     lv_obj_add_style(pageItems[currentHighlight], &style_dropdown, LV_PART_MAIN);
 #ifdef HDZBOXPRO
-    lv_obj_set_style_border_color(pageItems[0], lv_palette_main(LV_PALETTE_RED), 0);
+    lv_obj_set_style_border_color(pageItems[0], lv_color_hex(THEME_ACCENT), 0);
 #endif
 }
 
@@ -342,7 +342,7 @@ static void page_input_on_roller(uint8_t key) {
 #ifdef HDZBOXPRO
     for (int i = 0; i < ROW_COUNT; i++) {
         if (i == currentHighlight) {
-            lv_obj_set_style_border_color(pageItems[i], lv_palette_main(LV_PALETTE_RED), 0);
+            lv_obj_set_style_border_color(pageItems[i], lv_color_hex(THEME_ACCENT), 0);
         } else {
             lv_obj_set_style_border_color(pageItems[i], lv_color_hex(0x606060), 0);
         }

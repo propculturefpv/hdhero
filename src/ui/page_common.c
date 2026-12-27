@@ -40,6 +40,8 @@ int create_text(struct menu_obj_s *s, lv_obj_t *parent, bool is_icon, const char
     if (is_icon) {
         img = lv_img_create(obj);
         lv_img_set_src(img, &img_arrow);
+        lv_obj_set_style_img_recolor(img, lv_color_hex(THEME_ACCENT), 0);
+        lv_obj_set_style_img_recolor_opa(img, LV_OPA_COVER, 0);
     }
 
     if (builder_variant == LV_MENU_ITEM_BUILDER_VARIANT_2 && is_icon && txt) {
@@ -91,7 +93,7 @@ lv_obj_t *create_msgbox_item(const char *title, const char *message) {
     lv_obj_set_style_text_color(lv_msgbox_get_text(msgbox), lv_color_hex(TEXT_COLOR_DEFAULT), 0);
 
     lv_obj_set_style_border_width(msgbox, 3, 0);
-    lv_obj_set_style_border_color(msgbox, lv_palette_main(LV_PALETTE_RED), 0);
+    lv_obj_set_style_border_color(msgbox, lv_color_hex(THEME_ACCENT), 0);
 
     return msgbox;
 }

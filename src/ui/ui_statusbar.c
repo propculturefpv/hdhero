@@ -1,3 +1,4 @@
+#include "core/product.h"
 #include "ui/ui_statusbar.h"
 
 #include <stdio.h>
@@ -102,7 +103,6 @@ void statusbar_source_detecting(bool on) {
 LV_IMG_DECLARE(img_bat);
 LV_IMG_DECLARE(img_esp);
 LV_IMG_DECLARE(img_ic);
-LV_IMG_DECLARE(img_logo);
 LV_IMG_DECLARE(img_lowBattery);
 LV_IMG_DECLARE(img_sdcard);
 LV_IMG_DECLARE(img_noSdcard);
@@ -116,7 +116,7 @@ int statusbar_init(void) {
 
     /*Create a container with grid*/
     lv_obj_t *cont = lv_obj_create(lv_scr_act());
-    lv_obj_set_size(cont, DRAW_HOR_RES_FHD, img_logo.header.h);
+    lv_obj_set_size(cont, DRAW_HOR_RES_FHD, UI_STATUS_BAR_HEIGHT);
     lv_obj_set_pos(cont, 0, 0);
     lv_obj_set_layout(cont, LV_LAYOUT_GRID);
     lv_obj_clear_flag(cont, LV_OBJ_FLAG_SCROLLABLE);
@@ -130,10 +130,12 @@ int statusbar_init(void) {
     lv_obj_set_style_grid_column_dsc_array(cont, col_dsc, 0);
     lv_obj_set_style_grid_row_dsc_array(cont, row_dsc, 0);
 
-    lv_obj_t *img0 = lv_img_create(cont);
-    lv_img_set_src(img0, &img_logo);
-    lv_obj_set_size(img0, img_logo.header.w, img_logo.header.h);
-    lv_obj_set_grid_cell(img0, LV_GRID_ALIGN_CENTER, 0, 1,
+    lv_obj_t *name = lv_label_create(cont);
+    lv_label_set_text(name, PRODUCT_NAME);
+    lv_obj_set_style_text_font(name, UI_MENU_ENTRY_FONT, 0);
+    lv_obj_set_style_text_color(name, lv_color_hex(THEME_ACCENT), 0);
+    lv_obj_set_style_text_letter_space(name, 2, 0);
+    lv_obj_set_grid_cell(name, LV_GRID_ALIGN_CENTER, 0, 1,
                          LV_GRID_ALIGN_CENTER, 0, 1);
 
     img_sdc = lv_img_create(cont);

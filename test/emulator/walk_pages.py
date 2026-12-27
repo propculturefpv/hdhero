@@ -50,7 +50,7 @@ class Emulator:
         # Boot to the menu. The default is to boot into a channel scan.
         settings = re.sub(r"(?ms)^\[autoscan\].*?(?=^\[|\Z)", "", settings)
         (self.work / "setting.ini").write_text(settings + "\n[autoscan]\nstatus=2\n" +
-                                               ("" if notice else "[notice]\ndismissed=true\n"))
+                                               ("" if notice else "[notice]\nunofficial_seen=true\n"))
         self.env = dict(os.environ, DISPLAY=display, HDZ_APP_ROOT=str(ROOT / "mkapp/app"),
                         HDZ_EXTSD_ROOT=str(self.work / "sd"), HDZ_MEDIA_DIR=str(media),
                         HDZ_VIDEO=str(self.work / "sd/loop.mpg"),

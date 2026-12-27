@@ -6,7 +6,8 @@ function make_img_md5() {
 }
 
 function get_app_version() {
-	local base_version=$(cat "$ROOT_DIR/../VERSION")
+	local base_version=$(sed -n 's/^#define PRODUCT_VERSION "\(.*\)"$/\1/p' "$ROOT_DIR/../src/core/product.h")
+	[ -n "$base_version" ] || { echo "ERROR: no PRODUCT_VERSION in product.h" >&2; exit 1; }
 
     # check if we are on a tag
     git describe --exact-match --tags HEAD > /dev/null 2>&1

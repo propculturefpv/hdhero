@@ -16,10 +16,14 @@
 let
   inherit (lib)
     readFile
-    removeSuffix
     toUpper
     ;
-  version = removeSuffix "\n" (readFile (hdzero-goggle-src + "/VERSION"));
+  # builtins.split gives [ text [ version ] text ].
+  version = builtins.head (
+    builtins.elemAt (builtins.split "PRODUCT_VERSION \"([^\"]*)\"" (
+      readFile (hdzero-goggle-src + "/src/core/product.h")
+    )) 1
+  );
 in
 stdenv.mkDerivation {
   pname = "hdzero-${target}";

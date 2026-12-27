@@ -510,7 +510,7 @@ static void page_clock_enter() {
     lv_obj_add_style(page_clock_items[ITEM_YEAR].data.obj, &style_dropdown, LV_PART_MAIN);
 
 #ifdef HDZBOXPRO
-    lv_obj_set_style_border_color(page_clock_items[0].data.obj, lv_palette_main(LV_PALETTE_RED), 0);
+    lv_obj_set_style_border_color(page_clock_items[0].data.obj, lv_color_hex(THEME_ACCENT), 0);
 #endif
 }
 
@@ -596,7 +596,7 @@ static void page_clock_on_roller(uint8_t key) {
 #ifdef HDZBOXPRO
     for (int i = 0; i < 6; i++) {
         if (i == page_clock_item_selected) {
-            lv_obj_set_style_border_color(page_clock_items[i].data.obj, lv_palette_main(LV_PALETTE_RED), 0);
+            lv_obj_set_style_border_color(page_clock_items[i].data.obj, lv_color_hex(THEME_ACCENT), 0);
         } else {
             lv_obj_set_style_border_color(page_clock_items[i].data.obj, lv_color_hex(0x606060), 0);
         }

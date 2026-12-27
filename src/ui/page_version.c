@@ -1,6 +1,6 @@
+#include "core/product.h"
 #include "page_version.h"
 
-#include <ctype.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,8 +44,6 @@ enum {
     ROW_GOGGLE_COUNT
 };
 
-#define APP_VERSION_DISPLAY_PREFIX "ripples-"
-#define APP_VERSION_IDENTITY_SUFFIX "-ripples"
 
 enum {
     ROW_BOXPRO_UPDATE_VTX = -1,
@@ -370,62 +368,29 @@ static void flash_goggle() {
 }
 
 int generate_current_version(sys_version_t *sys_ver) {
+    memset(sys_ver, 0, sizeof(*sys_ver));
     sys_ver->va = I2C_Read(ADDR_FPGA, 0xff);
     sys_ver->rx0 = rx_status[0].rx_ver;
     sys_ver->rx1 = rx_status[1].rx_ver;
-    sys_ver->app_major = 0;
-    sys_ver->app_minor = 0;
-    sys_ver->app_patch = 0;
-    memset(sys_ver->commit, 0, sizeof(sys_ver->commit));
+    sscanf(PRODUCT_VERSION, "%hhu.%hhu.%hhu", &sys_ver->app_major, &sys_ver->app_minor, &sys_ver->app_patch);
 
+    // What is installed. It is not what is running when the app was started from
+    // the SD card, so only trust it for the commit if the versions agree.
+    char installed[32] = "";
     FILE *fp = fopen("/mnt/app/version", "r");
-    if (!fp) {
-        return -1;
-    }
-
-    char app_version[32] = {0};
-    if (!fgets(app_version, sizeof(app_version), fp)) {
+    if (fp) {
+        if (!fgets(installed, sizeof(installed), fp))
+            installed[0] = '\0';
         fclose(fp);
-        return -1;
     }
-    fclose(fp);
+    installed[strcspn(installed, "\r\n")] = '\0';
+    const bool same = !strncmp(installed, PRODUCT_VERSION, strlen(PRODUCT_VERSION));
 
-    app_version[strcspn(app_version, "\r\n")] = '\0';
-
-    const char *numeric_version = app_version;
-    while (*numeric_version && !isdigit((unsigned char)*numeric_version)) {
-        numeric_version++;
-    }
-    int version_fields = sscanf(numeric_version, "%hhu.%hhu.%hhu",
-                                &sys_ver->app_major,
-                                &sys_ver->app_minor,
-                                &sys_ver->app_patch);
-    char display_app_version[32] = {0};
-    if (version_fields == 3) {
-        const char *identity_suffix = strstr(numeric_version, APP_VERSION_IDENTITY_SUFFIX);
-        if (identity_suffix) {
-            snprintf(display_app_version, sizeof(display_app_version), "%s%.*s%s",
-                     APP_VERSION_DISPLAY_PREFIX,
-                     (int)(identity_suffix - numeric_version),
-                     numeric_version,
-                     identity_suffix + strlen(APP_VERSION_IDENTITY_SUFFIX));
-        } else {
-            snprintf(display_app_version, sizeof(display_app_version), "%s%s",
-                     APP_VERSION_DISPLAY_PREFIX,
-                     numeric_version);
-        }
-    } else {
-        snprintf(display_app_version, sizeof(display_app_version), "%s", app_version);
-    }
-
-    LOGI("app: %s rx0: %u rx1: %u va: %u",
-         display_app_version,
-         sys_ver->rx0, sys_ver->rx1, sys_ver->va);
-
-    snprintf(sys_ver->current, CURRENT_VER_MAX, "app: %s rx0: %u rx1: %u va: %u",
-             display_app_version,
+    snprintf(sys_ver->current, CURRENT_VER_MAX, "%s %s%s%s%s  rx0: %u  rx1: %u  va: %u",
+             PRODUCT_NAME, same ? installed : PRODUCT_VERSION,
+             same || !installed[0] ? "" : " (installed: ", same ? "" : installed, same || !installed[0] ? "" : ")",
              sys_ver->rx0, sys_ver->rx1, sys_ver->va);
-
+    LOGI("%s", sys_ver->current);
     return 0;
 }
 
@@ -772,6 +737,13 @@ static lv_obj_t *page_version_create(lv_obj_t *parent, panel_arr_t *arr) {
     snprintf(buf, sizeof(buf), "< %s", _lang("Back"));
     create_label_item(cont, buf, 1, ROW_BACK, 1);
 
+    lv_obj_t *note = lv_label_create(cont);
+    lv_label_set_text_fmt(note, "%s\n%s%s%s", _lang(PRODUCT_DISCLAIMER), _lang(PRODUCT_BASED_ON),
+                          PRODUCT_URL[0] ? "\n" : "", PRODUCT_URL);
+    lv_obj_set_style_text_font(note, UI_PAGE_LABEL_FONT, 0);
+    lv_obj_set_style_text_color(note, lv_color_hex(TEXT_COLOR_DEFAULT), 0);
+    lv_obj_set_grid_cell(note, LV_GRID_ALIGN_START, 1, 5, LV_GRID_ALIGN_START, ROW_BACK + 1, 1);
+
     snprintf(buf, sizeof(buf), "%s.\n%s.",
              _lang("Goggle update completed successfully"),
              _lang("Please repower goggle now"));
@@ -943,7 +915,7 @@ void bar_update(int sel, int value) {
 }
 
 void update_current_version() {
-    char buf[128];
+    char buf[CURRENT_VER_MAX + 64];
     static bool bInit = true;
     if (bInit) {
         sys_version_t sys_version;

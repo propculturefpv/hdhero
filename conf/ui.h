@@ -8,6 +8,12 @@
 extern "C" {
 #endif
 
+// Dark panels, white text, one accent. Amber stays clear of the red used for
+// faults and the green used for good signals, and is easy to see on the OLEDs.
+#define THEME_ACCENT 0xffb000
+#define THEME_PANEL  0x202020
+#define THEME_BUTTON 0x404040
+
 #if defined(HDZGOGGLE) || defined(HDZGOGGLE2)
 #define DISP_HOR_RES_FHD                  1920
 #define DISP_VER_RES_FHD                  1080
@@ -169,6 +175,8 @@ extern "C" {
 #define UI_KEYBOARD_DIAL_RIGHT_BUTTON_IMG_POS  1270, 100
 #define UI_KEYBOARD_DIAL_RIGHT_BUTTON_IMG_TEXT 1360, 116
 
+#define UI_STATUS_BAR_HEIGHT         96
+
 #define UI_STYLE_SELECT_BG_COLOR     0x646464
 #define UI_STYLE_DROPDOWN_BG_COLOR   0x646464
 #define UI_STYLE_DROPDOWN_TEXT_COLOR 0xFFFFFF
@@ -327,6 +335,8 @@ static inline int UI_STATUS_BAR_LABEL_WIDTH() {
 #define UI_KEYBOARD_DIAL_CLICK_TEXT_POS        710, 96
 #define UI_KEYBOARD_DIAL_RIGHT_BUTTON_IMG_POS  822, 64
 #define UI_KEYBOARD_DIAL_RIGHT_BUTTON_IMG_TEXT 905, 85
+
+#define UI_STATUS_BAR_HEIGHT         48
 
 #define UI_STYLE_SELECT_BG_COLOR     0x404040
 #define UI_STYLE_DROPDOWN_BG_COLOR   0x606060

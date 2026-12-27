@@ -1,0 +1,91 @@
+command 1: error=0 recording=0
+command 2: error=0 recording=1
+started: status 1, clip '/mnt/extsd/DCIM/100HDZRO/hdz_0000.ts'
+command 2: error=16 recording=1
+command 3: error=0 recording=0
+stopped: status 0, clip ''
+command 2: error=22 recording=0
+command 2: error=2 recording=0
+command 5: error=40 recording=0
+command 2: error=22 recording=0
+refused: status 0, clip ''
+command 6: error=0 recording=0
+paused: status 0, clip ''
+exit code 0
+-- files
+./DCIM/100HDZRO/hdz_0000.jpg 7 5456fc54c74a297ce994998c2873b370
+./DCIM/100HDZRO/hdz_0000.ts 351936 44a76e5cf697c15da6018559f1eee77d
+./dvr_dbg.log 713 e19530f187f5a1300fa8e9b72a9c660a
+-- trace
+2026-01-02 03:04:05 [rec] loadConf conf=/tmp/hdz-dvr-control/1/record-1.conf rawType='ts' packType='ts'
+2026-01-02 03:04:05 [rec] record_start file='/mnt/extsd/DCIM/100HDZRO/hdz_0000.ts' packType='ts' conf='/tmp/hdz-dvr-control/1/record-1.conf'
+2026-01-02 03:04:05 [rec] raw frame 1280x720 stride=1280,1280 format=32 picture=0,0-1272,472 green=33% black=0%
+2026-01-02 03:04:05 [rec] record_stop begin packType='ts'
+2026-01-02 03:04:05 [rec] record_close begin reason=stop file='/mnt/extsd/DCIM/100HDZRO/hdz_0000.ts' frames=119 bytes=306360
+2026-01-02 03:04:05 [rec] record_close end reason=stop file='/mnt/extsd/DCIM/100HDZRO/hdz_0000.ts' flush=1 trailer=0 io=0
+2026-01-02 03:04:05 [rec] record_stop end status=0
+-- card log
+[INFO] [2026-01-02 03:04:05] sdcard: plugged
+[INFO] [2026-01-02 03:04:05] sdcard: mounted
+[INFO] [2026-01-02 03:04:05] sdcard: 50000/60000 (MB)
+-- queues left: 0 memory left: 0
+-- key frames asked for
+VENC_RequestIDR 0 1
+-- calls
+SYS_SetConf 0:32
+SYS_Init
+VI_CreateVipp 0
+VI_SetVippAttr 0 0:9 1:1 2:1280 3:720 4:825380174 5:1 50:7 51:2 52:60
+VI_EnableVipp 0
+ISP_Run 0
+VI_CreateVirChn 0 0 0
+VENC_CreateChn 0 0:265 5:1 6:1280 7:720 15:60 16:1280 17:720 18:4 19:32 22:14 25:60 27:24576000
+VENC_SetFrameRate 0 60 60
+VENC_RegisterCallback 0
+SYS_Bind 16,0,0 -> 8,0,0
+AI_SetPubAttr 0 0:48000 1:1 7:2
+AI_CreateChn 0 0
+AI_RegisterCallback 0 0
+AENC_CreateChn 0 0:37 1:48000 2:2 3:64000 4:16 5:1
+AENC_RegisterCallback 0
+SYS_Bind 21,0,0 -> 23,0,0
+VENC_GetH265SpsPpsInfo 0
+VI_EnableVirChn 0 0
+VENC_StartRecvPic 0
+AI_EnableChn 0 0
+AENC_StartRecvPcm 0
+VI_CreateVirChn 0 1 0
+VI_SetVirChnAttr 0 1 0
+VI_EnableVirChn 0 1
+VI_GetFrame 0 1 500
+VENC_CreateChn 1 0:26 3:998400 4:1 5:1280 6:720 15:1 16:1280 17:720 18:4 19:32
+VENC_RegisterCallback 1
+VENC_SetJpegParam 1 0:60
+VENC_ForbidDiscardingFrame 1 1
+VENC_StartRecvPic 1
+VENC_SetJpegExifInfo 1 38:320 39:180 179:60
+VENC_SendFrame 1 42 0
+VENC_GetStream 1 500
+VENC_GetJpegThumbBuffer 1
+VENC_ReleaseStream 1
+VI_ReleaseFrame 0 1 42
+VI_DisableVirChn 0 1
+VI_DestoryVirChn 0 1
+VENC_StopRecvPic 1
+VENC_DestroyChn 1
+AI_DisableChn 0 0
+AENC_StopRecvPcm 0
+AI_ResetChn 0 0
+AI_DestroyChn 0 0
+AI_Disable 0
+AENC_ResetChn 0
+AENC_DestroyChn 0
+VI_DisableVirChn 0 0
+VENC_StopRecvPic 0
+VI_DestoryVirChn 0 0
+VENC_ResetChn 0
+VENC_DestroyChn 0
+VI_DisableVipp 0
+VI_DestoryVipp 0
+ISP_Stop 0
+SYS_Exit

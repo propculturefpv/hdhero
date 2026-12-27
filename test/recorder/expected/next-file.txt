@@ -1,0 +1,7 @@
+first: status 1, clip '/mnt/extsd/DCIM/100HDZRO/hdz_0000.ts'
+second: status 1, clip '/mnt/extsd/DCIM/100HDZRO/hdz_0001.ts'
+exit code 0
+hdz_0000.jpg
+hdz_0000.ts
+hdz_0001.jpg
+hdz_0001.ts

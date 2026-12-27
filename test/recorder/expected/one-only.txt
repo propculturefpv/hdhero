@@ -1,0 +1,16 @@
+version: 1.0.0929
+second exits with 1
+the pid is in the file
+exit code 0
+-- files
+-- trace
+-- card log
+[INFO] [2026-01-02 03:04:05] sdcard: plugged
+[INFO] [2026-01-02 03:04:05] sdcard: mounted
+[INFO] [2026-01-02 03:04:05] sdcard: 50000/60000 (MB)
+-- queues left: 0 memory left: 0
+-- key frames asked for
+-- calls
+SYS_SetConf 0:32
+SYS_Init
+SYS_Exit

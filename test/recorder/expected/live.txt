@@ -1,0 +1,157 @@
+exit code 0
+kind=4 media=1 part=3 ms=0 length=38 sum=6475f719
+kind=1 media=1 part=3 ms=0 length=5100 sum=db5fb766
+kind=2 media=1 part=3 ms=33 length=2200 sum=3e11b607
+kind=2 media=1 part=3 ms=66 length=2300 sum=85a0ab3c
+kind=2 media=1 part=3 ms=100 length=2400 sum=9b829357
+kind=2 media=1 part=3 ms=133 length=2500 sum=7daf5d52
+kind=2 media=1 part=3 ms=166 length=2600 sum=4f0c1461
+kind=2 media=1 part=3 ms=200 length=2000 sum=85d5f24e
+kind=2 media=1 part=3 ms=233 length=2100 sum=1cec3b29
+kind=2 media=1 part=3 ms=266 length=2200 sum=ef352c98
+kind=2 media=1 part=3 ms=300 length=2300 sum=df99a7f3
+kind=2 media=1 part=3 ms=333 length=2400 sum=b7b78428
+kind=2 media=1 part=3 ms=366 length=2500 sum=38f9717d
+kind=2 media=1 part=3 ms=400 length=2600 sum=71008c38
+kind=2 media=1 part=3 ms=433 length=2000 sum=1e99fbc5
+kind=2 media=1 part=3 ms=466 length=2100 sum=2a7e4bb4
+kind=2 media=1 part=3 ms=500 length=2200 sum=1bdf3b95
+kind=2 media=1 part=3 ms=533 length=2300 sum=7074d60a
+kind=2 media=1 part=3 ms=566 length=2400 sum=3960e1e5
+kind=2 media=1 part=3 ms=600 length=2500 sum=7d1377a0
+kind=2 media=1 part=3 ms=633 length=2600 sum=c013c4af
+kind=2 media=1 part=3 ms=666 length=2000 sum=a62b539c
+kind=2 media=1 part=3 ms=700 length=2100 sum=e54cdf77
+kind=2 media=1 part=3 ms=733 length=2200 sum=3dd5bfa6
+kind=2 media=1 part=3 ms=766 length=2300 sum=a6b3fec1
+kind=2 media=1 part=3 ms=800 length=2400 sum=04237036
+kind=2 media=1 part=3 ms=833 length=2500 sum=525bcacb
+kind=2 media=1 part=3 ms=866 length=2600 sum=85e05086
+kind=2 media=1 part=3 ms=900 length=2000 sum=18992913
+kind=2 media=1 part=3 ms=933 length=2100 sum=9a6f5702
+kind=4 media=1 part=3 ms=966 length=38 sum=6475f719
+kind=1 media=1 part=3 ms=966 length=5200 sum=dc3b025b
+kind=2 media=1 part=3 ms=1000 length=2300 sum=e40e80d8
+kind=2 media=1 part=3 ms=1033 length=2400 sum=a8f2e073
+kind=2 media=1 part=3 ms=1066 length=2500 sum=bc3f71ee
+kind=2 media=1 part=3 ms=1100 length=2600 sum=ac1df4fd
+kind=2 media=1 part=3 ms=1133 length=2000 sum=fbba34ea
+kind=2 media=1 part=3 ms=1166 length=2100 sum=9fba63c5
+kind=2 media=1 part=3 ms=1200 length=2200 sum=be4aa2b4
+kind=2 media=1 part=3 ms=1233 length=2300 sum=fdb8d58f
+kind=2 media=1 part=3 ms=1266 length=2400 sum=b551ac44
+kind=2 media=1 part=3 ms=1300 length=2500 sum=24f24419
+kind=2 media=1 part=3 ms=1333 length=2600 sum=800d94d4
+kind=2 media=1 part=3 ms=1366 length=2000 sum=848ed661
+kind=2 media=1 part=3 ms=1400 length=2100 sum=59ef8250
+kind=2 media=1 part=3 ms=1433 length=2200 sum=14f356b1
+kind=2 media=1 part=3 ms=1466 length=2300 sum=c50daba6
+kind=2 media=1 part=3 ms=1500 length=2400 sum=4c0c8f01
+kind=2 media=1 part=3 ms=1533 length=2500 sum=68bb4c3c
+kind=2 media=1 part=3 ms=1566 length=2600 sum=5c8aa54b
+kind=2 media=1 part=3 ms=1600 length=2000 sum=1e229638
+kind=2 media=1 part=3 ms=1633 length=2100 sum=fc7cc813
+kind=2 media=1 part=3 ms=1666 length=2200 sum=4cbfd5c2
+kind=2 media=1 part=3 ms=1700 length=2300 sum=94082c5d
+kind=2 media=1 part=3 ms=1733 length=2400 sum=a3ee3852
+kind=2 media=1 part=3 ms=1766 length=2500 sum=3434dd67
+kind=2 media=1 part=3 ms=1800 length=2600 sum=42285922
+kind=2 media=1 part=3 ms=1833 length=2000 sum=bedb03af
+kind=2 media=1 part=3 ms=1866 length=2100 sum=c1b6cca4
+kind=2 media=1 part=3 ms=1900 length=2200 sum=c7e1ec3f
+kind=2 media=1 part=3 ms=1933 length=2300 sum=50125674
+kind=4 media=1 part=3 ms=1966 length=38 sum=6475f719
+kind=1 media=1 part=3 ms=1966 length=5400 sum=cabc7cc7
+kind=2 media=1 part=3 ms=2000 length=2500 sum=6e0f068a
+kind=2 media=1 part=3 ms=2033 length=2600 sum=42b9d49f
+kind=2 media=1 part=3 ms=2066 length=2000 sum=3d047786
+kind=2 media=1 part=3 ms=2100 length=2100 sum=b9dbed21
+kind=2 media=1 part=3 ms=2133 length=2200 sum=6a6158d0
+kind=2 media=1 part=3 ms=2166 length=2300 sum=c102032b
+kind=2 media=1 part=3 ms=2200 length=2400 sum=2da51460
+kind=2 media=1 part=3 ms=2233 length=2500 sum=059b96b5
+kind=2 media=1 part=3 ms=2266 length=2600 sum=86d07e30
+kind=2 media=1 part=3 ms=2300 length=2000 sum=8bddb0fd
+kind=2 media=1 part=3 ms=2333 length=2100 sum=dc796f32
+kind=2 media=1 part=3 ms=2366 length=2200 sum=d12e31cd
+kind=2 media=1 part=3 ms=2400 length=2300 sum=19bc8142
+kind=2 media=1 part=3 ms=2433 length=2400 sum=3b26fc1d
+kind=2 media=1 part=3 ms=2466 length=2500 sum=f5c2a0d8
+kind=2 media=1 part=3 ms=2500 length=2600 sum=f807bc2d
+kind=2 media=1 part=3 ms=2533 length=2000 sum=1fffd8d4
+kind=2 media=1 part=3 ms=2566 length=2100 sum=23aac22f
+kind=2 media=1 part=3 ms=2600 length=2200 sum=fd5b2bde
+kind=2 media=1 part=3 ms=2633 length=2300 sum=840659f9
+kind=2 media=1 part=3 ms=2666 length=2400 sum=f522406e
+kind=2 media=1 part=3 ms=2700 length=2500 sum=a09e7003
+kind=2 media=1 part=3 ms=2733 length=2600 sum=e030f33e
+kind=2 media=1 part=3 ms=2766 length=2000 sum=17f6de4b
+kind=2 media=1 part=3 ms=2800 length=2100 sum=d8c261c0
+kind=2 media=1 part=3 ms=2833 length=2200 sum=102c275b
+kind=2 media=1 part=3 ms=2866 length=2300 sum=0eac2c10
+kind=2 media=1 part=3 ms=2900 length=2400 sum=91cfbaab
+kind=2 media=1 part=3 ms=2933 length=2500 sum=e75e1b26
+kind=4 media=1 part=3 ms=2966 length=38 sum=6475f719
+kind=1 media=1 part=3 ms=2966 length=5600 sum=914b60f3
+kind=2 media=1 part=3 ms=3000 length=2000 sum=26b4ba22
+kind=2 media=1 part=3 ms=3033 length=2100 sum=dcbd473d
+kind=2 media=1 part=3 ms=3066 length=2200 sum=10d94eec
+kind=2 media=1 part=3 ms=3100 length=2300 sum=847530c7
+kind=2 media=1 part=3 ms=3133 length=2400 sum=a211bc7c
+kind=2 media=1 part=3 ms=3166 length=2500 sum=0eb56951
+kind=2 media=1 part=3 ms=3200 length=2600 sum=0175b84c
+kind=2 media=1 part=3 ms=3233 length=2000 sum=f7868b99
+kind=2 media=1 part=3 ms=3266 length=2100 sum=6e3da44e
+kind=2 media=1 part=3 ms=3300 length=2200 sum=df2fcce9
+kind=2 media=1 part=3 ms=3333 length=2300 sum=738156de
+kind=2 media=1 part=3 ms=3366 length=2400 sum=b1502939
+kind=2 media=1 part=3 ms=3400 length=2500 sum=68697574
+kind=2 media=1 part=3 ms=3433 length=2600 sum=9bec9b49
+kind=2 media=1 part=3 ms=3466 length=2000 sum=48c31b70
+kind=2 media=1 part=3 ms=3500 length=2100 sum=22e77c4b
+kind=2 media=1 part=3 ms=3533 length=2200 sum=9507c100
+kind=2 media=1 part=3 ms=3566 length=2300 sum=11ae8795
+kind=2 media=1 part=3 ms=3600 length=2400 sum=a11f888a
+kind=2 media=1 part=3 ms=3633 length=2500 sum=db58829f
+kind=2 media=1 part=3 ms=3666 length=2600 sum=82cacd5a
+kind=2 media=1 part=3 ms=3700 length=2000 sum=26ecb8e7
+kind=2 media=1 part=3 ms=3733 length=2100 sum=199736dc
+kind=2 media=1 part=3 ms=3766 length=2200 sum=538d0337
+kind=2 media=1 part=3 ms=3800 length=2300 sum=e4dc01ac
+kind=2 media=1 part=3 ms=3833 length=2400 sum=c27c47c7
+kind=2 media=1 part=3 ms=3866 length=2500 sum=5c6cafc2
+kind=2 media=1 part=3 ms=3900 length=2600 sum=aa2b92d7
+kind=2 media=1 part=3 ms=3933 length=2000 sum=15cafcbe
+-- files
+-- trace
+-- card log
+[INFO] [2026-01-02 03:04:05] sdcard: plugged
+[INFO] [2026-01-02 03:04:05] sdcard: mounted
+[INFO] [2026-01-02 03:04:05] sdcard: 50000/60000 (MB)
+-- queues left: 0 memory left: 0
+-- key frames asked for
+VENC_RequestIDR 0 1
+-- calls
+SYS_SetConf 0:32
+SYS_Init
+VI_CreateVipp 0
+VI_SetVippAttr 0 0:9 1:1 2:1280 3:720 4:825380174 5:1 50:7 51:2 52:60
+VI_EnableVipp 0
+ISP_Run 0
+VI_CreateVirChn 0 0 0
+VENC_CreateChn 0 0:96 4:1 5:1 6:1280 7:720 15:30 16:1280 17:720 18:4 19:32 22:1 25:30 27:2097152
+VENC_SetFrameRate 0 60 30
+VENC_RegisterCallback 0
+SYS_Bind 16,0,0 -> 8,0,0
+VI_EnableVirChn 0 0
+VENC_StartRecvPic 0
+VENC_GetH264SpsPpsInfo 0
+VI_DisableVirChn 0 0
+VENC_StopRecvPic 0
+VI_DestoryVirChn 0 0
+VENC_ResetChn 0
+VENC_DestroyChn 0
+VI_DisableVipp 0
+VI_DestoryVipp 0
+ISP_Stop 0
+SYS_Exit

@@ -24,3 +24,7 @@ Newest last. Each can be reversed on its own.
    G2 and BoxPro packages built from official source.
 8. **Packages are reproducible.** Files are dated by the commit and owned by
    root. `record` and `rtspLive` no longer print their build time.
+9. **Commits are not signed.** Git here signs through 1Password, which needs
+   someone to approve it. The overnight commits used `commit.gpgsign=false` per
+   command; the git configuration was not changed. To sign them all:
+   `git rebase --exec 'git commit --amend --no-edit -S' 66dc8f9`

@@ -32,22 +32,33 @@ extern "C" fn gpdac0_get() -> c_int {
 /// 0 if `gpdac0_get_fast` is now really fast.
 #[no_mangle]
 extern "C" fn gpadc_fast_init() -> c_int {
-    #[cfg(not(any(feature = "goggle", feature = "emulator")))]
-    if converter::map() {
-        return 0;
+    if prepare_fast() {
+        0
+    } else {
+        -1
     }
-    -1
 }
 
 /// Like `gpdac0_get`, but after `gpadc_fast_init` only one read from memory. For
 /// sweeps, which measure hundreds of times a second.
 #[no_mangle]
 extern "C" fn gpdac0_get_fast() -> c_int {
+    read_fast().unwrap_or(-1)
+}
+
+pub fn prepare_fast() -> bool {
+    #[cfg(not(any(feature = "goggle", feature = "emulator")))]
+    return converter::map();
+    #[cfg(any(feature = "goggle", feature = "emulator"))]
+    false
+}
+
+pub fn read_fast() -> Option<i32> {
     #[cfg(not(any(feature = "goggle", feature = "emulator")))]
     if let Some(value) = converter::read_mapped() {
-        return value;
+        return Some(value);
     }
-    gpdac0_get()
+    read()
 }
 
 #[cfg(not(feature = "goggle"))]

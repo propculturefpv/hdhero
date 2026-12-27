@@ -9,6 +9,8 @@ mod hdmi_in;
 mod hdzero;
 mod phase;
 
+pub use hdzero::HDZero_Close;
+
 use std::ffi::c_int;
 use std::sync::{Mutex, MutexGuard};
 
@@ -85,6 +87,18 @@ struct Detectors {
 }
 
 static DETECTORS: Mutex<Option<Detectors>> = Mutex::new(None);
+
+/// Whether the input that the screens show has a picture. The menu shows none,
+/// even if an input does.
+pub fn has_live_video() -> bool {
+    match STATUS.source_mode.get() {
+        ffi::SOURCE_MODE_UI => false,
+        ffi::SOURCE_MODE_HDZERO => super::dm5680::has_video(),
+        ffi::SOURCE_MODE_AV => STATUS.av_valid[STATUS.is_av_in.get() as usize & 1].get() != 0,
+        ffi::SOURCE_MODE_HDMIIN => STATUS.hdmiin_valid.get() != 0,
+        _ => true, // Better too bright than dark in flight.
+    }
+}
 
 /// Only one thread at a time may change the source. Everything that does holds
 /// this until it is done.
@@ -261,13 +275,13 @@ extern "C" fn Set_Saturation(value: u8) {
 
 /// The head tracker signal on the jack. A frame period is 2 ms.
 #[no_mangle]
-extern "C" fn Set_HT_status(on: u8, frame_period: u8, sync_length: u8) {
+pub extern "C" fn Set_HT_status(on: u8, frame_period: u8, sync_length: u8) {
     FPGA.write(0x71, sync_length);
     FPGA.write(0x70, frame_period << 4 | on);
 }
 
 #[no_mangle]
-extern "C" fn Set_HT_dat(pan: u16, tilt: u16, roll: u16) {
+pub extern "C" fn Set_HT_dat(pan: u16, tilt: u16, roll: u16) {
     for (register, value) in (0x72..).zip([pan, tilt, roll].iter().flat_map(|channel| channel.to_le_bytes())) {
         FPGA.write(register, value);
     }
@@ -282,7 +296,7 @@ extern "C" fn Get_VideoLatancy_status() -> c_int {
 
 /// For the self test: whether the FPGA counts what it should within a second.
 #[no_mangle]
-extern "C" fn Get_HAN_status() -> c_int {
+pub extern "C" fn Get_HAN_status() -> c_int {
     FPGA.write(0x81, 0x01);
     super::sleep_us(1_000_000);
     let low = FPGA.read(0x18);
@@ -301,11 +315,11 @@ extern "C" fn Get_HAN_status() -> c_int {
 /// it again even if nothing has changed.
 #[cfg(feature = "boxpro")]
 #[no_mangle]
-extern "C" fn Analog_Module_Power(_force: bool) {}
+pub extern "C" fn Analog_Module_Power(_force: bool) {}
 
 #[cfg(feature = "goggle")]
 #[no_mangle]
-extern "C" fn Analog_Module_Power(force: bool) {
+pub extern "C" fn Analog_Module_Power(force: bool) {
     use crate::state::{revision, Revision};
     static OFF: Mutex<bool> = Mutex::new(false);
     if revision() < Revision::Second {
@@ -319,6 +333,9 @@ extern "C" fn Analog_Module_Power(force: bool) {
         super::dm5680::analog_module_power(!off);
     }
 }
+
+#[cfg(feature = "goggle2")]
+pub use bay::Analog_Module_Power;
 
 #[cfg(feature = "goggle2")]
 mod bay {
@@ -341,7 +358,7 @@ mod bay {
     }
 
     #[no_mangle]
-    extern "C" fn Analog_Module_Power(force: bool) {
+    pub extern "C" fn Analog_Module_Power(force: bool) {
         if revision() < Revision::Second {
             return;
         }
@@ -361,5 +378,29 @@ mod bay {
             crate::driver::beep::beep_dur(ffi::BEEP_SHORT as c_int);
         }
         bay.powered = Some(on);
+    }
+}
+
+#[test]
+fn only_the_input_on_the_screen_counts_as_video() {
+    let set = |mode| STATUS.source_mode.set(mode);
+    STATUS.av_valid[0].set(2);
+    STATUS.is_av_in.set(1);
+    set(ffi::SOURCE_MODE_AV);
+    assert!(!has_live_video());
+    STATUS.is_av_in.set(0);
+    assert!(has_live_video());
+    set(ffi::SOURCE_MODE_HDMIIN);
+    assert!(!has_live_video());
+    STATUS.hdmiin_valid.set(1);
+    assert!(has_live_video());
+    set(ffi::SOURCE_MODE_UI);
+    assert!(!has_live_video());
+    set(ffi::SOURCE_MODE_HDZERO);
+    for side in 0..2 {
+        assert!(!has_live_video());
+        super::dm5680::set_valid(side, true);
+        assert!(has_live_video());
+        super::dm5680::set_valid(side, false);
     }
 }

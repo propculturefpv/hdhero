@@ -63,7 +63,7 @@ Try it from the SD card first; see the README.
 
 ## How it works
 
-`src/core/spectrum.c` owns a thread that retunes the receiver and samples RSSI.
+`rust/app/src/spectrum.rs` owns a thread that retunes the receiver and samples RSSI.
 Two things make the sweep fast enough to watch:
 
 - **Tuning by frequency.** The driver previously only knew a 48 entry channel

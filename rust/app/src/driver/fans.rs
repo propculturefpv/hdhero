@@ -8,11 +8,15 @@ use crate::shared::Shared;
 #[no_mangle]
 static fan_speed: Shared<fan_speed_t> = Shared::new(fan_speed_t { top: 0, left: 0, right: 0 });
 
+pub fn speeds() -> fan_speed_t {
+    fan_speed.get()
+}
+
 /// Percent for each level of the top fan.
 const TOP: [u8; 6] = [0, if cfg!(feature = "boxpro") { 24 } else { 17 }, 33, 41, 62, 100];
 
 #[no_mangle]
-extern "C" fn fans_top_setspeed(level: u8) {
+pub extern "C" fn fans_top_setspeed(level: u8) {
     info!("top fan: {level}");
     let level = level.min(5);
     fan_speed.update(|speed| speed.top = level);
@@ -21,7 +25,7 @@ extern "C" fn fans_top_setspeed(level: u8) {
 
 /// The BoxPro has only the top fan.
 #[no_mangle]
-extern "C" fn fans_left_setspeed(speed: u8) {
+pub extern "C" fn fans_left_setspeed(speed: u8) {
     if cfg!(not(feature = "boxpro")) {
         fan_speed.update(|now| now.left = speed);
         dm5680::set_fan(Side::Left, speed);
@@ -30,7 +34,7 @@ extern "C" fn fans_left_setspeed(speed: u8) {
 }
 
 #[no_mangle]
-extern "C" fn fans_right_setspeed(speed: u8) {
+pub extern "C" fn fans_right_setspeed(speed: u8) {
     if cfg!(not(feature = "boxpro")) {
         fan_speed.update(|now| now.right = speed);
         dm5680::set_fan(Side::Right, speed);

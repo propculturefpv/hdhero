@@ -1,23 +1,36 @@
 //! The RTC6715, the analog receiver inside the BoxPro and the Goggles 2.
 
-#[cfg(feature = "goggle")]
-use std::ffi::c_int;
-use std::ffi::c_void;
+use std::ffi::{c_int, c_void};
 
 use super::sleep_us;
 use crate::ffi::rtc6715_t;
 use crate::shared::Shared;
 
 #[no_mangle]
-static rtc6715: Shared<rtc6715_t> = Shared::new(rtc6715_t { init: Some(init), set_ch: Some(set_channel), rssi: 0 });
+static rtc6715: Shared<rtc6715_t> = Shared::new(rtc6715_t { init: Some(init), set_ch: Some(select), rssi: 0 });
 
 #[cfg(feature = "goggle")]
 unsafe extern "C" fn init(_power: bool, _audio: bool) {}
 #[cfg(feature = "goggle")]
-unsafe extern "C" fn set_channel(_channel: c_int) {}
+unsafe extern "C" fn select(_channel: c_int) {}
 
 #[cfg(not(feature = "goggle"))]
-use receiver::{init, set_channel};
+use receiver::{init, set_channel as select};
+
+pub fn power_off() {
+    // SAFETY: a safe function with the type that C expects.
+    unsafe { init(false, false) };
+}
+
+#[cfg(not(feature = "goggle"))]
+pub use receiver::{prepare, tune};
+
+/// Channels are counted from 0. Any other number does nothing.
+#[cfg(not(feature = "goggle"))]
+pub fn set_channel(channel: c_int) {
+    // SAFETY: as above.
+    unsafe { receiver::set_channel(channel) };
+}
 
 /// Measures the signal while the pilot flies on this receiver.
 #[no_mangle]
@@ -80,9 +93,18 @@ mod receiver {
 
     pub unsafe extern "C" fn set_channel(channel: c_int) {
         let Some(&value) = usize::try_from(channel).ok().and_then(|channel| CHANNELS.get(channel)) else { return };
-        rtc6715_tune_prepare();
+        prepare();
         write(0x01, value, 10_000);
         info!("RTC6715 channel {channel}");
+    }
+
+    /// The first register is the same for all frequencies.
+    pub fn prepare() {
+        write(0x00, 0x08, 10_000);
+    }
+
+    pub fn tune(mhz: u16, settle_us: u32) {
+        write(0x01, rtc6715_freq_to_reg(mhz), settle_us.into());
     }
 
     /// The receiver mixes down to 479 MHz, and its two dividers work on half the
@@ -96,12 +118,12 @@ mod receiver {
 
     #[no_mangle]
     extern "C" fn rtc6715_tune_prepare() {
-        write(0x00, 0x08, 10_000);
+        prepare();
     }
 
     #[no_mangle]
     extern "C" fn rtc6715_tune_fast(mhz: u16, settle_us: u32) {
-        write(0x01, rtc6715_freq_to_reg(mhz), settle_us.into());
+        tune(mhz, settle_us);
     }
 
     #[no_mangle]

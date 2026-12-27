@@ -53,8 +53,8 @@ pub fn show(on: bool) {
     control.apply();
 }
 
-#[no_mangle]
-extern "C" fn screen_set_inhibited(reasons: u32, held: bool) {
+/// Keep the screens dark, or stop doing so, for these reasons.
+pub fn hold(reasons: u32, held: bool) {
     if reasons != 0 {
         let mut control = CONTROL.lock().unwrap();
         if held {
@@ -64,6 +64,11 @@ extern "C" fn screen_set_inhibited(reasons: u32, held: bool) {
         }
         control.apply();
     }
+}
+
+#[no_mangle]
+extern "C" fn screen_set_inhibited(reasons: u32, held: bool) {
+    hold(reasons, held);
 }
 
 /// Whether all these reasons hold the screen dark.
@@ -82,6 +87,11 @@ extern "C" fn screen_effective_on() -> bool {
     }
 }
 
+/// From 0 to 12.
+pub fn set_brightness(level: u8) {
+    panel::set_brightness(level);
+}
+
 unsafe extern "C" fn start_up() {
     panel::start_up();
 }
@@ -91,7 +101,7 @@ unsafe extern "C" fn display(on: bool) {
 }
 
 unsafe extern "C" fn brightness(level: u8) {
-    panel::set_brightness(level);
+    set_brightness(level);
 }
 
 /// A test picture instead of the video. 0: color bars, 1: grid, 2: black,

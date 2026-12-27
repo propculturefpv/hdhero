@@ -18,6 +18,8 @@ extern void (*written)(int port, int device, int reg, int value);
 extern void (*commanded)(int port, int command, int value);
 // Called for every GPIO that is set, if set.
 extern void (*pin)(int number, bool high);
+// Called for every line of the log, if set.
+extern void (*logged)(const char *text);
 // Whether to print the trace. On at first.
 extern bool tracing;
 // A file that can be read. NULL takes it away.

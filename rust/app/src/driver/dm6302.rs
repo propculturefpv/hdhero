@@ -370,7 +370,12 @@ unsafe extern "C" fn DM6302_get_gain(gain: *mut u8) {
     unsafe { gain.cast::<[u8; 4]>().write([a, b, c, d]) };
 }
 
-/// For the self test: write to a chip and read it back.
+/// What both chips answer after the first writes. It should be 0x18.
+pub fn ask() -> [u32; 2] {
+    program(Chips::Both, tables::START);
+    read(BANK)
+}
+
 #[no_mangle]
 extern "C" fn DM6302_Init0(chip: u8) {
     let chips = match chip {

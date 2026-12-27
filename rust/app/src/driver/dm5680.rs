@@ -109,7 +109,7 @@ pub fn internal_analog_power(on: bool) {
 }
 
 #[no_mangle]
-extern "C" fn DM5680_req_ver() {
+pub extern "C" fn DM5680_req_ver() {
     send_both(&[0x01]);
 }
 
@@ -172,6 +172,25 @@ pub extern "C" fn DM5680_SetFPS(mode: u8) {
 #[no_mangle]
 extern "C" fn DM5680_WriteReg(page: u8, register: u8, value: u8) {
     send_both(&[0x18, page, register, value]);
+}
+
+/// The firmware versions, 0 without an answer: first what comes from UART 2,
+/// then from UART 1.
+pub fn ask_versions(wait_us: u64) -> [u8; 2] {
+    rx_status.update(|both| both.iter_mut().for_each(|receiver| receiver.rx_ver = 0));
+    DM5680_req_ver();
+    super::sleep_us(wait_us);
+    rx_status.get().map(|receiver| receiver.rx_ver)
+}
+
+/// Whether one of the receivers has a picture.
+pub fn has_video() -> bool {
+    rx_status.get().iter().any(|receiver| receiver.rx_valid != 0)
+}
+
+#[cfg(test)]
+pub fn set_valid(side: usize, valid: bool) {
+    rx_status.update(|both| both[side].rx_valid = valid.into());
 }
 
 /// The answer arrives in `rx_status`.

@@ -5,38 +5,36 @@
 
 #include "core/battery.h"
 #include "core/settings.h"
+#include "../drivers/goggles.h"
 
 setting_t g_setting;
-static uint32_t now = 1;
-uint32_t time_s() { return now; }
-int read_voltage() { return 0; }
 
 static void cell(int mv) { g_battery.voltage = mv * g_battery.type; }
 
 static void check(setting_power_warning_type_t type, int low, int critical) {
     g_setting.power.warning_type = type;
     cell(4100);
-    now += 1000;
+    skip_time(1000);
     assert(!battery_alert_active() && !battery_alert_ack() && !battery_alert_notice());
 
     cell(low);
     assert(battery_alert_active() && battery_alert_ack() && !battery_alert_active());
     assert(battery_alert_notice());
     assert(!battery_alert_ack()); // The next click does its usual job.
-    now += 5;
+    skip_time(5);
     assert(!battery_alert_notice());
 
     cell(low + 80); // Throttle down, throttle up: still the same pack.
     assert(!battery_alert_active());
-    now += 3600;
+    skip_time(3600);
     cell(low);
     assert(!battery_alert_active());
 
     cell(critical); // It comes back, and will not stay quiet.
     assert(battery_alert_active() && battery_alert_ack() && !battery_alert_active());
-    now += 59;
+    skip_time(58);
     assert(!battery_alert_active());
-    now += 1;
+    skip_time(2);
     assert(battery_alert_active());
 
     cell(4100); // A new pack warns again.

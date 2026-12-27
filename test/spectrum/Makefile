@@ -11,7 +11,7 @@ all: test_spectrum
 channels.inc: ../../src/core/scan_core.c
 	sed -n '/^const uint16_t scan_analog_idx_to_mhz/,/^};/p' $< | sed '1d;$$d' > $@
 
-test_spectrum: test_spectrum.c ../../src/core/spectrum.c ../drivers/goggles.c channels.inc
+test_spectrum: test_spectrum.c ../drivers/goggles.c channels.inc
 	$(CC) $(CFLAGS) -DHDZGOGGLE2 $(INCLUDES) $(filter %.c,$^) $(RUST_APP) -o $@
 
 run: test_spectrum

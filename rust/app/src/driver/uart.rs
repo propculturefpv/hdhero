@@ -5,10 +5,10 @@ use std::ffi::{c_char, c_int};
 use std::io;
 
 #[cfg(not(feature = "emulator"))]
-use port::{open, set_options};
+pub use port::{open, set_options};
 
 #[cfg(feature = "emulator")]
-use emulated::{open, set_options};
+pub use emulated::{open, set_options};
 
 #[cfg(not(feature = "emulator"))]
 mod port {

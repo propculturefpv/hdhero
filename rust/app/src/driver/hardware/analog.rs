@@ -271,12 +271,9 @@ fn change_standard(pal: bool) {
     }
     STATUS.av_valid[input].set(NO_VIDEO);
     if cfg!(not(feature = "goggle2")) {
-        // SAFETY: a plain number, and C strings.
-        unsafe {
-            g_setting.source.analog_format = pal.into();
-            let (section, key) = (c"source".as_ptr(), c"analog_format".as_ptr());
-            ffi::ini_putl(section, key, pal.into(), ffi::SETTING_INI.as_ptr().cast());
-        }
+        // SAFETY: a plain number.
+        unsafe { g_setting.source.analog_format = pal.into() };
+        crate::settings::save(c"source", c"analog_format", pal.into());
     }
     if cfg!(feature = "goggle") {
         STATUS.av_reinit_req.set(1);

@@ -1,0 +1,197 @@
+
+
+== self test
+/dev/ttyS1 [iflag 0 oflag 0 cflag 18b2 lflag 0 speed 4098 4098 min 0 time 0]
+/dev/ttyS2 [iflag 0 oflag 0 cflag 18b2 lflag 0 speed 4098 4098 min 0 time 0]
+i2c2:64 12?1 13?1 ff?1
+log [Pass] 
+/dev/ttyS1 aa 55 01 01
+/dev/ttyS2 aa 55 01 01
+sleep 100000
+log [Error] [Error]
+/dev/ttyS1 aa 55 02 05 00 aa 55 02 05 01
+sleep 100000
+i2c1:4c 00?1
+log [Error]
+/dev/ttyS1 aa 55 02 05 00
+/dev/ttyS2 aa 55 02 05 00 aa 55 02 05 01
+sleep 100000
+i2c3:49 00?1
+log [Error]
+/dev/ttyS2 aa 55 02 05 00
+/sys/class/gpio/gpio132/value = 1
+i2c2:45 0b?1
+log [Error]
+/sys/class/gpio/gpio132/value = 0
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00
+sleep 1000
+/dev/ttyS1 aa 55 02 04 01
+/dev/ttyS2 aa 55 02 04 01
+sleep 100000
+i2c2:64 91=fc 92=67 93=00 94=00 95=00 96=00 90=03 91=1c 92=6f 93=01 94=00 95=00 96=00 90=03 91=20 92=6f 93=d0 94=fc 95=00 96=00 90=03 91=04 92=6f 93=41 94=47 95=00 96=00 90=03 91=08 92=6f 93=83 94=00 95=00 96=00 90=03 91=08 92=6f 93=c3 94=00 95=00 96=00 90=03 91=24 92=6f 93=00 94=70 95=00 96=00 90=03 91=40 92=6f 93=03 94=00 95=00 96=00 90=03 91=40 92=6f 93=01 94=00 95=00 96=00 90=03 91=fc 92=6f 93=00 94=00 95=00 96=00 90=03 91=fc 92=6f 93=01 94=00 95=00 96=00 90=03 91=f0 92=6f 93=18 94=00 95=00 96=00 90=03 91=f0 92=6f 90=10 9b?1 9a?1 99?1 98?1 9f?1 9e?1 9d?1 9c?1
+log [Error] [Error]
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00
+i2c2:64 81=01
+sleep 1000000
+i2c2:64 18?1 81=00
+log [Error]
+i2c2:64 1b?1
+log [Error]
+i2c2:64 ff?1
+log [Error]
+/dev/ttyS1 aa 55 01 01
+/dev/ttyS2 aa 55 01 01
+sleep 100000
+log [Error] [Error]
+/dev/ttyS1 aa 55 02 05 00 aa 55 02 05 01
+sleep 100000
+i2c1:4c 00?1
+log [Pass] 
+/dev/ttyS1 aa 55 02 05 00
+/dev/ttyS2 aa 55 02 05 00 aa 55 02 05 01
+sleep 100000
+i2c3:49 00?1
+log [Pass] 
+/dev/ttyS2 aa 55 02 05 00
+/sys/class/gpio/gpio132/value = 1
+i2c2:45 0b?1
+log [Pass] 
+/sys/class/gpio/gpio132/value = 0
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00
+sleep 1000
+/dev/ttyS1 aa 55 02 04 01
+/dev/ttyS2 aa 55 02 04 01
+sleep 100000
+i2c2:64 91=fc 92=67 93=00 94=00 95=00 96=00 90=03 91=1c 92=6f 93=01 94=00 95=00 96=00 90=03 91=20 92=6f 93=d0 94=fc 95=00 96=00 90=03 91=04 92=6f 93=41 94=47 95=00 96=00 90=03 91=08 92=6f 93=83 94=00 95=00 96=00 90=03 91=08 92=6f 93=c3 94=00 95=00 96=00 90=03 91=24 92=6f 93=00 94=70 95=00 96=00 90=03 91=40 92=6f 93=03 94=00 95=00 96=00 90=03 91=40 92=6f 93=01 94=00 95=00 96=00 90=03 91=fc 92=6f 93=00 94=00 95=00 96=00 90=03 91=fc 92=6f 93=01 94=00 95=00 96=00 90=03 91=f0 92=6f 93=18 94=00 95=00 96=00 90=03 91=f0 92=6f 90=10 9b?1 9a?1 99?1 98?1 9f?1 9e?1 9d?1 9c?1
+log [Pass]  [Pass] 
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00
+i2c2:64 81=01
+sleep 1000000
+i2c2:64 18?1 81=00
+log [Error]
+i2c2:64 1b?1
+log [Pass] 
+i2c2:64 ff?1
+log [Pass] 
+/dev/ttyS1 aa 55 01 01
+/dev/ttyS2 aa 55 01 01
+sleep 100000
+log [Error] [Error]
+/dev/ttyS1 aa 55 02 05 00 aa 55 02 05 01
+sleep 100000
+i2c1:4c 00?1
+log [Error]
+/dev/ttyS1 aa 55 02 05 00
+/dev/ttyS2 aa 55 02 05 00 aa 55 02 05 01
+sleep 100000
+i2c3:49 00?1
+log [Error]
+/dev/ttyS2 aa 55 02 05 00
+/sys/class/gpio/gpio132/value = 1
+i2c2:45 0b?1
+log [Error]
+/sys/class/gpio/gpio132/value = 0
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00
+sleep 1000
+/dev/ttyS1 aa 55 02 04 01
+/dev/ttyS2 aa 55 02 04 01
+sleep 100000
+i2c2:64 91=fc 92=67 93=00 94=00 95=00 96=00 90=03 91=1c 92=6f 93=01 94=00 95=00 96=00 90=03 91=20 92=6f 93=d0 94=fc 95=00 96=00 90=03 91=04 92=6f 93=41 94=47 95=00 96=00 90=03 91=08 92=6f 93=83 94=00 95=00 96=00 90=03 91=08 92=6f 93=c3 94=00 95=00 96=00 90=03 91=24 92=6f 93=00 94=70 95=00 96=00 90=03 91=40 92=6f 93=03 94=00 95=00 96=00 90=03 91=40 92=6f 93=01 94=00 95=00 96=00 90=03 91=fc 92=6f 93=00 94=00 95=00 96=00 90=03 91=fc 92=6f 93=01 94=00 95=00 96=00 90=03 91=f0 92=6f 93=18 94=00 95=00 96=00 90=03 91=f0 92=6f 90=10 9b?1 9a?1 99?1 98?1 9f?1 9e?1 9d?1 9c?1
+log [Error] [Error]
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00
+i2c2:64 81=01
+sleep 1000000
+i2c2:64 18?1 81=00
+log [Error]
+i2c2:64 1b?1
+log [Error]
+
+== sleep
+i2c2:64 83=21
+fans 2 0 0 auto 0 set 0 0 0 asleep 0
+app state 30
+dvr mode 1
+/dev/ttyS1 aa 55 02 10 00
+/dev/ttyS2 aa 55 02 10 00
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00 aa 55 02 06 00
+$ aww 0x05070004 0xffbc0000;
+/sys/class/gpio/gpio134/value = 0
+i2c2:64 a1=0a a2=f3 a3=0d a4=01 a0=01
+sleep 10000
+i2c2:64 83=18
+fans 1 0 0 auto 0 set 1 2 2 asleep 1
+screen 0 1
+i2c2:64 83=21
+app state 0
+fans 2 0 0 auto 0 set 2 0 0 asleep 0
+screen 1 0
+
+== sleep
+i2c2:64 83=29
+fans 3 0 0 auto 1 set 2 0 0 asleep 0 3 0 0 auto 1 set 2 0 0 asleep 0
+app state 30
+dvr mode 1
+/dev/ttyS1 aa 55 02 10 00
+/dev/ttyS2 aa 55 02 10 00
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00 aa 55 02 06 00
+$ aww 0x05070004 0xffbc0000;
+/sys/class/gpio/gpio134/value = 0
+i2c2:64 a1=0a a2=f3 a3=0d a4=01 a0=01
+sleep 10000
+i2c2:64 83=18
+fans 1 0 0 auto 0 set 1 2 2 asleep 1
+screen 0 1
+i2c2:64 83=29
+app state 1 leave the page
+fans 3 0 0 auto 1 set 3 0 0 asleep 0
+screen 1 0
+
+== sleep
+i2c2:64 83=3e
+fans 4 0 0 auto 0 set 3 0 0 asleep 0
+app state 30
+dvr mode 1
+/dev/ttyS1 aa 55 02 10 00
+/dev/ttyS2 aa 55 02 10 00
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00 aa 55 02 06 00
+$ aww 0x05070004 0xffbc0000;
+/sys/class/gpio/gpio134/value = 0
+i2c2:64 a1=0a a2=f3 a3=0d a4=01 a0=01
+sleep 10000
+i2c2:64 83=18
+fans 1 0 0 auto 0 set 1 2 2 asleep 1
+screen 0 1
+i2c2:64 83=3e
+app state 10 menu state 0 state 10 leave the menu
+fans 4 0 0 auto 0 set 4 0 0 asleep 0
+screen 1 0
+
+== sleep
+i2c2:64 83=21
+fans 2 0 0 auto 1 set 4 0 0 asleep 0
+app state 30
+dvr mode 1
+/dev/ttyS1 aa 55 02 10 00
+/dev/ttyS2 aa 55 02 10 00
+/dev/ttyS1 aa 55 02 04 00
+/dev/ttyS2 aa 55 02 04 00 aa 55 02 06 00
+$ aww 0x05070004 0xffbc0000;
+/sys/class/gpio/gpio134/value = 0
+i2c2:64 a1=0a a2=f3 a3=0d a4=01 a0=01
+sleep 10000
+i2c2:64 83=18
+fans 1 0 0 auto 0 set 1 2 2 asleep 1
+screen 0 1
+i2c2:64 83=21
+app state 20
+fans 2 0 0 auto 1 set 2 0 0 asleep 0
+screen 1 0

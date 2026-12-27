@@ -1,16 +1,15 @@
+include ../rust/app.mk
 CC ?= cc
 CFLAGS ?= -std=gnu11 -Wall -Wextra -Wno-unused-parameter
-INCLUDES := -I../../src -I../../src/core -I../../lib/lvgl -I../../lib/lvgl/lvgl -I../../lib/log/include -I../../lib/minIni
+INCLUDES := -I../../src -I../../src/core -I../../src/driver -I../../lib/lvgl -I../../lib/log/include -I../../lib/minIni/src
 
-.PHONY: all run clean
+.PHONY: run clean
 
-all: test_sleep_beep
+run: test_sleep
+	./test_sleep
 
-test_sleep_beep: test_sleep_beep.c ../../src/core/sleep_mode.c
-	$(CC) $(CFLAGS) -DHDZBOXPRO $(INCLUDES) $^ -o $@
-
-run: test_sleep_beep
-	./test_sleep_beep
+test_sleep: test_sleep.c ../drivers/goggles.c
+	$(CC) $(CFLAGS) -DHDZGOGGLE2=1 $(INCLUDES) $^ $(RUST_APP) -o $@
 
 clean:
-	rm -f test_sleep_beep
+	rm -f test_sleep

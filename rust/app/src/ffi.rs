@@ -534,14 +534,10 @@ pub const MSP_GET_BP_STATUS: u32 = 898;
 pub const MSP_SET_PTR: u32 = 899;
 pub const MSP_PORT_INBUF_SIZE: u32 = 64;
 pub const DEG_TO_RAD: f64 = 0.017453295199;
-pub const RAD_TO_DEG: f64 = 57.29577951308;
 pub const CALIBRATION_BCNT: u32 = 8;
-pub const gyroWeightTiltRoll: f64 = 0.98;
 pub const MOTION_GYRO_THR: u32 = 12000;
 pub const MOTION_DUR_1MINUTE: u32 = 60;
 pub const DISPLAY_SLEEP_WARN_S: u32 = 15;
-pub const BMI2_ACCEL_SENS_SEL: u32 = 1;
-pub const BMI2_SENSORTIME_RESOLUTION: f64 = 0.0000390625;
 pub const SCROLL_REPEAT_NONE: u32 = 0;
 pub const SCROLL_REPEAT_UP: u32 = 1;
 pub const SCROLL_REPEAT_DOWN: u32 = 2;
@@ -577,6 +573,8 @@ pub const SPECTRUM_MAX_BINS: u32 = 320;
 pub const SPECTRUM_CHANNEL_COUNT: u32 = 48;
 pub const THREAD_COUNT_MAX: u32 = 10;
 pub const THREAD_COUNT: u32 = 4;
+pub const BMI2_ACCEL_SENS_SEL: u32 = 1;
+pub const BMI2_SENSORTIME_RESOLUTION: f64 = 0.0000390625;
 pub const BEEP_VERY_SHORT: u32 = 1;
 pub const BEEP_SHORT: u32 = 50;
 pub const BEEP_LONG: u32 = 200;
@@ -17185,6 +17183,1354 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn loader_port_close();
 }
+unsafe extern "C" {
+    pub fn display_sleep_notice() -> *const ::core::ffi::c_char;
+}
+unsafe extern "C" {
+    pub fn ht_init();
+}
+unsafe extern "C" {
+    pub fn ht_enable();
+}
+unsafe extern "C" {
+    pub fn ht_disable();
+}
+unsafe extern "C" {
+    pub fn ht_detect_motion();
+}
+unsafe extern "C" {
+    pub fn ht_calibrate();
+}
+unsafe extern "C" {
+    pub fn ht_set_maxangle(angle: ::core::ffi::c_int);
+}
+unsafe extern "C" {
+    pub fn ht_set_alarm_angle();
+}
+unsafe extern "C" {
+    pub fn ht_set_center_position();
+}
+unsafe extern "C" {
+    pub fn ht_get_channels() -> *mut i16;
+}
+unsafe extern "C" {
+    pub fn head_alarm_init();
+}
+unsafe extern "C" {
+    pub fn ht_get_pan_angle() -> f32;
+}
+unsafe extern "C" {
+    pub fn ht_get_tilt_angle() -> f32;
+}
+pub const RIGHT_CLICK: right_button_t = 0;
+pub const RIGHT_LONG_PRESS: right_button_t = 1;
+pub const RIGHT_DOUBLE_CLICK: right_button_t = 2;
+pub type right_button_t = ::core::ffi::c_uint;
+unsafe extern "C" {
+    pub fn input_device_init();
+}
+unsafe extern "C" {
+    pub fn tune_channel(key: u8);
+}
+unsafe extern "C" {
+    pub fn tune_channel_timer();
+}
+unsafe extern "C" {
+    pub fn tune_channel_confirm();
+}
+unsafe extern "C" {
+    pub fn exit_tune_channel();
+}
+unsafe extern "C" {
+    pub fn rbtn_click(click_type: right_button_t);
+}
+unsafe extern "C" {
+    pub static mut btn_click_callback: ::core::option::Option<unsafe extern "C" fn()>;
+}
+unsafe extern "C" {
+    pub static mut btn_press_callback: ::core::option::Option<unsafe extern "C" fn()>;
+}
+unsafe extern "C" {
+    pub static mut rbtn_click_callback: ::core::option::Option<unsafe extern "C" fn()>;
+}
+unsafe extern "C" {
+    pub static mut rbtn_press_callback: ::core::option::Option<unsafe extern "C" fn()>;
+}
+unsafe extern "C" {
+    pub static mut rbtn_double_click_callback: ::core::option::Option<unsafe extern "C" fn()>;
+}
+unsafe extern "C" {
+    pub static mut roller_callback: ::core::option::Option<unsafe extern "C" fn(key: u8)>;
+}
+unsafe extern "C" {
+    pub fn roller_up();
+}
+unsafe extern "C" {
+    pub fn roller_down();
+}
+unsafe extern "C" {
+    pub fn btn_click();
+}
+unsafe extern "C" {
+    pub fn btn_press();
+}
+unsafe extern "C" {
+    pub static mut btn_value: ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub static mut scroll_sim_mode: bool;
+}
+unsafe extern "C" {
+    pub static mut scroll_sim_mode_pending: bool;
+}
+unsafe extern "C" {
+    pub static mut scroll_sim_mode_repeat: ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn input_backend_init();
+}
+unsafe extern "C" {
+    pub fn input_backend_thread(arg1: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
+}
+pub const OSD_RESOURCE_720: osd_resource_t = 0;
+pub const OSD_RESOURCE_1080: osd_resource_t = 1;
+pub const OSD_RESOURCE_TOTAL: osd_resource_t = 2;
+pub type osd_resource_t = ::core::ffi::c_uint;
+pub const OSD_CLOCK_DATE: osd_clock_t = 0;
+pub const OSD_CLOCK_TIME: osd_clock_t = 1;
+pub const OSD_CLOCK_FORMAT: osd_clock_t = 2;
+pub const OSD_CLOCK_TOTAL: osd_clock_t = 3;
+pub type osd_clock_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct osd_hdzero_t {
+    pub topfan_speed: [*mut lv_obj_t; 2usize],
+    pub vtx_temp: [*mut lv_obj_t; 2usize],
+    pub battery_low: [*mut lv_obj_t; 2usize],
+    pub battery_voltage: [*mut lv_obj_t; 2usize],
+    pub vrx_temp: [*mut lv_obj_t; 2usize],
+    pub latency_lock: [*mut lv_obj_t; 2usize],
+    pub channel: [*mut lv_obj_t; 2usize],
+    pub vtx_sent: [*mut lv_obj_t; 2usize],
+    pub sd_rec: [*mut lv_obj_t; 2usize],
+    pub vlq: [*mut lv_obj_t; 2usize],
+    pub ant0: [*mut lv_obj_t; 2usize],
+    pub ant1: [*mut lv_obj_t; 2usize],
+    pub ant2: [*mut lv_obj_t; 2usize],
+    pub ant3: [*mut lv_obj_t; 2usize],
+    pub osd_tempe: [[*mut lv_obj_t; 3usize]; 2usize],
+    pub clock: [[*mut lv_obj_t; 3usize]; 2usize],
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of osd_hdzero_t"][::core::mem::size_of::<osd_hdzero_t>() - 160usize];
+    ["Alignment of osd_hdzero_t"][::core::mem::align_of::<osd_hdzero_t>() - 4usize];
+    ["Offset of field: osd_hdzero_t::topfan_speed"][::core::mem::offset_of!(osd_hdzero_t, topfan_speed) - 0usize];
+    ["Offset of field: osd_hdzero_t::vtx_temp"][::core::mem::offset_of!(osd_hdzero_t, vtx_temp) - 8usize];
+    ["Offset of field: osd_hdzero_t::battery_low"][::core::mem::offset_of!(osd_hdzero_t, battery_low) - 16usize];
+    ["Offset of field: osd_hdzero_t::battery_voltage"]
+        [::core::mem::offset_of!(osd_hdzero_t, battery_voltage) - 24usize];
+    ["Offset of field: osd_hdzero_t::vrx_temp"][::core::mem::offset_of!(osd_hdzero_t, vrx_temp) - 32usize];
+    ["Offset of field: osd_hdzero_t::latency_lock"][::core::mem::offset_of!(osd_hdzero_t, latency_lock) - 40usize];
+    ["Offset of field: osd_hdzero_t::channel"][::core::mem::offset_of!(osd_hdzero_t, channel) - 48usize];
+    ["Offset of field: osd_hdzero_t::vtx_sent"][::core::mem::offset_of!(osd_hdzero_t, vtx_sent) - 56usize];
+    ["Offset of field: osd_hdzero_t::sd_rec"][::core::mem::offset_of!(osd_hdzero_t, sd_rec) - 64usize];
+    ["Offset of field: osd_hdzero_t::vlq"][::core::mem::offset_of!(osd_hdzero_t, vlq) - 72usize];
+    ["Offset of field: osd_hdzero_t::ant0"][::core::mem::offset_of!(osd_hdzero_t, ant0) - 80usize];
+    ["Offset of field: osd_hdzero_t::ant1"][::core::mem::offset_of!(osd_hdzero_t, ant1) - 88usize];
+    ["Offset of field: osd_hdzero_t::ant2"][::core::mem::offset_of!(osd_hdzero_t, ant2) - 96usize];
+    ["Offset of field: osd_hdzero_t::ant3"][::core::mem::offset_of!(osd_hdzero_t, ant3) - 104usize];
+    ["Offset of field: osd_hdzero_t::osd_tempe"][::core::mem::offset_of!(osd_hdzero_t, osd_tempe) - 112usize];
+    ["Offset of field: osd_hdzero_t::clock"][::core::mem::offset_of!(osd_hdzero_t, clock) - 136usize];
+};
+impl Default for osd_hdzero_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C, packed)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct bitMAPFILEHEADER {
+    pub bfType: u16,
+    pub bfSize: u32,
+    pub bfReserved1: u16,
+    pub bfReserved2: u16,
+    pub bfOffBits: u32,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of bitMAPFILEHEADER"][::core::mem::size_of::<bitMAPFILEHEADER>() - 14usize];
+    ["Alignment of bitMAPFILEHEADER"][::core::mem::align_of::<bitMAPFILEHEADER>() - 1usize];
+    ["Offset of field: bitMAPFILEHEADER::bfType"][::core::mem::offset_of!(bitMAPFILEHEADER, bfType) - 0usize];
+    ["Offset of field: bitMAPFILEHEADER::bfSize"][::core::mem::offset_of!(bitMAPFILEHEADER, bfSize) - 2usize];
+    ["Offset of field: bitMAPFILEHEADER::bfReserved1"][::core::mem::offset_of!(bitMAPFILEHEADER, bfReserved1) - 6usize];
+    ["Offset of field: bitMAPFILEHEADER::bfReserved2"][::core::mem::offset_of!(bitMAPFILEHEADER, bfReserved2) - 8usize];
+    ["Offset of field: bitMAPFILEHEADER::bfOffBits"][::core::mem::offset_of!(bitMAPFILEHEADER, bfOffBits) - 10usize];
+};
+#[repr(C, packed)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct bitMAPINFOHEADER {
+    pub biSize: u32,
+    pub biWidth: u32,
+    pub biHeight: u32,
+    pub biPlanes: u16,
+    pub biBitCount: u16,
+    pub biCompression: u32,
+    pub biSizeImage: u32,
+    pub biXPelsPerMeter: u32,
+    pub biYPelsPerMeter: u32,
+    pub biClrUsed: u32,
+    pub biClrImportant: u32,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of bitMAPINFOHEADER"][::core::mem::size_of::<bitMAPINFOHEADER>() - 40usize];
+    ["Alignment of bitMAPINFOHEADER"][::core::mem::align_of::<bitMAPINFOHEADER>() - 1usize];
+    ["Offset of field: bitMAPINFOHEADER::biSize"][::core::mem::offset_of!(bitMAPINFOHEADER, biSize) - 0usize];
+    ["Offset of field: bitMAPINFOHEADER::biWidth"][::core::mem::offset_of!(bitMAPINFOHEADER, biWidth) - 4usize];
+    ["Offset of field: bitMAPINFOHEADER::biHeight"][::core::mem::offset_of!(bitMAPINFOHEADER, biHeight) - 8usize];
+    ["Offset of field: bitMAPINFOHEADER::biPlanes"][::core::mem::offset_of!(bitMAPINFOHEADER, biPlanes) - 12usize];
+    ["Offset of field: bitMAPINFOHEADER::biBitCount"][::core::mem::offset_of!(bitMAPINFOHEADER, biBitCount) - 14usize];
+    ["Offset of field: bitMAPINFOHEADER::biCompression"]
+        [::core::mem::offset_of!(bitMAPINFOHEADER, biCompression) - 16usize];
+    ["Offset of field: bitMAPINFOHEADER::biSizeImage"]
+        [::core::mem::offset_of!(bitMAPINFOHEADER, biSizeImage) - 20usize];
+    ["Offset of field: bitMAPINFOHEADER::biXPelsPerMeter"]
+        [::core::mem::offset_of!(bitMAPINFOHEADER, biXPelsPerMeter) - 24usize];
+    ["Offset of field: bitMAPINFOHEADER::biYPelsPerMeter"]
+        [::core::mem::offset_of!(bitMAPINFOHEADER, biYPelsPerMeter) - 28usize];
+    ["Offset of field: bitMAPINFOHEADER::biClrUsed"][::core::mem::offset_of!(bitMAPINFOHEADER, biClrUsed) - 32usize];
+    ["Offset of field: bitMAPINFOHEADER::biClrImportant"]
+        [::core::mem::offset_of!(bitMAPINFOHEADER, biClrImportant) - 36usize];
+};
+#[repr(C, packed)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct bmpFileHead {
+    pub file: bitMAPFILEHEADER,
+    pub info: bitMAPINFOHEADER,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of bmpFileHead"][::core::mem::size_of::<bmpFileHead>() - 54usize];
+    ["Alignment of bmpFileHead"][::core::mem::align_of::<bmpFileHead>() - 1usize];
+    ["Offset of field: bmpFileHead::file"][::core::mem::offset_of!(bmpFileHead, file) - 0usize];
+    ["Offset of field: bmpFileHead::info"][::core::mem::offset_of!(bmpFileHead, info) - 14usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct osd_font_t {
+    pub data: [lv_img_dsc_t; 512usize],
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of osd_font_t"][::core::mem::size_of::<osd_font_t>() - 6144usize];
+    ["Alignment of osd_font_t"][::core::mem::align_of::<osd_font_t>() - 4usize];
+    ["Offset of field: osd_font_t::data"][::core::mem::offset_of!(osd_font_t, data) - 0usize];
+};
+impl Default for osd_font_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub static mut channel_osd_mode: u8;
+}
+unsafe extern "C" {
+    pub static mut channel_osd_sent: u8;
+}
+unsafe extern "C" {
+    pub static mut channel_osd_preview_proto: u8;
+}
+unsafe extern "C" {
+    pub static mut channel_osd_preview_band: u8;
+}
+unsafe extern "C" {
+    pub fn osd_init() -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn osd_clear() -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn osd_fhd(arg1: u8);
+}
+unsafe extern "C" {
+    pub fn osd_signal_update();
+}
+unsafe extern "C" {
+    pub fn osd_hdzero_update();
+}
+unsafe extern "C" {
+    pub fn osd_rec_update(enable: bool);
+}
+unsafe extern "C" {
+    pub fn osd_show(show: bool);
+}
+unsafe extern "C" {
+    pub fn osd_update_element_positions();
+}
+unsafe extern "C" {
+    pub fn channel2str(is_hdzero: u8, is_lowband: u8, channel: u8) -> *mut ::core::ffi::c_char;
+}
+unsafe extern "C" {
+    pub fn channel2str_tagged(protocol: ::core::ffi::c_int, channel_index: u8) -> *mut ::core::ffi::c_char;
+}
+unsafe extern "C" {
+    pub fn osd_detecting_show(on: bool);
+}
+unsafe extern "C" {
+    pub fn osd_is_detecting() -> bool;
+}
+unsafe extern "C" {
+    pub fn load_fc_osd_font(arg1: u8);
+}
+unsafe extern "C" {
+    pub fn thread_osd(ptr: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
+}
+unsafe extern "C" {
+    pub fn osd_resource_path(
+        buf: *mut ::core::ffi::c_char,
+        fmt: *const ::core::ffi::c_char,
+        osd_resource_type: osd_resource_t,
+        ...
+    );
+}
+unsafe extern "C" {
+    pub fn osd_toggle();
+}
+unsafe extern "C" {
+    pub fn osd_analog_rssi_update_location();
+}
+unsafe extern "C" {
+    pub static mut osd_element_preview_analog: bool;
+}
+pub const PROTOCOL_NONE: scan_protocol_t = 0;
+pub const PROTOCOL_HDZ: scan_protocol_t = 1;
+pub const PROTOCOL_ANALOG: scan_protocol_t = 2;
+pub type scan_protocol_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct scan_freq_entry_t {
+    pub freq_mhz: u16,
+    pub hdz_band: i8,
+    pub hdz_channel: i8,
+    pub analog_channel: i8,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of scan_freq_entry_t"][::core::mem::size_of::<scan_freq_entry_t>() - 6usize];
+    ["Alignment of scan_freq_entry_t"][::core::mem::align_of::<scan_freq_entry_t>() - 2usize];
+    ["Offset of field: scan_freq_entry_t::freq_mhz"][::core::mem::offset_of!(scan_freq_entry_t, freq_mhz) - 0usize];
+    ["Offset of field: scan_freq_entry_t::hdz_band"][::core::mem::offset_of!(scan_freq_entry_t, hdz_band) - 2usize];
+    ["Offset of field: scan_freq_entry_t::hdz_channel"]
+        [::core::mem::offset_of!(scan_freq_entry_t, hdz_channel) - 3usize];
+    ["Offset of field: scan_freq_entry_t::analog_channel"]
+        [::core::mem::offset_of!(scan_freq_entry_t, analog_channel) - 4usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct scan_result_t {
+    pub protocol: scan_protocol_t,
+    pub strength: u8,
+    pub hdz_gain: u8,
+    pub analog_mv: u16,
+    pub hdz_bw: u8,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of scan_result_t"][::core::mem::size_of::<scan_result_t>() - 12usize];
+    ["Alignment of scan_result_t"][::core::mem::align_of::<scan_result_t>() - 4usize];
+    ["Offset of field: scan_result_t::protocol"][::core::mem::offset_of!(scan_result_t, protocol) - 0usize];
+    ["Offset of field: scan_result_t::strength"][::core::mem::offset_of!(scan_result_t, strength) - 4usize];
+    ["Offset of field: scan_result_t::hdz_gain"][::core::mem::offset_of!(scan_result_t, hdz_gain) - 5usize];
+    ["Offset of field: scan_result_t::analog_mv"][::core::mem::offset_of!(scan_result_t, analog_mv) - 6usize];
+    ["Offset of field: scan_result_t::hdz_bw"][::core::mem::offset_of!(scan_result_t, hdz_bw) - 8usize];
+};
+impl Default for scan_result_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub static scan_freq_table: [scan_freq_entry_t; 0usize];
+}
+unsafe extern "C" {
+    pub static scan_freq_table_len: usize;
+}
+unsafe extern "C" {
+    pub static scan_analog_idx_to_mhz: [u16; 48usize];
+}
+unsafe extern "C" {
+    pub fn scan_freq_table_find_by_mhz(mhz: u16) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn scan_band_order_entry(idx: ::core::ffi::c_int) -> *const scan_freq_entry_t;
+}
+unsafe extern "C" {
+    pub fn scan_hdz_is_dual(band: i8, hdz_ch: i8) -> bool;
+}
+unsafe extern "C" {
+    pub fn scan_analog_is_dual(analog_ch: i8) -> bool;
+}
+unsafe extern "C" {
+    pub fn scan_probe_hdzero(band: u8, channel: u8, gain_out: *mut u8, valid_out: *mut bool) -> bool;
+}
+unsafe extern "C" {
+    pub fn scan_probe_analog(channel_idx: u8, rssi_mv_out: *mut u16, valid_out: *mut bool) -> bool;
+}
+unsafe extern "C" {
+    pub fn scan_probe_both(entry: *const scan_freq_entry_t) -> scan_result_t;
+}
+unsafe extern "C" {
+    pub fn scan_hdz_bw_list(out: *mut u8) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn scan_probe_hdzero_sweep(band: u8, channel: u8, out_gain: *mut u8, out_bw: *mut u8) -> bool;
+}
+unsafe extern "C" {
+    pub fn scan_core_hdz_bw_tick();
+}
+unsafe extern "C" {
+    pub fn scan_probe_both_sweep(entry: *const scan_freq_entry_t, out_bw: *mut u8) -> scan_result_t;
+}
+unsafe extern "C" {
+    pub fn scan_core_self_check();
+}
+unsafe extern "C" {
+    pub fn scan_core_idle_tick();
+}
+unsafe extern "C" {
+    pub fn scan_core_notify_analog_powered_on();
+}
+unsafe extern "C" {
+    pub fn scan_core_notify_analog_powered_off();
+}
+unsafe extern "C" {
+    pub fn self_test();
+}
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_fan_t {
+    pub top_speed: u8,
+    pub auto_mode: bool,
+    pub left_speed: u8,
+    pub right_speed: u8,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_fan_t"][::core::mem::size_of::<setting_fan_t>() - 4usize];
+    ["Alignment of setting_fan_t"][::core::mem::align_of::<setting_fan_t>() - 1usize];
+    ["Offset of field: setting_fan_t::top_speed"][::core::mem::offset_of!(setting_fan_t, top_speed) - 0usize];
+    ["Offset of field: setting_fan_t::auto_mode"][::core::mem::offset_of!(setting_fan_t, auto_mode) - 1usize];
+    ["Offset of field: setting_fan_t::left_speed"][::core::mem::offset_of!(setting_fan_t, left_speed) - 2usize];
+    ["Offset of field: setting_fan_t::right_speed"][::core::mem::offset_of!(setting_fan_t, right_speed) - 3usize];
+};
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_scan_t {
+    pub channel: ::core::ffi::c_int,
+    pub analog_channel: ::core::ffi::c_int,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_scan_t"][::core::mem::size_of::<setting_scan_t>() - 8usize];
+    ["Alignment of setting_scan_t"][::core::mem::align_of::<setting_scan_t>() - 4usize];
+    ["Offset of field: setting_scan_t::channel"][::core::mem::offset_of!(setting_scan_t, channel) - 0usize];
+    ["Offset of field: setting_scan_t::analog_channel"]
+        [::core::mem::offset_of!(setting_scan_t, analog_channel) - 4usize];
+};
+pub const SETTING_AUTOSCAN_STATUS_ON: setting_autoscan_status_t = 0;
+pub const SETTING_AUTOSCAN_STATUS_LAST: setting_autoscan_status_t = 1;
+pub const SETTING_AUTOSCAN_STATUS_OFF: setting_autoscan_status_t = 2;
+pub type setting_autoscan_status_t = ::core::ffi::c_uint;
+pub const SETTING_AUTOSCAN_SOURCE_LAST: setting_autoscan_source_t = 0;
+pub const SETTING_AUTOSCAN_SOURCE_HDZERO: setting_autoscan_source_t = 1;
+pub const SETTING_AUTOSCAN_SOURCE_AV_MODULE: setting_autoscan_source_t = 2;
+pub const SETTING_AUTOSCAN_SOURCE_AV_IN: setting_autoscan_source_t = 3;
+pub const SETTING_AUTOSCAN_SOURCE_HDMI_IN: setting_autoscan_source_t = 4;
+pub const SETTING_AUTOSCAN_SOURCE_AUTO_DETECT: setting_autoscan_source_t = 5;
+pub type setting_autoscan_source_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct setting_autoscan_t {
+    pub status: setting_autoscan_status_t,
+    pub last_source: setting_autoscan_source_t,
+    pub source: setting_autoscan_source_t,
+    pub load_from_boot: bool,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_autoscan_t"][::core::mem::size_of::<setting_autoscan_t>() - 16usize];
+    ["Alignment of setting_autoscan_t"][::core::mem::align_of::<setting_autoscan_t>() - 4usize];
+    ["Offset of field: setting_autoscan_t::status"][::core::mem::offset_of!(setting_autoscan_t, status) - 0usize];
+    ["Offset of field: setting_autoscan_t::last_source"]
+        [::core::mem::offset_of!(setting_autoscan_t, last_source) - 4usize];
+    ["Offset of field: setting_autoscan_t::source"][::core::mem::offset_of!(setting_autoscan_t, source) - 8usize];
+    ["Offset of field: setting_autoscan_t::load_from_boot"]
+        [::core::mem::offset_of!(setting_autoscan_t, load_from_boot) - 12usize];
+};
+impl Default for setting_autoscan_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+pub const SETTING_POWER_CELL_COUNT_MODE_AUTO: setting_power_cell_count_mode_t = 0;
+pub const SETTING_POWER_CELL_COUNT_MODE_MANUAL: setting_power_cell_count_mode_t = 1;
+pub type setting_power_cell_count_mode_t = ::core::ffi::c_uint;
+pub const SETTING_POWER_OSD_DISPLAY_MODE_TOTAL: setting_power_osd_display_mode_t = 0;
+pub const SETTING_POWER_OSD_DISPLAY_MODE_CELL: setting_power_osd_display_mode_t = 1;
+pub type setting_power_osd_display_mode_t = ::core::ffi::c_uint;
+pub const SETTING_POWER_WARNING_TYPE_BEEP: setting_power_warning_type_t = 0;
+pub const SETTING_POWER_WARNING_TYPE_VISUAL: setting_power_warning_type_t = 1;
+pub const SETTING_POWER_WARNING_TYPE_BOTH: setting_power_warning_type_t = 2;
+pub const SETTING_POWER_WARNING_TYPE_GRADUAL: setting_power_warning_type_t = 3;
+pub type setting_power_warning_type_t = ::core::ffi::c_uint;
+pub const SETTING_HT_ALARM_STATE_OFF: setting_ht_alarm_state_t = 0;
+pub const SETTING_HT_ALARM_STATE_VIDEO: setting_ht_alarm_state_t = 1;
+pub const SETTING_HT_ALARM_STATE_ARM: setting_ht_alarm_state_t = 2;
+pub type setting_ht_alarm_state_t = ::core::ffi::c_uint;
+pub const SETTING_HT_ALARM_PATTERN_1SHORT: setting_ht_alarm_pattern_t = 0;
+pub const SETTING_HT_ALARM_PATTERN_2SHORT: setting_ht_alarm_pattern_t = 1;
+pub const SETTING_HT_ALARM_PATTERN_1LONG: setting_ht_alarm_pattern_t = 2;
+pub type setting_ht_alarm_pattern_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct setting_power_t {
+    pub voltage: ::core::ffi::c_int,
+    pub warning_voltage_gradual: ::core::ffi::c_int,
+    pub display_voltage: bool,
+    pub warning_type: setting_power_warning_type_t,
+    pub cell_count_mode: setting_power_cell_count_mode_t,
+    pub cell_count: ::core::ffi::c_int,
+    pub osd_display_mode: setting_power_osd_display_mode_t,
+    pub power_ana: bool,
+    pub calibration_offset: ::core::ffi::c_int,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_power_t"][::core::mem::size_of::<setting_power_t>() - 36usize];
+    ["Alignment of setting_power_t"][::core::mem::align_of::<setting_power_t>() - 4usize];
+    ["Offset of field: setting_power_t::voltage"][::core::mem::offset_of!(setting_power_t, voltage) - 0usize];
+    ["Offset of field: setting_power_t::warning_voltage_gradual"]
+        [::core::mem::offset_of!(setting_power_t, warning_voltage_gradual) - 4usize];
+    ["Offset of field: setting_power_t::display_voltage"]
+        [::core::mem::offset_of!(setting_power_t, display_voltage) - 8usize];
+    ["Offset of field: setting_power_t::warning_type"]
+        [::core::mem::offset_of!(setting_power_t, warning_type) - 12usize];
+    ["Offset of field: setting_power_t::cell_count_mode"]
+        [::core::mem::offset_of!(setting_power_t, cell_count_mode) - 16usize];
+    ["Offset of field: setting_power_t::cell_count"][::core::mem::offset_of!(setting_power_t, cell_count) - 20usize];
+    ["Offset of field: setting_power_t::osd_display_mode"]
+        [::core::mem::offset_of!(setting_power_t, osd_display_mode) - 24usize];
+    ["Offset of field: setting_power_t::power_ana"][::core::mem::offset_of!(setting_power_t, power_ana) - 28usize];
+    ["Offset of field: setting_power_t::calibration_offset"]
+        [::core::mem::offset_of!(setting_power_t, calibration_offset) - 32usize];
+};
+impl Default for setting_power_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+pub const SETTING_RECORD_AUDIO_SOURCE_MIC: setting_record_audio_source_t = 0;
+pub const SETTING_RECORD_AUDIO_SOURCE_LINE_IN: setting_record_audio_source_t = 1;
+pub const SETTING_RECORD_AUDIO_SOURCE_AV_IN: setting_record_audio_source_t = 2;
+pub type setting_record_audio_source_t = ::core::ffi::c_uint;
+pub const SETTING_RECORD_BITRATE_SCALE_NORMAL: setting_record_bitrate_scale_t = 0;
+pub const SETTING_RECORD_BITRATE_SCALE_HALF: setting_record_bitrate_scale_t = 1;
+pub const SETTING_RECORD_BITRATE_SCALE_QUARTER: setting_record_bitrate_scale_t = 2;
+pub const SETTING_RECORD_BITRATE_SCALE_HIGH: setting_record_bitrate_scale_t = 3;
+pub const SETTING_RECORD_BITRATE_SCALE_MAX: setting_record_bitrate_scale_t = 4;
+pub type setting_record_bitrate_scale_t = ::core::ffi::c_uint;
+pub const SETTING_RECORD_RC_CBR: setting_record_rc_t = 0;
+pub const SETTING_RECORD_RC_VBR: setting_record_rc_t = 1;
+pub type setting_record_rc_t = ::core::ffi::c_uint;
+pub const SETTING_NAMING_CONTIGUOUS: setting_record_naming_t = 0;
+pub const SETTING_NAMING_DATE: setting_record_naming_t = 1;
+pub const SETTING_NAMING_ELRS: setting_record_naming_t = 2;
+pub type setting_record_naming_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct setting_record_t {
+    pub mode_manual: bool,
+    pub format_ts: bool,
+    pub bitrate_scale: setting_record_bitrate_scale_t,
+    pub osd: bool,
+    pub osd_subtitles: bool,
+    pub audio: bool,
+    pub audio_source: setting_record_audio_source_t,
+    pub dvr_audio_volume: ::core::ffi::c_int,
+    pub live_audio_volume: ::core::ffi::c_int,
+    pub mic_gain: ::core::ffi::c_int,
+    pub linein_gain: ::core::ffi::c_int,
+    pub naming: setting_record_naming_t,
+    pub rc_mode: setting_record_rc_t,
+    pub vbr_quality: u8,
+    pub vbr_max_qp: u8,
+    pub stop_delay_seconds: u8,
+    pub rolling: bool,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_record_t"][::core::mem::size_of::<setting_record_t>() - 44usize];
+    ["Alignment of setting_record_t"][::core::mem::align_of::<setting_record_t>() - 4usize];
+    ["Offset of field: setting_record_t::mode_manual"][::core::mem::offset_of!(setting_record_t, mode_manual) - 0usize];
+    ["Offset of field: setting_record_t::format_ts"][::core::mem::offset_of!(setting_record_t, format_ts) - 1usize];
+    ["Offset of field: setting_record_t::bitrate_scale"]
+        [::core::mem::offset_of!(setting_record_t, bitrate_scale) - 4usize];
+    ["Offset of field: setting_record_t::osd"][::core::mem::offset_of!(setting_record_t, osd) - 8usize];
+    ["Offset of field: setting_record_t::osd_subtitles"]
+        [::core::mem::offset_of!(setting_record_t, osd_subtitles) - 9usize];
+    ["Offset of field: setting_record_t::audio"][::core::mem::offset_of!(setting_record_t, audio) - 10usize];
+    ["Offset of field: setting_record_t::audio_source"]
+        [::core::mem::offset_of!(setting_record_t, audio_source) - 12usize];
+    ["Offset of field: setting_record_t::dvr_audio_volume"]
+        [::core::mem::offset_of!(setting_record_t, dvr_audio_volume) - 16usize];
+    ["Offset of field: setting_record_t::live_audio_volume"]
+        [::core::mem::offset_of!(setting_record_t, live_audio_volume) - 20usize];
+    ["Offset of field: setting_record_t::mic_gain"][::core::mem::offset_of!(setting_record_t, mic_gain) - 24usize];
+    ["Offset of field: setting_record_t::linein_gain"]
+        [::core::mem::offset_of!(setting_record_t, linein_gain) - 28usize];
+    ["Offset of field: setting_record_t::naming"][::core::mem::offset_of!(setting_record_t, naming) - 32usize];
+    ["Offset of field: setting_record_t::rc_mode"][::core::mem::offset_of!(setting_record_t, rc_mode) - 36usize];
+    ["Offset of field: setting_record_t::vbr_quality"]
+        [::core::mem::offset_of!(setting_record_t, vbr_quality) - 40usize];
+    ["Offset of field: setting_record_t::vbr_max_qp"][::core::mem::offset_of!(setting_record_t, vbr_max_qp) - 41usize];
+    ["Offset of field: setting_record_t::stop_delay_seconds"]
+        [::core::mem::offset_of!(setting_record_t, stop_delay_seconds) - 42usize];
+    ["Offset of field: setting_record_t::rolling"][::core::mem::offset_of!(setting_record_t, rolling) - 43usize];
+};
+impl Default for setting_record_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+pub const SETTING_IMAGE_SOURCE_ANALOG: setting_image_source_t = 0;
+pub const SETTING_IMAGE_SOURCE_HDZERO: setting_image_source_t = 1;
+pub type setting_image_source_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_image_video_t {
+    pub brightness: u8,
+    pub saturation: u8,
+    pub contrast: u8,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_image_video_t"][::core::mem::size_of::<setting_image_video_t>() - 3usize];
+    ["Alignment of setting_image_video_t"][::core::mem::align_of::<setting_image_video_t>() - 1usize];
+    ["Offset of field: setting_image_video_t::brightness"]
+        [::core::mem::offset_of!(setting_image_video_t, brightness) - 0usize];
+    ["Offset of field: setting_image_video_t::saturation"]
+        [::core::mem::offset_of!(setting_image_video_t, saturation) - 1usize];
+    ["Offset of field: setting_image_video_t::contrast"]
+        [::core::mem::offset_of!(setting_image_video_t, contrast) - 2usize];
+};
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_image_t {
+    pub oled: u8,
+    pub auto_off: u8,
+    pub analog: setting_image_video_t,
+    pub hdzero: setting_image_video_t,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_image_t"][::core::mem::size_of::<setting_image_t>() - 8usize];
+    ["Alignment of setting_image_t"][::core::mem::align_of::<setting_image_t>() - 1usize];
+    ["Offset of field: setting_image_t::oled"][::core::mem::offset_of!(setting_image_t, oled) - 0usize];
+    ["Offset of field: setting_image_t::auto_off"][::core::mem::offset_of!(setting_image_t, auto_off) - 1usize];
+    ["Offset of field: setting_image_t::analog"][::core::mem::offset_of!(setting_image_t, analog) - 2usize];
+    ["Offset of field: setting_image_t::hdzero"][::core::mem::offset_of!(setting_image_t, hdzero) - 5usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct setting_head_tracker_t {
+    pub enable: bool,
+    pub max_angle: ::core::ffi::c_int,
+    pub acc_x: i32,
+    pub acc_y: i32,
+    pub acc_z: i32,
+    pub gyr_x: i32,
+    pub gyr_y: i32,
+    pub gyr_z: i32,
+    pub alarm_state: setting_ht_alarm_state_t,
+    pub alarm_angle: ::core::ffi::c_int,
+    pub alarm_delay: u16,
+    pub alarm_pattern: setting_ht_alarm_pattern_t,
+    pub alarm_on_arm: bool,
+    pub alarm_on_video: bool,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_head_tracker_t"][::core::mem::size_of::<setting_head_tracker_t>() - 52usize];
+    ["Alignment of setting_head_tracker_t"][::core::mem::align_of::<setting_head_tracker_t>() - 4usize];
+    ["Offset of field: setting_head_tracker_t::enable"]
+        [::core::mem::offset_of!(setting_head_tracker_t, enable) - 0usize];
+    ["Offset of field: setting_head_tracker_t::max_angle"]
+        [::core::mem::offset_of!(setting_head_tracker_t, max_angle) - 4usize];
+    ["Offset of field: setting_head_tracker_t::acc_x"][::core::mem::offset_of!(setting_head_tracker_t, acc_x) - 8usize];
+    ["Offset of field: setting_head_tracker_t::acc_y"]
+        [::core::mem::offset_of!(setting_head_tracker_t, acc_y) - 12usize];
+    ["Offset of field: setting_head_tracker_t::acc_z"]
+        [::core::mem::offset_of!(setting_head_tracker_t, acc_z) - 16usize];
+    ["Offset of field: setting_head_tracker_t::gyr_x"]
+        [::core::mem::offset_of!(setting_head_tracker_t, gyr_x) - 20usize];
+    ["Offset of field: setting_head_tracker_t::gyr_y"]
+        [::core::mem::offset_of!(setting_head_tracker_t, gyr_y) - 24usize];
+    ["Offset of field: setting_head_tracker_t::gyr_z"]
+        [::core::mem::offset_of!(setting_head_tracker_t, gyr_z) - 28usize];
+    ["Offset of field: setting_head_tracker_t::alarm_state"]
+        [::core::mem::offset_of!(setting_head_tracker_t, alarm_state) - 32usize];
+    ["Offset of field: setting_head_tracker_t::alarm_angle"]
+        [::core::mem::offset_of!(setting_head_tracker_t, alarm_angle) - 36usize];
+    ["Offset of field: setting_head_tracker_t::alarm_delay"]
+        [::core::mem::offset_of!(setting_head_tracker_t, alarm_delay) - 40usize];
+    ["Offset of field: setting_head_tracker_t::alarm_pattern"]
+        [::core::mem::offset_of!(setting_head_tracker_t, alarm_pattern) - 44usize];
+    ["Offset of field: setting_head_tracker_t::alarm_on_arm"]
+        [::core::mem::offset_of!(setting_head_tracker_t, alarm_on_arm) - 48usize];
+    ["Offset of field: setting_head_tracker_t::alarm_on_video"]
+        [::core::mem::offset_of!(setting_head_tracker_t, alarm_on_video) - 49usize];
+};
+impl Default for setting_head_tracker_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_elrs_t {
+    pub enable: bool,
+    pub vtx_send_enable: bool,
+    pub auto_send_vtx: bool,
+    pub vtx_sent_osd: u8,
+    pub vtx_sent_style: u8,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_elrs_t"][::core::mem::size_of::<setting_elrs_t>() - 5usize];
+    ["Alignment of setting_elrs_t"][::core::mem::align_of::<setting_elrs_t>() - 1usize];
+    ["Offset of field: setting_elrs_t::enable"][::core::mem::offset_of!(setting_elrs_t, enable) - 0usize];
+    ["Offset of field: setting_elrs_t::vtx_send_enable"]
+        [::core::mem::offset_of!(setting_elrs_t, vtx_send_enable) - 1usize];
+    ["Offset of field: setting_elrs_t::auto_send_vtx"][::core::mem::offset_of!(setting_elrs_t, auto_send_vtx) - 2usize];
+    ["Offset of field: setting_elrs_t::vtx_sent_osd"][::core::mem::offset_of!(setting_elrs_t, vtx_sent_osd) - 3usize];
+    ["Offset of field: setting_elrs_t::vtx_sent_style"]
+        [::core::mem::offset_of!(setting_elrs_t, vtx_sent_style) - 4usize];
+};
+pub const SETTING_VTX_SENT_OSD_ALWAYS: setting_vtx_sent_osd_t = 0;
+pub const SETTING_VTX_SENT_OSD_DELIBERATE: setting_vtx_sent_osd_t = 1;
+pub const SETTING_VTX_SENT_OSD_OFF: setting_vtx_sent_osd_t = 2;
+pub type setting_vtx_sent_osd_t = ::core::ffi::c_uint;
+pub const SETTING_VTX_SENT_STYLE_NORMAL: setting_vtx_sent_style_t = 0;
+pub const SETTING_VTX_SENT_STYLE_SUBTLE: setting_vtx_sent_style_t = 1;
+pub type setting_vtx_sent_style_t = ::core::ffi::c_uint;
+pub const EMBEDDED_4x3: setting_osd_embedded_mode_t = 0;
+pub const EMBEDDED_16x9: setting_osd_embedded_mode_t = 1;
+pub type setting_osd_embedded_mode_t = ::core::ffi::c_uint;
+pub const SETTING_OSD_SHOW_AT_STARTUP_SHOW: setting_osd_show_at_startup_t = 0;
+pub const SETTING_OSD_SHOW_AT_STARTUP_HIDE: setting_osd_show_at_startup_t = 1;
+pub const SETTING_OSD_SHOW_AT_STARTUP_LAST: setting_osd_show_at_startup_t = 2;
+pub type setting_osd_show_at_startup_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_osd_goggle_element_position_t {
+    pub x: ::core::ffi::c_int,
+    pub y: ::core::ffi::c_int,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_osd_goggle_element_position_t"]
+        [::core::mem::size_of::<setting_osd_goggle_element_position_t>() - 8usize];
+    ["Alignment of setting_osd_goggle_element_position_t"]
+        [::core::mem::align_of::<setting_osd_goggle_element_position_t>() - 4usize];
+    ["Offset of field: setting_osd_goggle_element_position_t::x"]
+        [::core::mem::offset_of!(setting_osd_goggle_element_position_t, x) - 0usize];
+    ["Offset of field: setting_osd_goggle_element_position_t::y"]
+        [::core::mem::offset_of!(setting_osd_goggle_element_position_t, y) - 4usize];
+};
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_osd_goggle_element_positions_t {
+    pub mode_4_3: setting_osd_goggle_element_position_t,
+    pub mode_16_9: setting_osd_goggle_element_position_t,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_osd_goggle_element_positions_t"]
+        [::core::mem::size_of::<setting_osd_goggle_element_positions_t>() - 16usize];
+    ["Alignment of setting_osd_goggle_element_positions_t"]
+        [::core::mem::align_of::<setting_osd_goggle_element_positions_t>() - 4usize];
+    ["Offset of field: setting_osd_goggle_element_positions_t::mode_4_3"]
+        [::core::mem::offset_of!(setting_osd_goggle_element_positions_t, mode_4_3) - 0usize];
+    ["Offset of field: setting_osd_goggle_element_positions_t::mode_16_9"]
+        [::core::mem::offset_of!(setting_osd_goggle_element_positions_t, mode_16_9) - 8usize];
+};
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_osd_goggle_element_t {
+    pub show: bool,
+    pub position: setting_osd_goggle_element_positions_t,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_osd_goggle_element_t"][::core::mem::size_of::<setting_osd_goggle_element_t>() - 20usize];
+    ["Alignment of setting_osd_goggle_element_t"][::core::mem::align_of::<setting_osd_goggle_element_t>() - 4usize];
+    ["Offset of field: setting_osd_goggle_element_t::show"]
+        [::core::mem::offset_of!(setting_osd_goggle_element_t, show) - 0usize];
+    ["Offset of field: setting_osd_goggle_element_t::position"]
+        [::core::mem::offset_of!(setting_osd_goggle_element_t, position) - 4usize];
+};
+pub const OSD_GOGGLE_TOPFAN_SPEED: osd_goggle_element_e = 0;
+pub const OSD_GOGGLE_LATENCY_LOCK: osd_goggle_element_e = 1;
+pub const OSD_GOGGLE_VTX_TEMP: osd_goggle_element_e = 2;
+pub const OSD_GOGGLE_VRX_TEMP: osd_goggle_element_e = 3;
+pub const OSD_GOGGLE_BATTERY_LOW: osd_goggle_element_e = 4;
+pub const OSD_GOGGLE_BATTERY_VOLTAGE: osd_goggle_element_e = 5;
+pub const OSD_GOGGLE_CLOCK_DATE: osd_goggle_element_e = 6;
+pub const OSD_GOGGLE_CLOCK_TIME: osd_goggle_element_e = 7;
+pub const OSD_GOGGLE_CHANNEL: osd_goggle_element_e = 8;
+pub const OSD_GOGGLE_SD_REC: osd_goggle_element_e = 9;
+pub const OSD_GOGGLE_VLQ: osd_goggle_element_e = 10;
+pub const OSD_GOGGLE_ANT0: osd_goggle_element_e = 11;
+pub const OSD_GOGGLE_ANT1: osd_goggle_element_e = 12;
+pub const OSD_GOGGLE_ANT2: osd_goggle_element_e = 13;
+pub const OSD_GOGGLE_ANT3: osd_goggle_element_e = 14;
+pub const OSD_GOGGLE_ANALOG_RSSI: osd_goggle_element_e = 15;
+pub const OSD_GOGGLE_TEMP_TOP: osd_goggle_element_e = 16;
+pub const OSD_GOGGLE_TEMP_LEFT: osd_goggle_element_e = 17;
+pub const OSD_GOGGLE_TEMP_RIGHT: osd_goggle_element_e = 18;
+pub const OSD_GOGGLE_NUM: osd_goggle_element_e = 19;
+pub type osd_goggle_element_e = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct setting_osd_t {
+    pub orbit: ::core::ffi::c_int,
+    pub embedded_mode: setting_osd_embedded_mode_t,
+    pub startup_visibility: setting_osd_show_at_startup_t,
+    pub is_visible: bool,
+    pub element: [setting_osd_goggle_element_t; 19usize],
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_osd_t"][::core::mem::size_of::<setting_osd_t>() - 396usize];
+    ["Alignment of setting_osd_t"][::core::mem::align_of::<setting_osd_t>() - 4usize];
+    ["Offset of field: setting_osd_t::orbit"][::core::mem::offset_of!(setting_osd_t, orbit) - 0usize];
+    ["Offset of field: setting_osd_t::embedded_mode"][::core::mem::offset_of!(setting_osd_t, embedded_mode) - 4usize];
+    ["Offset of field: setting_osd_t::startup_visibility"]
+        [::core::mem::offset_of!(setting_osd_t, startup_visibility) - 8usize];
+    ["Offset of field: setting_osd_t::is_visible"][::core::mem::offset_of!(setting_osd_t, is_visible) - 12usize];
+    ["Offset of field: setting_osd_t::element"][::core::mem::offset_of!(setting_osd_t, element) - 16usize];
+};
+impl Default for setting_osd_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_clock_t {
+    pub year: ::core::ffi::c_int,
+    pub month: ::core::ffi::c_int,
+    pub day: ::core::ffi::c_int,
+    pub hour: ::core::ffi::c_int,
+    pub min: ::core::ffi::c_int,
+    pub sec: ::core::ffi::c_int,
+    pub format: ::core::ffi::c_int,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_clock_t"][::core::mem::size_of::<setting_clock_t>() - 28usize];
+    ["Alignment of setting_clock_t"][::core::mem::align_of::<setting_clock_t>() - 4usize];
+    ["Offset of field: setting_clock_t::year"][::core::mem::offset_of!(setting_clock_t, year) - 0usize];
+    ["Offset of field: setting_clock_t::month"][::core::mem::offset_of!(setting_clock_t, month) - 4usize];
+    ["Offset of field: setting_clock_t::day"][::core::mem::offset_of!(setting_clock_t, day) - 8usize];
+    ["Offset of field: setting_clock_t::hour"][::core::mem::offset_of!(setting_clock_t, hour) - 12usize];
+    ["Offset of field: setting_clock_t::min"][::core::mem::offset_of!(setting_clock_t, min) - 16usize];
+    ["Offset of field: setting_clock_t::sec"][::core::mem::offset_of!(setting_clock_t, sec) - 20usize];
+    ["Offset of field: setting_clock_t::format"][::core::mem::offset_of!(setting_clock_t, format) - 24usize];
+};
+pub const WIFI_MODE_AP: _bindgen_ty_53 = 0;
+pub const WIFI_MODE_STA: _bindgen_ty_53 = 1;
+pub const WIFI_MODE_COUNT: _bindgen_ty_53 = 2;
+pub type _bindgen_ty_53 = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct wifi_t {
+    pub enable: bool,
+    pub mode: u8,
+    pub clientid: [::core::ffi::c_char; 15usize],
+    pub ssid: [[::core::ffi::c_char; 33usize]; 2usize],
+    pub passwd: [[::core::ffi::c_char; 64usize]; 2usize],
+    pub dhcp: bool,
+    pub ip_addr: [::core::ffi::c_char; 16usize],
+    pub netmask: [::core::ffi::c_char; 16usize],
+    pub gateway: [::core::ffi::c_char; 16usize],
+    pub dns: [::core::ffi::c_char; 16usize],
+    pub rf_channel: u8,
+    pub root_pw: [::core::ffi::c_char; 64usize],
+    pub ssh: bool,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of wifi_t"][::core::mem::size_of::<wifi_t>() - 342usize];
+    ["Alignment of wifi_t"][::core::mem::align_of::<wifi_t>() - 1usize];
+    ["Offset of field: wifi_t::enable"][::core::mem::offset_of!(wifi_t, enable) - 0usize];
+    ["Offset of field: wifi_t::mode"][::core::mem::offset_of!(wifi_t, mode) - 1usize];
+    ["Offset of field: wifi_t::clientid"][::core::mem::offset_of!(wifi_t, clientid) - 2usize];
+    ["Offset of field: wifi_t::ssid"][::core::mem::offset_of!(wifi_t, ssid) - 17usize];
+    ["Offset of field: wifi_t::passwd"][::core::mem::offset_of!(wifi_t, passwd) - 83usize];
+    ["Offset of field: wifi_t::dhcp"][::core::mem::offset_of!(wifi_t, dhcp) - 211usize];
+    ["Offset of field: wifi_t::ip_addr"][::core::mem::offset_of!(wifi_t, ip_addr) - 212usize];
+    ["Offset of field: wifi_t::netmask"][::core::mem::offset_of!(wifi_t, netmask) - 228usize];
+    ["Offset of field: wifi_t::gateway"][::core::mem::offset_of!(wifi_t, gateway) - 244usize];
+    ["Offset of field: wifi_t::dns"][::core::mem::offset_of!(wifi_t, dns) - 260usize];
+    ["Offset of field: wifi_t::rf_channel"][::core::mem::offset_of!(wifi_t, rf_channel) - 276usize];
+    ["Offset of field: wifi_t::root_pw"][::core::mem::offset_of!(wifi_t, root_pw) - 277usize];
+    ["Offset of field: wifi_t::ssh"][::core::mem::offset_of!(wifi_t, ssh) - 341usize];
+};
+impl Default for wifi_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct ease_use_t {
+    pub no_dial: u8,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of ease_use_t"][::core::mem::size_of::<ease_use_t>() - 1usize];
+    ["Alignment of ease_use_t"][::core::mem::align_of::<ease_use_t>() - 1usize];
+    ["Offset of field: ease_use_t::no_dial"][::core::mem::offset_of!(ease_use_t, no_dial) - 0usize];
+};
+pub const SETTING_SOURCES_ANALOG_MODULE_INTERNAL: setting_sources_analog_module_t = 0;
+pub const SETTING_SOURCES_ANALOG_MODULE_EXTERNAL: setting_sources_analog_module_t = 1;
+pub type setting_sources_analog_module_t = ::core::ffi::c_uint;
+pub const SETTING_SOURCES_ANALOG_FORMAT_NTSC: setting_sources_analog_format_t = 0;
+pub const SETTING_SOURCES_ANALOG_FORMAT_PAL: setting_sources_analog_format_t = 1;
+pub type setting_sources_analog_format_t = ::core::ffi::c_uint;
+pub const SETTING_SOURCES_ANALOG_RATIO_4_3: setting_sources_analog_ratio_t = 0;
+pub const SETTING_SOURCES_ANALOG_RATIO_16_9: setting_sources_analog_ratio_t = 1;
+pub type setting_sources_analog_ratio_t = ::core::ffi::c_uint;
+pub const SETTING_SOURCES_HDZERO_BAND_RACEBAND: setting_sources_hdzero_band_t = 0;
+pub const SETTING_SOURCES_HDZERO_BAND_LOWBAND: setting_sources_hdzero_band_t = 1;
+pub type setting_sources_hdzero_band_t = ::core::ffi::c_uint;
+pub const SETTING_SOURCES_HDZERO_BW_WIDE: setting_sources_hdzero_bw_t = 0;
+pub const SETTING_SOURCES_HDZERO_BW_NARROW: setting_sources_hdzero_bw_t = 1;
+pub const SETTING_SOURCES_HDZERO_BW_BOTH: setting_sources_hdzero_bw_t = 2;
+pub type setting_sources_hdzero_bw_t = ::core::ffi::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct setting_sources_t {
+    pub analog_module: setting_sources_analog_module_t,
+    pub analog_format: setting_sources_analog_format_t,
+    pub analog_auto: bool,
+    pub analog_ratio: setting_sources_analog_ratio_t,
+    pub hdzero_band: setting_sources_hdzero_band_t,
+    pub hdzero_bw: setting_sources_hdzero_bw_t,
+    pub analog_channel: u8,
+    pub auto_protocol_detect: bool,
+    pub analog_scan_band: u8,
+    pub scan_mode_initial: u8,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_sources_t"][::core::mem::size_of::<setting_sources_t>() - 28usize];
+    ["Alignment of setting_sources_t"][::core::mem::align_of::<setting_sources_t>() - 4usize];
+    ["Offset of field: setting_sources_t::analog_module"]
+        [::core::mem::offset_of!(setting_sources_t, analog_module) - 0usize];
+    ["Offset of field: setting_sources_t::analog_format"]
+        [::core::mem::offset_of!(setting_sources_t, analog_format) - 4usize];
+    ["Offset of field: setting_sources_t::analog_auto"]
+        [::core::mem::offset_of!(setting_sources_t, analog_auto) - 8usize];
+    ["Offset of field: setting_sources_t::analog_ratio"]
+        [::core::mem::offset_of!(setting_sources_t, analog_ratio) - 12usize];
+    ["Offset of field: setting_sources_t::hdzero_band"]
+        [::core::mem::offset_of!(setting_sources_t, hdzero_band) - 16usize];
+    ["Offset of field: setting_sources_t::hdzero_bw"][::core::mem::offset_of!(setting_sources_t, hdzero_bw) - 20usize];
+    ["Offset of field: setting_sources_t::analog_channel"]
+        [::core::mem::offset_of!(setting_sources_t, analog_channel) - 24usize];
+    ["Offset of field: setting_sources_t::auto_protocol_detect"]
+        [::core::mem::offset_of!(setting_sources_t, auto_protocol_detect) - 25usize];
+    ["Offset of field: setting_sources_t::analog_scan_band"]
+        [::core::mem::offset_of!(setting_sources_t, analog_scan_band) - 26usize];
+    ["Offset of field: setting_sources_t::scan_mode_initial"]
+        [::core::mem::offset_of!(setting_sources_t, scan_mode_initial) - 27usize];
+};
+impl Default for setting_sources_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_inputs_t {
+    pub roller: u16,
+    pub left_click: u16,
+    pub left_press: u16,
+    pub right_click: u16,
+    pub right_press: u16,
+    pub right_double_click: u16,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_inputs_t"][::core::mem::size_of::<setting_inputs_t>() - 12usize];
+    ["Alignment of setting_inputs_t"][::core::mem::align_of::<setting_inputs_t>() - 2usize];
+    ["Offset of field: setting_inputs_t::roller"][::core::mem::offset_of!(setting_inputs_t, roller) - 0usize];
+    ["Offset of field: setting_inputs_t::left_click"][::core::mem::offset_of!(setting_inputs_t, left_click) - 2usize];
+    ["Offset of field: setting_inputs_t::left_press"][::core::mem::offset_of!(setting_inputs_t, left_press) - 4usize];
+    ["Offset of field: setting_inputs_t::right_click"][::core::mem::offset_of!(setting_inputs_t, right_click) - 6usize];
+    ["Offset of field: setting_inputs_t::right_press"][::core::mem::offset_of!(setting_inputs_t, right_press) - 8usize];
+    ["Offset of field: setting_inputs_t::right_double_click"]
+        [::core::mem::offset_of!(setting_inputs_t, right_double_click) - 10usize];
+};
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_storage_t {
+    pub logging: bool,
+    pub selftest: bool,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_storage_t"][::core::mem::size_of::<setting_storage_t>() - 2usize];
+    ["Alignment of setting_storage_t"][::core::mem::align_of::<setting_storage_t>() - 1usize];
+    ["Offset of field: setting_storage_t::logging"][::core::mem::offset_of!(setting_storage_t, logging) - 0usize];
+    ["Offset of field: setting_storage_t::selftest"][::core::mem::offset_of!(setting_storage_t, selftest) - 1usize];
+};
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct language_t {
+    pub lang: u16,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of language_t"][::core::mem::size_of::<language_t>() - 2usize];
+    ["Alignment of language_t"][::core::mem::align_of::<language_t>() - 2usize];
+    ["Offset of field: language_t::lang"][::core::mem::offset_of!(language_t, lang) - 0usize];
+};
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct setting_analog_rssi_t {
+    pub calib_min: u16,
+    pub calib_max: u16,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_analog_rssi_t"][::core::mem::size_of::<setting_analog_rssi_t>() - 4usize];
+    ["Alignment of setting_analog_rssi_t"][::core::mem::align_of::<setting_analog_rssi_t>() - 2usize];
+    ["Offset of field: setting_analog_rssi_t::calib_min"]
+        [::core::mem::offset_of!(setting_analog_rssi_t, calib_min) - 0usize];
+    ["Offset of field: setting_analog_rssi_t::calib_max"]
+        [::core::mem::offset_of!(setting_analog_rssi_t, calib_max) - 2usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct setting_t {
+    pub scan: setting_scan_t,
+    pub fans: setting_fan_t,
+    pub autoscan: setting_autoscan_t,
+    pub power: setting_power_t,
+    pub source: setting_sources_t,
+    pub record: setting_record_t,
+    pub image: setting_image_t,
+    pub ht: setting_head_tracker_t,
+    pub elrs: setting_elrs_t,
+    pub wifi: wifi_t,
+    pub osd: setting_osd_t,
+    pub clock: setting_clock_t,
+    pub inputs: setting_inputs_t,
+    pub ease: ease_use_t,
+    pub storage: setting_storage_t,
+    pub language: language_t,
+    pub analog_rssi: setting_analog_rssi_t,
+    pub has_all_features: bool,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of setting_t"][::core::mem::size_of::<setting_t>() - 992usize];
+    ["Alignment of setting_t"][::core::mem::align_of::<setting_t>() - 4usize];
+    ["Offset of field: setting_t::scan"][::core::mem::offset_of!(setting_t, scan) - 0usize];
+    ["Offset of field: setting_t::fans"][::core::mem::offset_of!(setting_t, fans) - 8usize];
+    ["Offset of field: setting_t::autoscan"][::core::mem::offset_of!(setting_t, autoscan) - 12usize];
+    ["Offset of field: setting_t::power"][::core::mem::offset_of!(setting_t, power) - 28usize];
+    ["Offset of field: setting_t::source"][::core::mem::offset_of!(setting_t, source) - 64usize];
+    ["Offset of field: setting_t::record"][::core::mem::offset_of!(setting_t, record) - 92usize];
+    ["Offset of field: setting_t::image"][::core::mem::offset_of!(setting_t, image) - 136usize];
+    ["Offset of field: setting_t::ht"][::core::mem::offset_of!(setting_t, ht) - 144usize];
+    ["Offset of field: setting_t::elrs"][::core::mem::offset_of!(setting_t, elrs) - 196usize];
+    ["Offset of field: setting_t::wifi"][::core::mem::offset_of!(setting_t, wifi) - 201usize];
+    ["Offset of field: setting_t::osd"][::core::mem::offset_of!(setting_t, osd) - 544usize];
+    ["Offset of field: setting_t::clock"][::core::mem::offset_of!(setting_t, clock) - 940usize];
+    ["Offset of field: setting_t::inputs"][::core::mem::offset_of!(setting_t, inputs) - 968usize];
+    ["Offset of field: setting_t::ease"][::core::mem::offset_of!(setting_t, ease) - 980usize];
+    ["Offset of field: setting_t::storage"][::core::mem::offset_of!(setting_t, storage) - 981usize];
+    ["Offset of field: setting_t::language"][::core::mem::offset_of!(setting_t, language) - 984usize];
+    ["Offset of field: setting_t::analog_rssi"][::core::mem::offset_of!(setting_t, analog_rssi) - 986usize];
+    ["Offset of field: setting_t::has_all_features"][::core::mem::offset_of!(setting_t, has_all_features) - 990usize];
+};
+impl Default for setting_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub static mut g_setting: setting_t;
+}
+unsafe extern "C" {
+    pub static g_setting_defaults: setting_t;
+}
+unsafe extern "C" {
+    pub fn settings_image_video(source: setting_image_source_t) -> *mut setting_image_video_t;
+}
+unsafe extern "C" {
+    pub fn settings_image_video_defaults(source: setting_image_source_t) -> *const setting_image_video_t;
+}
+unsafe extern "C" {
+    pub static mut g_hdz_detected_bw: u8;
+}
+unsafe extern "C" {
+    pub fn hdzero_effective_bw() -> u8;
+}
+unsafe extern "C" {
+    pub fn settings_reset();
+}
+unsafe extern "C" {
+    pub fn settings_init();
+}
+unsafe extern "C" {
+    pub fn settings_load();
+}
+unsafe extern "C" {
+    pub fn settings_open_app_log() -> bool;
+}
+unsafe extern "C" {
+    pub fn settings_get_bool(
+        section: *mut ::core::ffi::c_char,
+        key: *mut ::core::ffi::c_char,
+        default_val: bool,
+    ) -> bool;
+}
+unsafe extern "C" {
+    pub fn settings_put_bool(
+        section: *mut ::core::ffi::c_char,
+        key: *mut ::core::ffi::c_char,
+        value: bool,
+    ) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn settings_put_osd_element(
+        element: *const setting_osd_goggle_element_t,
+        config_name: *mut ::core::ffi::c_char,
+    ) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn settings_put_osd_element_pos_y(
+        pos: *const setting_osd_goggle_element_positions_t,
+        config_name: *mut ::core::ffi::c_char,
+    ) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn settings_put_osd_element_pos_x(
+        pos: *const setting_osd_goggle_element_positions_t,
+        config_name: *mut ::core::ffi::c_char,
+    ) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn settings_put_osd_element_shown(show: bool, config_name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub static mut isSleeping: bool;
+}
+unsafe extern "C" {
+    pub fn go_sleep();
+}
+unsafe extern "C" {
+    pub fn wake_up();
+}
+unsafe extern "C" {
+    pub fn sleep_reminder();
+}
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct spectrum_bin_t {
+    pub freq_mhz: u16,
+    pub rssi_mv: u16,
+    pub peak_mv: u16,
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of spectrum_bin_t"][::core::mem::size_of::<spectrum_bin_t>() - 6usize];
+    ["Alignment of spectrum_bin_t"][::core::mem::align_of::<spectrum_bin_t>() - 2usize];
+    ["Offset of field: spectrum_bin_t::freq_mhz"][::core::mem::offset_of!(spectrum_bin_t, freq_mhz) - 0usize];
+    ["Offset of field: spectrum_bin_t::rssi_mv"][::core::mem::offset_of!(spectrum_bin_t, rssi_mv) - 2usize];
+    ["Offset of field: spectrum_bin_t::peak_mv"][::core::mem::offset_of!(spectrum_bin_t, peak_mv) - 4usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct spectrum_t {
+    pub start_mhz: u16,
+    pub stop_mhz: u16,
+    pub step_mhz: u16,
+    pub bin_count: u16,
+    pub sweeps: u32,
+    pub sweep_ms: u32,
+    pub fast_adc: bool,
+    pub running: bool,
+    pub bins: [spectrum_bin_t; 320usize],
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of spectrum_t"][::core::mem::size_of::<spectrum_t>() - 1940usize];
+    ["Alignment of spectrum_t"][::core::mem::align_of::<spectrum_t>() - 4usize];
+    ["Offset of field: spectrum_t::start_mhz"][::core::mem::offset_of!(spectrum_t, start_mhz) - 0usize];
+    ["Offset of field: spectrum_t::stop_mhz"][::core::mem::offset_of!(spectrum_t, stop_mhz) - 2usize];
+    ["Offset of field: spectrum_t::step_mhz"][::core::mem::offset_of!(spectrum_t, step_mhz) - 4usize];
+    ["Offset of field: spectrum_t::bin_count"][::core::mem::offset_of!(spectrum_t, bin_count) - 6usize];
+    ["Offset of field: spectrum_t::sweeps"][::core::mem::offset_of!(spectrum_t, sweeps) - 8usize];
+    ["Offset of field: spectrum_t::sweep_ms"][::core::mem::offset_of!(spectrum_t, sweep_ms) - 12usize];
+    ["Offset of field: spectrum_t::fast_adc"][::core::mem::offset_of!(spectrum_t, fast_adc) - 16usize];
+    ["Offset of field: spectrum_t::running"][::core::mem::offset_of!(spectrum_t, running) - 17usize];
+    ["Offset of field: spectrum_t::bins"][::core::mem::offset_of!(spectrum_t, bins) - 18usize];
+};
+impl Default for spectrum_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub fn spectrum_start(start_mhz: u16, stop_mhz: u16, step_mhz: u16);
+}
+unsafe extern "C" {
+    pub fn spectrum_stop();
+}
+unsafe extern "C" {
+    pub fn spectrum_is_running() -> bool;
+}
+unsafe extern "C" {
+    pub fn spectrum_reset_peaks();
+}
+unsafe extern "C" {
+    pub fn spectrum_get(out: *mut spectrum_t);
+}
+unsafe extern "C" {
+    pub fn spectrum_channel_freq(index: ::core::ffi::c_int) -> u16;
+}
+unsafe extern "C" {
+    pub fn spectrum_nearest_channel(freq_mhz: u16) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn spectrum_channel_name(index: ::core::ffi::c_int, buf: *mut ::core::ffi::c_char, len: ::core::ffi::c_uint);
+}
+unsafe extern "C" {
+    pub fn thread_telemetry_srt(unused: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
+}
+pub type fun_thread_instance_t =
+    ::core::option::Option<unsafe extern "C" fn(params: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void>;
+#[repr(C)]
+pub struct threads_obj_t {
+    pub pid: [pthread_t; 10usize],
+    pub instance: [fun_thread_instance_t; 10usize],
+}
+#[cfg(target_arch = "arm")]
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of threads_obj_t"][::core::mem::size_of::<threads_obj_t>() - 80usize];
+    ["Alignment of threads_obj_t"][::core::mem::align_of::<threads_obj_t>() - 4usize];
+    ["Offset of field: threads_obj_t::pid"][::core::mem::offset_of!(threads_obj_t, pid) - 0usize];
+    ["Offset of field: threads_obj_t::instance"][::core::mem::offset_of!(threads_obj_t, instance) - 40usize];
+};
+impl Default for threads_obj_t {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub fn create_threads() -> ::core::ffi::c_int;
+}
 pub type bmi2_read_fptr_t = ::core::option::Option<
     unsafe extern "C" fn(reg_addr: u8, reg_data: *mut u8, len: u32, intf_ptr: *mut ::core::ffi::c_void) -> i8,
 >;
@@ -18761,1451 +20107,6 @@ const _: () = {
     ["Offset of field: bmi2_hc_act_recg_sett::min_seg_conf"]
         [::core::mem::offset_of!(bmi2_hc_act_recg_sett, min_seg_conf) - 8usize];
 };
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct ht_data_t {
-    pub sensor_data: bmi2_sens_data,
-    pub acc_offset: [i32; 3usize],
-    pub gyr_offset: [i32; 3usize],
-    pub tiltAngle: f32,
-    pub tiltAngleHome: f32,
-    pub rollAngle: f32,
-    pub rollAngleHome: f32,
-    pub panAngle: f32,
-    pub panAngleHome: f32,
-    pub tiltInverse: i8,
-    pub rollInverse: i8,
-    pub panInverse: i8,
-    pub tiltFactor: f32,
-    pub rollFactor: f32,
-    pub panFactor: f32,
-    pub htChannels: [i16; 3usize],
-    pub enable: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of ht_data_t"][::core::mem::size_of::<ht_data_t>() - 108usize];
-    ["Alignment of ht_data_t"][::core::mem::align_of::<ht_data_t>() - 4usize];
-    ["Offset of field: ht_data_t::sensor_data"][::core::mem::offset_of!(ht_data_t, sensor_data) - 0usize];
-    ["Offset of field: ht_data_t::acc_offset"][::core::mem::offset_of!(ht_data_t, acc_offset) - 36usize];
-    ["Offset of field: ht_data_t::gyr_offset"][::core::mem::offset_of!(ht_data_t, gyr_offset) - 48usize];
-    ["Offset of field: ht_data_t::tiltAngle"][::core::mem::offset_of!(ht_data_t, tiltAngle) - 60usize];
-    ["Offset of field: ht_data_t::tiltAngleHome"][::core::mem::offset_of!(ht_data_t, tiltAngleHome) - 64usize];
-    ["Offset of field: ht_data_t::rollAngle"][::core::mem::offset_of!(ht_data_t, rollAngle) - 68usize];
-    ["Offset of field: ht_data_t::rollAngleHome"][::core::mem::offset_of!(ht_data_t, rollAngleHome) - 72usize];
-    ["Offset of field: ht_data_t::panAngle"][::core::mem::offset_of!(ht_data_t, panAngle) - 76usize];
-    ["Offset of field: ht_data_t::panAngleHome"][::core::mem::offset_of!(ht_data_t, panAngleHome) - 80usize];
-    ["Offset of field: ht_data_t::tiltInverse"][::core::mem::offset_of!(ht_data_t, tiltInverse) - 84usize];
-    ["Offset of field: ht_data_t::rollInverse"][::core::mem::offset_of!(ht_data_t, rollInverse) - 85usize];
-    ["Offset of field: ht_data_t::panInverse"][::core::mem::offset_of!(ht_data_t, panInverse) - 86usize];
-    ["Offset of field: ht_data_t::tiltFactor"][::core::mem::offset_of!(ht_data_t, tiltFactor) - 88usize];
-    ["Offset of field: ht_data_t::rollFactor"][::core::mem::offset_of!(ht_data_t, rollFactor) - 92usize];
-    ["Offset of field: ht_data_t::panFactor"][::core::mem::offset_of!(ht_data_t, panFactor) - 96usize];
-    ["Offset of field: ht_data_t::htChannels"][::core::mem::offset_of!(ht_data_t, htChannels) - 100usize];
-    ["Offset of field: ht_data_t::enable"][::core::mem::offset_of!(ht_data_t, enable) - 106usize];
-};
-unsafe extern "C" {
-    pub fn display_sleep_notice() -> *const ::core::ffi::c_char;
-}
-unsafe extern "C" {
-    pub fn ht_init();
-}
-unsafe extern "C" {
-    pub fn ht_enable();
-}
-unsafe extern "C" {
-    pub fn ht_disable();
-}
-unsafe extern "C" {
-    pub fn ht_detect_motion();
-}
-unsafe extern "C" {
-    pub fn ht_calibrate();
-}
-unsafe extern "C" {
-    pub fn ht_set_maxangle(angle: ::core::ffi::c_int);
-}
-unsafe extern "C" {
-    pub fn ht_set_alarm_angle();
-}
-unsafe extern "C" {
-    pub fn ht_set_center_position();
-}
-unsafe extern "C" {
-    pub fn ht_get_channels() -> *mut i16;
-}
-unsafe extern "C" {
-    pub fn head_alarm_init();
-}
-unsafe extern "C" {
-    pub fn ht_get_pan_angle() -> f32;
-}
-unsafe extern "C" {
-    pub fn ht_get_tilt_angle() -> f32;
-}
-pub const RIGHT_CLICK: right_button_t = 0;
-pub const RIGHT_LONG_PRESS: right_button_t = 1;
-pub const RIGHT_DOUBLE_CLICK: right_button_t = 2;
-pub type right_button_t = ::core::ffi::c_uint;
-unsafe extern "C" {
-    pub fn input_device_init();
-}
-unsafe extern "C" {
-    pub fn tune_channel(key: u8);
-}
-unsafe extern "C" {
-    pub fn tune_channel_timer();
-}
-unsafe extern "C" {
-    pub fn tune_channel_confirm();
-}
-unsafe extern "C" {
-    pub fn exit_tune_channel();
-}
-unsafe extern "C" {
-    pub fn rbtn_click(click_type: right_button_t);
-}
-unsafe extern "C" {
-    pub static mut btn_click_callback: ::core::option::Option<unsafe extern "C" fn()>;
-}
-unsafe extern "C" {
-    pub static mut btn_press_callback: ::core::option::Option<unsafe extern "C" fn()>;
-}
-unsafe extern "C" {
-    pub static mut rbtn_click_callback: ::core::option::Option<unsafe extern "C" fn()>;
-}
-unsafe extern "C" {
-    pub static mut rbtn_press_callback: ::core::option::Option<unsafe extern "C" fn()>;
-}
-unsafe extern "C" {
-    pub static mut rbtn_double_click_callback: ::core::option::Option<unsafe extern "C" fn()>;
-}
-unsafe extern "C" {
-    pub static mut roller_callback: ::core::option::Option<unsafe extern "C" fn(key: u8)>;
-}
-unsafe extern "C" {
-    pub fn roller_up();
-}
-unsafe extern "C" {
-    pub fn roller_down();
-}
-unsafe extern "C" {
-    pub fn btn_click();
-}
-unsafe extern "C" {
-    pub fn btn_press();
-}
-unsafe extern "C" {
-    pub static mut btn_value: ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub static mut scroll_sim_mode: bool;
-}
-unsafe extern "C" {
-    pub static mut scroll_sim_mode_pending: bool;
-}
-unsafe extern "C" {
-    pub static mut scroll_sim_mode_repeat: ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn input_backend_init();
-}
-unsafe extern "C" {
-    pub fn input_backend_thread(arg1: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
-}
-pub const OSD_RESOURCE_720: osd_resource_t = 0;
-pub const OSD_RESOURCE_1080: osd_resource_t = 1;
-pub const OSD_RESOURCE_TOTAL: osd_resource_t = 2;
-pub type osd_resource_t = ::core::ffi::c_uint;
-pub const OSD_CLOCK_DATE: osd_clock_t = 0;
-pub const OSD_CLOCK_TIME: osd_clock_t = 1;
-pub const OSD_CLOCK_FORMAT: osd_clock_t = 2;
-pub const OSD_CLOCK_TOTAL: osd_clock_t = 3;
-pub type osd_clock_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct osd_hdzero_t {
-    pub topfan_speed: [*mut lv_obj_t; 2usize],
-    pub vtx_temp: [*mut lv_obj_t; 2usize],
-    pub battery_low: [*mut lv_obj_t; 2usize],
-    pub battery_voltage: [*mut lv_obj_t; 2usize],
-    pub vrx_temp: [*mut lv_obj_t; 2usize],
-    pub latency_lock: [*mut lv_obj_t; 2usize],
-    pub channel: [*mut lv_obj_t; 2usize],
-    pub vtx_sent: [*mut lv_obj_t; 2usize],
-    pub sd_rec: [*mut lv_obj_t; 2usize],
-    pub vlq: [*mut lv_obj_t; 2usize],
-    pub ant0: [*mut lv_obj_t; 2usize],
-    pub ant1: [*mut lv_obj_t; 2usize],
-    pub ant2: [*mut lv_obj_t; 2usize],
-    pub ant3: [*mut lv_obj_t; 2usize],
-    pub osd_tempe: [[*mut lv_obj_t; 3usize]; 2usize],
-    pub clock: [[*mut lv_obj_t; 3usize]; 2usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of osd_hdzero_t"][::core::mem::size_of::<osd_hdzero_t>() - 160usize];
-    ["Alignment of osd_hdzero_t"][::core::mem::align_of::<osd_hdzero_t>() - 4usize];
-    ["Offset of field: osd_hdzero_t::topfan_speed"][::core::mem::offset_of!(osd_hdzero_t, topfan_speed) - 0usize];
-    ["Offset of field: osd_hdzero_t::vtx_temp"][::core::mem::offset_of!(osd_hdzero_t, vtx_temp) - 8usize];
-    ["Offset of field: osd_hdzero_t::battery_low"][::core::mem::offset_of!(osd_hdzero_t, battery_low) - 16usize];
-    ["Offset of field: osd_hdzero_t::battery_voltage"]
-        [::core::mem::offset_of!(osd_hdzero_t, battery_voltage) - 24usize];
-    ["Offset of field: osd_hdzero_t::vrx_temp"][::core::mem::offset_of!(osd_hdzero_t, vrx_temp) - 32usize];
-    ["Offset of field: osd_hdzero_t::latency_lock"][::core::mem::offset_of!(osd_hdzero_t, latency_lock) - 40usize];
-    ["Offset of field: osd_hdzero_t::channel"][::core::mem::offset_of!(osd_hdzero_t, channel) - 48usize];
-    ["Offset of field: osd_hdzero_t::vtx_sent"][::core::mem::offset_of!(osd_hdzero_t, vtx_sent) - 56usize];
-    ["Offset of field: osd_hdzero_t::sd_rec"][::core::mem::offset_of!(osd_hdzero_t, sd_rec) - 64usize];
-    ["Offset of field: osd_hdzero_t::vlq"][::core::mem::offset_of!(osd_hdzero_t, vlq) - 72usize];
-    ["Offset of field: osd_hdzero_t::ant0"][::core::mem::offset_of!(osd_hdzero_t, ant0) - 80usize];
-    ["Offset of field: osd_hdzero_t::ant1"][::core::mem::offset_of!(osd_hdzero_t, ant1) - 88usize];
-    ["Offset of field: osd_hdzero_t::ant2"][::core::mem::offset_of!(osd_hdzero_t, ant2) - 96usize];
-    ["Offset of field: osd_hdzero_t::ant3"][::core::mem::offset_of!(osd_hdzero_t, ant3) - 104usize];
-    ["Offset of field: osd_hdzero_t::osd_tempe"][::core::mem::offset_of!(osd_hdzero_t, osd_tempe) - 112usize];
-    ["Offset of field: osd_hdzero_t::clock"][::core::mem::offset_of!(osd_hdzero_t, clock) - 136usize];
-};
-impl Default for osd_hdzero_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C, packed)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct bitMAPFILEHEADER {
-    pub bfType: u16,
-    pub bfSize: u32,
-    pub bfReserved1: u16,
-    pub bfReserved2: u16,
-    pub bfOffBits: u32,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of bitMAPFILEHEADER"][::core::mem::size_of::<bitMAPFILEHEADER>() - 14usize];
-    ["Alignment of bitMAPFILEHEADER"][::core::mem::align_of::<bitMAPFILEHEADER>() - 1usize];
-    ["Offset of field: bitMAPFILEHEADER::bfType"][::core::mem::offset_of!(bitMAPFILEHEADER, bfType) - 0usize];
-    ["Offset of field: bitMAPFILEHEADER::bfSize"][::core::mem::offset_of!(bitMAPFILEHEADER, bfSize) - 2usize];
-    ["Offset of field: bitMAPFILEHEADER::bfReserved1"][::core::mem::offset_of!(bitMAPFILEHEADER, bfReserved1) - 6usize];
-    ["Offset of field: bitMAPFILEHEADER::bfReserved2"][::core::mem::offset_of!(bitMAPFILEHEADER, bfReserved2) - 8usize];
-    ["Offset of field: bitMAPFILEHEADER::bfOffBits"][::core::mem::offset_of!(bitMAPFILEHEADER, bfOffBits) - 10usize];
-};
-#[repr(C, packed)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct bitMAPINFOHEADER {
-    pub biSize: u32,
-    pub biWidth: u32,
-    pub biHeight: u32,
-    pub biPlanes: u16,
-    pub biBitCount: u16,
-    pub biCompression: u32,
-    pub biSizeImage: u32,
-    pub biXPelsPerMeter: u32,
-    pub biYPelsPerMeter: u32,
-    pub biClrUsed: u32,
-    pub biClrImportant: u32,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of bitMAPINFOHEADER"][::core::mem::size_of::<bitMAPINFOHEADER>() - 40usize];
-    ["Alignment of bitMAPINFOHEADER"][::core::mem::align_of::<bitMAPINFOHEADER>() - 1usize];
-    ["Offset of field: bitMAPINFOHEADER::biSize"][::core::mem::offset_of!(bitMAPINFOHEADER, biSize) - 0usize];
-    ["Offset of field: bitMAPINFOHEADER::biWidth"][::core::mem::offset_of!(bitMAPINFOHEADER, biWidth) - 4usize];
-    ["Offset of field: bitMAPINFOHEADER::biHeight"][::core::mem::offset_of!(bitMAPINFOHEADER, biHeight) - 8usize];
-    ["Offset of field: bitMAPINFOHEADER::biPlanes"][::core::mem::offset_of!(bitMAPINFOHEADER, biPlanes) - 12usize];
-    ["Offset of field: bitMAPINFOHEADER::biBitCount"][::core::mem::offset_of!(bitMAPINFOHEADER, biBitCount) - 14usize];
-    ["Offset of field: bitMAPINFOHEADER::biCompression"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biCompression) - 16usize];
-    ["Offset of field: bitMAPINFOHEADER::biSizeImage"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biSizeImage) - 20usize];
-    ["Offset of field: bitMAPINFOHEADER::biXPelsPerMeter"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biXPelsPerMeter) - 24usize];
-    ["Offset of field: bitMAPINFOHEADER::biYPelsPerMeter"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biYPelsPerMeter) - 28usize];
-    ["Offset of field: bitMAPINFOHEADER::biClrUsed"][::core::mem::offset_of!(bitMAPINFOHEADER, biClrUsed) - 32usize];
-    ["Offset of field: bitMAPINFOHEADER::biClrImportant"]
-        [::core::mem::offset_of!(bitMAPINFOHEADER, biClrImportant) - 36usize];
-};
-#[repr(C, packed)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct bmpFileHead {
-    pub file: bitMAPFILEHEADER,
-    pub info: bitMAPINFOHEADER,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of bmpFileHead"][::core::mem::size_of::<bmpFileHead>() - 54usize];
-    ["Alignment of bmpFileHead"][::core::mem::align_of::<bmpFileHead>() - 1usize];
-    ["Offset of field: bmpFileHead::file"][::core::mem::offset_of!(bmpFileHead, file) - 0usize];
-    ["Offset of field: bmpFileHead::info"][::core::mem::offset_of!(bmpFileHead, info) - 14usize];
-};
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct osd_font_t {
-    pub data: [lv_img_dsc_t; 512usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of osd_font_t"][::core::mem::size_of::<osd_font_t>() - 6144usize];
-    ["Alignment of osd_font_t"][::core::mem::align_of::<osd_font_t>() - 4usize];
-    ["Offset of field: osd_font_t::data"][::core::mem::offset_of!(osd_font_t, data) - 0usize];
-};
-impl Default for osd_font_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-unsafe extern "C" {
-    pub static mut channel_osd_mode: u8;
-}
-unsafe extern "C" {
-    pub static mut channel_osd_sent: u8;
-}
-unsafe extern "C" {
-    pub static mut channel_osd_preview_proto: u8;
-}
-unsafe extern "C" {
-    pub static mut channel_osd_preview_band: u8;
-}
-unsafe extern "C" {
-    pub fn osd_init() -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn osd_clear() -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn osd_fhd(arg1: u8);
-}
-unsafe extern "C" {
-    pub fn osd_signal_update();
-}
-unsafe extern "C" {
-    pub fn osd_hdzero_update();
-}
-unsafe extern "C" {
-    pub fn osd_rec_update(enable: bool);
-}
-unsafe extern "C" {
-    pub fn osd_show(show: bool);
-}
-unsafe extern "C" {
-    pub fn osd_update_element_positions();
-}
-unsafe extern "C" {
-    pub fn channel2str(is_hdzero: u8, is_lowband: u8, channel: u8) -> *mut ::core::ffi::c_char;
-}
-unsafe extern "C" {
-    pub fn channel2str_tagged(protocol: ::core::ffi::c_int, channel_index: u8) -> *mut ::core::ffi::c_char;
-}
-unsafe extern "C" {
-    pub fn osd_detecting_show(on: bool);
-}
-unsafe extern "C" {
-    pub fn osd_is_detecting() -> bool;
-}
-unsafe extern "C" {
-    pub fn load_fc_osd_font(arg1: u8);
-}
-unsafe extern "C" {
-    pub fn thread_osd(ptr: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
-}
-unsafe extern "C" {
-    pub fn osd_resource_path(
-        buf: *mut ::core::ffi::c_char,
-        fmt: *const ::core::ffi::c_char,
-        osd_resource_type: osd_resource_t,
-        ...
-    );
-}
-unsafe extern "C" {
-    pub fn osd_toggle();
-}
-unsafe extern "C" {
-    pub fn osd_analog_rssi_update_location();
-}
-unsafe extern "C" {
-    pub static mut osd_element_preview_analog: bool;
-}
-pub const PROTOCOL_NONE: scan_protocol_t = 0;
-pub const PROTOCOL_HDZ: scan_protocol_t = 1;
-pub const PROTOCOL_ANALOG: scan_protocol_t = 2;
-pub type scan_protocol_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct scan_freq_entry_t {
-    pub freq_mhz: u16,
-    pub hdz_band: i8,
-    pub hdz_channel: i8,
-    pub analog_channel: i8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of scan_freq_entry_t"][::core::mem::size_of::<scan_freq_entry_t>() - 6usize];
-    ["Alignment of scan_freq_entry_t"][::core::mem::align_of::<scan_freq_entry_t>() - 2usize];
-    ["Offset of field: scan_freq_entry_t::freq_mhz"][::core::mem::offset_of!(scan_freq_entry_t, freq_mhz) - 0usize];
-    ["Offset of field: scan_freq_entry_t::hdz_band"][::core::mem::offset_of!(scan_freq_entry_t, hdz_band) - 2usize];
-    ["Offset of field: scan_freq_entry_t::hdz_channel"]
-        [::core::mem::offset_of!(scan_freq_entry_t, hdz_channel) - 3usize];
-    ["Offset of field: scan_freq_entry_t::analog_channel"]
-        [::core::mem::offset_of!(scan_freq_entry_t, analog_channel) - 4usize];
-};
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct scan_result_t {
-    pub protocol: scan_protocol_t,
-    pub strength: u8,
-    pub hdz_gain: u8,
-    pub analog_mv: u16,
-    pub hdz_bw: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of scan_result_t"][::core::mem::size_of::<scan_result_t>() - 12usize];
-    ["Alignment of scan_result_t"][::core::mem::align_of::<scan_result_t>() - 4usize];
-    ["Offset of field: scan_result_t::protocol"][::core::mem::offset_of!(scan_result_t, protocol) - 0usize];
-    ["Offset of field: scan_result_t::strength"][::core::mem::offset_of!(scan_result_t, strength) - 4usize];
-    ["Offset of field: scan_result_t::hdz_gain"][::core::mem::offset_of!(scan_result_t, hdz_gain) - 5usize];
-    ["Offset of field: scan_result_t::analog_mv"][::core::mem::offset_of!(scan_result_t, analog_mv) - 6usize];
-    ["Offset of field: scan_result_t::hdz_bw"][::core::mem::offset_of!(scan_result_t, hdz_bw) - 8usize];
-};
-impl Default for scan_result_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-unsafe extern "C" {
-    pub static scan_freq_table: [scan_freq_entry_t; 0usize];
-}
-unsafe extern "C" {
-    pub static scan_freq_table_len: usize;
-}
-unsafe extern "C" {
-    pub static scan_analog_idx_to_mhz: [u16; 48usize];
-}
-unsafe extern "C" {
-    pub fn scan_freq_table_find_by_mhz(mhz: u16) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn scan_band_order_entry(idx: ::core::ffi::c_int) -> *const scan_freq_entry_t;
-}
-unsafe extern "C" {
-    pub fn scan_hdz_is_dual(band: i8, hdz_ch: i8) -> bool;
-}
-unsafe extern "C" {
-    pub fn scan_analog_is_dual(analog_ch: i8) -> bool;
-}
-unsafe extern "C" {
-    pub fn scan_probe_hdzero(band: u8, channel: u8, gain_out: *mut u8, valid_out: *mut bool) -> bool;
-}
-unsafe extern "C" {
-    pub fn scan_probe_analog(channel_idx: u8, rssi_mv_out: *mut u16, valid_out: *mut bool) -> bool;
-}
-unsafe extern "C" {
-    pub fn scan_probe_both(entry: *const scan_freq_entry_t) -> scan_result_t;
-}
-unsafe extern "C" {
-    pub fn scan_hdz_bw_list(out: *mut u8) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn scan_probe_hdzero_sweep(band: u8, channel: u8, out_gain: *mut u8, out_bw: *mut u8) -> bool;
-}
-unsafe extern "C" {
-    pub fn scan_core_hdz_bw_tick();
-}
-unsafe extern "C" {
-    pub fn scan_probe_both_sweep(entry: *const scan_freq_entry_t, out_bw: *mut u8) -> scan_result_t;
-}
-unsafe extern "C" {
-    pub fn scan_core_self_check();
-}
-unsafe extern "C" {
-    pub fn scan_core_idle_tick();
-}
-unsafe extern "C" {
-    pub fn scan_core_notify_analog_powered_on();
-}
-unsafe extern "C" {
-    pub fn scan_core_notify_analog_powered_off();
-}
-unsafe extern "C" {
-    pub fn self_test();
-}
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_fan_t {
-    pub top_speed: u8,
-    pub auto_mode: bool,
-    pub left_speed: u8,
-    pub right_speed: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_fan_t"][::core::mem::size_of::<setting_fan_t>() - 4usize];
-    ["Alignment of setting_fan_t"][::core::mem::align_of::<setting_fan_t>() - 1usize];
-    ["Offset of field: setting_fan_t::top_speed"][::core::mem::offset_of!(setting_fan_t, top_speed) - 0usize];
-    ["Offset of field: setting_fan_t::auto_mode"][::core::mem::offset_of!(setting_fan_t, auto_mode) - 1usize];
-    ["Offset of field: setting_fan_t::left_speed"][::core::mem::offset_of!(setting_fan_t, left_speed) - 2usize];
-    ["Offset of field: setting_fan_t::right_speed"][::core::mem::offset_of!(setting_fan_t, right_speed) - 3usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_scan_t {
-    pub channel: ::core::ffi::c_int,
-    pub analog_channel: ::core::ffi::c_int,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_scan_t"][::core::mem::size_of::<setting_scan_t>() - 8usize];
-    ["Alignment of setting_scan_t"][::core::mem::align_of::<setting_scan_t>() - 4usize];
-    ["Offset of field: setting_scan_t::channel"][::core::mem::offset_of!(setting_scan_t, channel) - 0usize];
-    ["Offset of field: setting_scan_t::analog_channel"]
-        [::core::mem::offset_of!(setting_scan_t, analog_channel) - 4usize];
-};
-pub const SETTING_AUTOSCAN_STATUS_ON: setting_autoscan_status_t = 0;
-pub const SETTING_AUTOSCAN_STATUS_LAST: setting_autoscan_status_t = 1;
-pub const SETTING_AUTOSCAN_STATUS_OFF: setting_autoscan_status_t = 2;
-pub type setting_autoscan_status_t = ::core::ffi::c_uint;
-pub const SETTING_AUTOSCAN_SOURCE_LAST: setting_autoscan_source_t = 0;
-pub const SETTING_AUTOSCAN_SOURCE_HDZERO: setting_autoscan_source_t = 1;
-pub const SETTING_AUTOSCAN_SOURCE_AV_MODULE: setting_autoscan_source_t = 2;
-pub const SETTING_AUTOSCAN_SOURCE_AV_IN: setting_autoscan_source_t = 3;
-pub const SETTING_AUTOSCAN_SOURCE_HDMI_IN: setting_autoscan_source_t = 4;
-pub const SETTING_AUTOSCAN_SOURCE_AUTO_DETECT: setting_autoscan_source_t = 5;
-pub type setting_autoscan_source_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct setting_autoscan_t {
-    pub status: setting_autoscan_status_t,
-    pub last_source: setting_autoscan_source_t,
-    pub source: setting_autoscan_source_t,
-    pub load_from_boot: bool,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_autoscan_t"][::core::mem::size_of::<setting_autoscan_t>() - 16usize];
-    ["Alignment of setting_autoscan_t"][::core::mem::align_of::<setting_autoscan_t>() - 4usize];
-    ["Offset of field: setting_autoscan_t::status"][::core::mem::offset_of!(setting_autoscan_t, status) - 0usize];
-    ["Offset of field: setting_autoscan_t::last_source"]
-        [::core::mem::offset_of!(setting_autoscan_t, last_source) - 4usize];
-    ["Offset of field: setting_autoscan_t::source"][::core::mem::offset_of!(setting_autoscan_t, source) - 8usize];
-    ["Offset of field: setting_autoscan_t::load_from_boot"]
-        [::core::mem::offset_of!(setting_autoscan_t, load_from_boot) - 12usize];
-};
-impl Default for setting_autoscan_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-pub const SETTING_POWER_CELL_COUNT_MODE_AUTO: setting_power_cell_count_mode_t = 0;
-pub const SETTING_POWER_CELL_COUNT_MODE_MANUAL: setting_power_cell_count_mode_t = 1;
-pub type setting_power_cell_count_mode_t = ::core::ffi::c_uint;
-pub const SETTING_POWER_OSD_DISPLAY_MODE_TOTAL: setting_power_osd_display_mode_t = 0;
-pub const SETTING_POWER_OSD_DISPLAY_MODE_CELL: setting_power_osd_display_mode_t = 1;
-pub type setting_power_osd_display_mode_t = ::core::ffi::c_uint;
-pub const SETTING_POWER_WARNING_TYPE_BEEP: setting_power_warning_type_t = 0;
-pub const SETTING_POWER_WARNING_TYPE_VISUAL: setting_power_warning_type_t = 1;
-pub const SETTING_POWER_WARNING_TYPE_BOTH: setting_power_warning_type_t = 2;
-pub const SETTING_POWER_WARNING_TYPE_GRADUAL: setting_power_warning_type_t = 3;
-pub type setting_power_warning_type_t = ::core::ffi::c_uint;
-pub const SETTING_HT_ALARM_STATE_OFF: setting_ht_alarm_state_t = 0;
-pub const SETTING_HT_ALARM_STATE_VIDEO: setting_ht_alarm_state_t = 1;
-pub const SETTING_HT_ALARM_STATE_ARM: setting_ht_alarm_state_t = 2;
-pub type setting_ht_alarm_state_t = ::core::ffi::c_uint;
-pub const SETTING_HT_ALARM_PATTERN_1SHORT: setting_ht_alarm_pattern_t = 0;
-pub const SETTING_HT_ALARM_PATTERN_2SHORT: setting_ht_alarm_pattern_t = 1;
-pub const SETTING_HT_ALARM_PATTERN_1LONG: setting_ht_alarm_pattern_t = 2;
-pub type setting_ht_alarm_pattern_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct setting_power_t {
-    pub voltage: ::core::ffi::c_int,
-    pub warning_voltage_gradual: ::core::ffi::c_int,
-    pub display_voltage: bool,
-    pub warning_type: setting_power_warning_type_t,
-    pub cell_count_mode: setting_power_cell_count_mode_t,
-    pub cell_count: ::core::ffi::c_int,
-    pub osd_display_mode: setting_power_osd_display_mode_t,
-    pub power_ana: bool,
-    pub calibration_offset: ::core::ffi::c_int,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_power_t"][::core::mem::size_of::<setting_power_t>() - 36usize];
-    ["Alignment of setting_power_t"][::core::mem::align_of::<setting_power_t>() - 4usize];
-    ["Offset of field: setting_power_t::voltage"][::core::mem::offset_of!(setting_power_t, voltage) - 0usize];
-    ["Offset of field: setting_power_t::warning_voltage_gradual"]
-        [::core::mem::offset_of!(setting_power_t, warning_voltage_gradual) - 4usize];
-    ["Offset of field: setting_power_t::display_voltage"]
-        [::core::mem::offset_of!(setting_power_t, display_voltage) - 8usize];
-    ["Offset of field: setting_power_t::warning_type"]
-        [::core::mem::offset_of!(setting_power_t, warning_type) - 12usize];
-    ["Offset of field: setting_power_t::cell_count_mode"]
-        [::core::mem::offset_of!(setting_power_t, cell_count_mode) - 16usize];
-    ["Offset of field: setting_power_t::cell_count"][::core::mem::offset_of!(setting_power_t, cell_count) - 20usize];
-    ["Offset of field: setting_power_t::osd_display_mode"]
-        [::core::mem::offset_of!(setting_power_t, osd_display_mode) - 24usize];
-    ["Offset of field: setting_power_t::power_ana"][::core::mem::offset_of!(setting_power_t, power_ana) - 28usize];
-    ["Offset of field: setting_power_t::calibration_offset"]
-        [::core::mem::offset_of!(setting_power_t, calibration_offset) - 32usize];
-};
-impl Default for setting_power_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-pub const SETTING_RECORD_AUDIO_SOURCE_MIC: setting_record_audio_source_t = 0;
-pub const SETTING_RECORD_AUDIO_SOURCE_LINE_IN: setting_record_audio_source_t = 1;
-pub const SETTING_RECORD_AUDIO_SOURCE_AV_IN: setting_record_audio_source_t = 2;
-pub type setting_record_audio_source_t = ::core::ffi::c_uint;
-pub const SETTING_RECORD_BITRATE_SCALE_NORMAL: setting_record_bitrate_scale_t = 0;
-pub const SETTING_RECORD_BITRATE_SCALE_HALF: setting_record_bitrate_scale_t = 1;
-pub const SETTING_RECORD_BITRATE_SCALE_QUARTER: setting_record_bitrate_scale_t = 2;
-pub const SETTING_RECORD_BITRATE_SCALE_HIGH: setting_record_bitrate_scale_t = 3;
-pub const SETTING_RECORD_BITRATE_SCALE_MAX: setting_record_bitrate_scale_t = 4;
-pub type setting_record_bitrate_scale_t = ::core::ffi::c_uint;
-pub const SETTING_RECORD_RC_CBR: setting_record_rc_t = 0;
-pub const SETTING_RECORD_RC_VBR: setting_record_rc_t = 1;
-pub type setting_record_rc_t = ::core::ffi::c_uint;
-pub const SETTING_NAMING_CONTIGUOUS: setting_record_naming_t = 0;
-pub const SETTING_NAMING_DATE: setting_record_naming_t = 1;
-pub const SETTING_NAMING_ELRS: setting_record_naming_t = 2;
-pub type setting_record_naming_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct setting_record_t {
-    pub mode_manual: bool,
-    pub format_ts: bool,
-    pub bitrate_scale: setting_record_bitrate_scale_t,
-    pub osd: bool,
-    pub osd_subtitles: bool,
-    pub audio: bool,
-    pub audio_source: setting_record_audio_source_t,
-    pub dvr_audio_volume: ::core::ffi::c_int,
-    pub live_audio_volume: ::core::ffi::c_int,
-    pub mic_gain: ::core::ffi::c_int,
-    pub linein_gain: ::core::ffi::c_int,
-    pub naming: setting_record_naming_t,
-    pub rc_mode: setting_record_rc_t,
-    pub vbr_quality: u8,
-    pub vbr_max_qp: u8,
-    pub stop_delay_seconds: u8,
-    pub rolling: bool,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_record_t"][::core::mem::size_of::<setting_record_t>() - 44usize];
-    ["Alignment of setting_record_t"][::core::mem::align_of::<setting_record_t>() - 4usize];
-    ["Offset of field: setting_record_t::mode_manual"][::core::mem::offset_of!(setting_record_t, mode_manual) - 0usize];
-    ["Offset of field: setting_record_t::format_ts"][::core::mem::offset_of!(setting_record_t, format_ts) - 1usize];
-    ["Offset of field: setting_record_t::bitrate_scale"]
-        [::core::mem::offset_of!(setting_record_t, bitrate_scale) - 4usize];
-    ["Offset of field: setting_record_t::osd"][::core::mem::offset_of!(setting_record_t, osd) - 8usize];
-    ["Offset of field: setting_record_t::osd_subtitles"]
-        [::core::mem::offset_of!(setting_record_t, osd_subtitles) - 9usize];
-    ["Offset of field: setting_record_t::audio"][::core::mem::offset_of!(setting_record_t, audio) - 10usize];
-    ["Offset of field: setting_record_t::audio_source"]
-        [::core::mem::offset_of!(setting_record_t, audio_source) - 12usize];
-    ["Offset of field: setting_record_t::dvr_audio_volume"]
-        [::core::mem::offset_of!(setting_record_t, dvr_audio_volume) - 16usize];
-    ["Offset of field: setting_record_t::live_audio_volume"]
-        [::core::mem::offset_of!(setting_record_t, live_audio_volume) - 20usize];
-    ["Offset of field: setting_record_t::mic_gain"][::core::mem::offset_of!(setting_record_t, mic_gain) - 24usize];
-    ["Offset of field: setting_record_t::linein_gain"]
-        [::core::mem::offset_of!(setting_record_t, linein_gain) - 28usize];
-    ["Offset of field: setting_record_t::naming"][::core::mem::offset_of!(setting_record_t, naming) - 32usize];
-    ["Offset of field: setting_record_t::rc_mode"][::core::mem::offset_of!(setting_record_t, rc_mode) - 36usize];
-    ["Offset of field: setting_record_t::vbr_quality"]
-        [::core::mem::offset_of!(setting_record_t, vbr_quality) - 40usize];
-    ["Offset of field: setting_record_t::vbr_max_qp"][::core::mem::offset_of!(setting_record_t, vbr_max_qp) - 41usize];
-    ["Offset of field: setting_record_t::stop_delay_seconds"]
-        [::core::mem::offset_of!(setting_record_t, stop_delay_seconds) - 42usize];
-    ["Offset of field: setting_record_t::rolling"][::core::mem::offset_of!(setting_record_t, rolling) - 43usize];
-};
-impl Default for setting_record_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-pub const SETTING_IMAGE_SOURCE_ANALOG: setting_image_source_t = 0;
-pub const SETTING_IMAGE_SOURCE_HDZERO: setting_image_source_t = 1;
-pub type setting_image_source_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_image_video_t {
-    pub brightness: u8,
-    pub saturation: u8,
-    pub contrast: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_image_video_t"][::core::mem::size_of::<setting_image_video_t>() - 3usize];
-    ["Alignment of setting_image_video_t"][::core::mem::align_of::<setting_image_video_t>() - 1usize];
-    ["Offset of field: setting_image_video_t::brightness"]
-        [::core::mem::offset_of!(setting_image_video_t, brightness) - 0usize];
-    ["Offset of field: setting_image_video_t::saturation"]
-        [::core::mem::offset_of!(setting_image_video_t, saturation) - 1usize];
-    ["Offset of field: setting_image_video_t::contrast"]
-        [::core::mem::offset_of!(setting_image_video_t, contrast) - 2usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_image_t {
-    pub oled: u8,
-    pub auto_off: u8,
-    pub analog: setting_image_video_t,
-    pub hdzero: setting_image_video_t,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_image_t"][::core::mem::size_of::<setting_image_t>() - 8usize];
-    ["Alignment of setting_image_t"][::core::mem::align_of::<setting_image_t>() - 1usize];
-    ["Offset of field: setting_image_t::oled"][::core::mem::offset_of!(setting_image_t, oled) - 0usize];
-    ["Offset of field: setting_image_t::auto_off"][::core::mem::offset_of!(setting_image_t, auto_off) - 1usize];
-    ["Offset of field: setting_image_t::analog"][::core::mem::offset_of!(setting_image_t, analog) - 2usize];
-    ["Offset of field: setting_image_t::hdzero"][::core::mem::offset_of!(setting_image_t, hdzero) - 5usize];
-};
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct setting_head_tracker_t {
-    pub enable: bool,
-    pub max_angle: ::core::ffi::c_int,
-    pub acc_x: i32,
-    pub acc_y: i32,
-    pub acc_z: i32,
-    pub gyr_x: i32,
-    pub gyr_y: i32,
-    pub gyr_z: i32,
-    pub alarm_state: setting_ht_alarm_state_t,
-    pub alarm_angle: ::core::ffi::c_int,
-    pub alarm_delay: u16,
-    pub alarm_pattern: setting_ht_alarm_pattern_t,
-    pub alarm_on_arm: bool,
-    pub alarm_on_video: bool,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_head_tracker_t"][::core::mem::size_of::<setting_head_tracker_t>() - 52usize];
-    ["Alignment of setting_head_tracker_t"][::core::mem::align_of::<setting_head_tracker_t>() - 4usize];
-    ["Offset of field: setting_head_tracker_t::enable"]
-        [::core::mem::offset_of!(setting_head_tracker_t, enable) - 0usize];
-    ["Offset of field: setting_head_tracker_t::max_angle"]
-        [::core::mem::offset_of!(setting_head_tracker_t, max_angle) - 4usize];
-    ["Offset of field: setting_head_tracker_t::acc_x"][::core::mem::offset_of!(setting_head_tracker_t, acc_x) - 8usize];
-    ["Offset of field: setting_head_tracker_t::acc_y"]
-        [::core::mem::offset_of!(setting_head_tracker_t, acc_y) - 12usize];
-    ["Offset of field: setting_head_tracker_t::acc_z"]
-        [::core::mem::offset_of!(setting_head_tracker_t, acc_z) - 16usize];
-    ["Offset of field: setting_head_tracker_t::gyr_x"]
-        [::core::mem::offset_of!(setting_head_tracker_t, gyr_x) - 20usize];
-    ["Offset of field: setting_head_tracker_t::gyr_y"]
-        [::core::mem::offset_of!(setting_head_tracker_t, gyr_y) - 24usize];
-    ["Offset of field: setting_head_tracker_t::gyr_z"]
-        [::core::mem::offset_of!(setting_head_tracker_t, gyr_z) - 28usize];
-    ["Offset of field: setting_head_tracker_t::alarm_state"]
-        [::core::mem::offset_of!(setting_head_tracker_t, alarm_state) - 32usize];
-    ["Offset of field: setting_head_tracker_t::alarm_angle"]
-        [::core::mem::offset_of!(setting_head_tracker_t, alarm_angle) - 36usize];
-    ["Offset of field: setting_head_tracker_t::alarm_delay"]
-        [::core::mem::offset_of!(setting_head_tracker_t, alarm_delay) - 40usize];
-    ["Offset of field: setting_head_tracker_t::alarm_pattern"]
-        [::core::mem::offset_of!(setting_head_tracker_t, alarm_pattern) - 44usize];
-    ["Offset of field: setting_head_tracker_t::alarm_on_arm"]
-        [::core::mem::offset_of!(setting_head_tracker_t, alarm_on_arm) - 48usize];
-    ["Offset of field: setting_head_tracker_t::alarm_on_video"]
-        [::core::mem::offset_of!(setting_head_tracker_t, alarm_on_video) - 49usize];
-};
-impl Default for setting_head_tracker_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_elrs_t {
-    pub enable: bool,
-    pub vtx_send_enable: bool,
-    pub auto_send_vtx: bool,
-    pub vtx_sent_osd: u8,
-    pub vtx_sent_style: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_elrs_t"][::core::mem::size_of::<setting_elrs_t>() - 5usize];
-    ["Alignment of setting_elrs_t"][::core::mem::align_of::<setting_elrs_t>() - 1usize];
-    ["Offset of field: setting_elrs_t::enable"][::core::mem::offset_of!(setting_elrs_t, enable) - 0usize];
-    ["Offset of field: setting_elrs_t::vtx_send_enable"]
-        [::core::mem::offset_of!(setting_elrs_t, vtx_send_enable) - 1usize];
-    ["Offset of field: setting_elrs_t::auto_send_vtx"][::core::mem::offset_of!(setting_elrs_t, auto_send_vtx) - 2usize];
-    ["Offset of field: setting_elrs_t::vtx_sent_osd"][::core::mem::offset_of!(setting_elrs_t, vtx_sent_osd) - 3usize];
-    ["Offset of field: setting_elrs_t::vtx_sent_style"]
-        [::core::mem::offset_of!(setting_elrs_t, vtx_sent_style) - 4usize];
-};
-pub const SETTING_VTX_SENT_OSD_ALWAYS: setting_vtx_sent_osd_t = 0;
-pub const SETTING_VTX_SENT_OSD_DELIBERATE: setting_vtx_sent_osd_t = 1;
-pub const SETTING_VTX_SENT_OSD_OFF: setting_vtx_sent_osd_t = 2;
-pub type setting_vtx_sent_osd_t = ::core::ffi::c_uint;
-pub const SETTING_VTX_SENT_STYLE_NORMAL: setting_vtx_sent_style_t = 0;
-pub const SETTING_VTX_SENT_STYLE_SUBTLE: setting_vtx_sent_style_t = 1;
-pub type setting_vtx_sent_style_t = ::core::ffi::c_uint;
-pub const EMBEDDED_4x3: setting_osd_embedded_mode_t = 0;
-pub const EMBEDDED_16x9: setting_osd_embedded_mode_t = 1;
-pub type setting_osd_embedded_mode_t = ::core::ffi::c_uint;
-pub const SETTING_OSD_SHOW_AT_STARTUP_SHOW: setting_osd_show_at_startup_t = 0;
-pub const SETTING_OSD_SHOW_AT_STARTUP_HIDE: setting_osd_show_at_startup_t = 1;
-pub const SETTING_OSD_SHOW_AT_STARTUP_LAST: setting_osd_show_at_startup_t = 2;
-pub type setting_osd_show_at_startup_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_osd_goggle_element_position_t {
-    pub x: ::core::ffi::c_int,
-    pub y: ::core::ffi::c_int,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_osd_goggle_element_position_t"]
-        [::core::mem::size_of::<setting_osd_goggle_element_position_t>() - 8usize];
-    ["Alignment of setting_osd_goggle_element_position_t"]
-        [::core::mem::align_of::<setting_osd_goggle_element_position_t>() - 4usize];
-    ["Offset of field: setting_osd_goggle_element_position_t::x"]
-        [::core::mem::offset_of!(setting_osd_goggle_element_position_t, x) - 0usize];
-    ["Offset of field: setting_osd_goggle_element_position_t::y"]
-        [::core::mem::offset_of!(setting_osd_goggle_element_position_t, y) - 4usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_osd_goggle_element_positions_t {
-    pub mode_4_3: setting_osd_goggle_element_position_t,
-    pub mode_16_9: setting_osd_goggle_element_position_t,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_osd_goggle_element_positions_t"]
-        [::core::mem::size_of::<setting_osd_goggle_element_positions_t>() - 16usize];
-    ["Alignment of setting_osd_goggle_element_positions_t"]
-        [::core::mem::align_of::<setting_osd_goggle_element_positions_t>() - 4usize];
-    ["Offset of field: setting_osd_goggle_element_positions_t::mode_4_3"]
-        [::core::mem::offset_of!(setting_osd_goggle_element_positions_t, mode_4_3) - 0usize];
-    ["Offset of field: setting_osd_goggle_element_positions_t::mode_16_9"]
-        [::core::mem::offset_of!(setting_osd_goggle_element_positions_t, mode_16_9) - 8usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_osd_goggle_element_t {
-    pub show: bool,
-    pub position: setting_osd_goggle_element_positions_t,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_osd_goggle_element_t"][::core::mem::size_of::<setting_osd_goggle_element_t>() - 20usize];
-    ["Alignment of setting_osd_goggle_element_t"][::core::mem::align_of::<setting_osd_goggle_element_t>() - 4usize];
-    ["Offset of field: setting_osd_goggle_element_t::show"]
-        [::core::mem::offset_of!(setting_osd_goggle_element_t, show) - 0usize];
-    ["Offset of field: setting_osd_goggle_element_t::position"]
-        [::core::mem::offset_of!(setting_osd_goggle_element_t, position) - 4usize];
-};
-pub const OSD_GOGGLE_TOPFAN_SPEED: osd_goggle_element_e = 0;
-pub const OSD_GOGGLE_LATENCY_LOCK: osd_goggle_element_e = 1;
-pub const OSD_GOGGLE_VTX_TEMP: osd_goggle_element_e = 2;
-pub const OSD_GOGGLE_VRX_TEMP: osd_goggle_element_e = 3;
-pub const OSD_GOGGLE_BATTERY_LOW: osd_goggle_element_e = 4;
-pub const OSD_GOGGLE_BATTERY_VOLTAGE: osd_goggle_element_e = 5;
-pub const OSD_GOGGLE_CLOCK_DATE: osd_goggle_element_e = 6;
-pub const OSD_GOGGLE_CLOCK_TIME: osd_goggle_element_e = 7;
-pub const OSD_GOGGLE_CHANNEL: osd_goggle_element_e = 8;
-pub const OSD_GOGGLE_SD_REC: osd_goggle_element_e = 9;
-pub const OSD_GOGGLE_VLQ: osd_goggle_element_e = 10;
-pub const OSD_GOGGLE_ANT0: osd_goggle_element_e = 11;
-pub const OSD_GOGGLE_ANT1: osd_goggle_element_e = 12;
-pub const OSD_GOGGLE_ANT2: osd_goggle_element_e = 13;
-pub const OSD_GOGGLE_ANT3: osd_goggle_element_e = 14;
-pub const OSD_GOGGLE_ANALOG_RSSI: osd_goggle_element_e = 15;
-pub const OSD_GOGGLE_TEMP_TOP: osd_goggle_element_e = 16;
-pub const OSD_GOGGLE_TEMP_LEFT: osd_goggle_element_e = 17;
-pub const OSD_GOGGLE_TEMP_RIGHT: osd_goggle_element_e = 18;
-pub const OSD_GOGGLE_NUM: osd_goggle_element_e = 19;
-pub type osd_goggle_element_e = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct setting_osd_t {
-    pub orbit: ::core::ffi::c_int,
-    pub embedded_mode: setting_osd_embedded_mode_t,
-    pub startup_visibility: setting_osd_show_at_startup_t,
-    pub is_visible: bool,
-    pub element: [setting_osd_goggle_element_t; 19usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_osd_t"][::core::mem::size_of::<setting_osd_t>() - 396usize];
-    ["Alignment of setting_osd_t"][::core::mem::align_of::<setting_osd_t>() - 4usize];
-    ["Offset of field: setting_osd_t::orbit"][::core::mem::offset_of!(setting_osd_t, orbit) - 0usize];
-    ["Offset of field: setting_osd_t::embedded_mode"][::core::mem::offset_of!(setting_osd_t, embedded_mode) - 4usize];
-    ["Offset of field: setting_osd_t::startup_visibility"]
-        [::core::mem::offset_of!(setting_osd_t, startup_visibility) - 8usize];
-    ["Offset of field: setting_osd_t::is_visible"][::core::mem::offset_of!(setting_osd_t, is_visible) - 12usize];
-    ["Offset of field: setting_osd_t::element"][::core::mem::offset_of!(setting_osd_t, element) - 16usize];
-};
-impl Default for setting_osd_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_clock_t {
-    pub year: ::core::ffi::c_int,
-    pub month: ::core::ffi::c_int,
-    pub day: ::core::ffi::c_int,
-    pub hour: ::core::ffi::c_int,
-    pub min: ::core::ffi::c_int,
-    pub sec: ::core::ffi::c_int,
-    pub format: ::core::ffi::c_int,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_clock_t"][::core::mem::size_of::<setting_clock_t>() - 28usize];
-    ["Alignment of setting_clock_t"][::core::mem::align_of::<setting_clock_t>() - 4usize];
-    ["Offset of field: setting_clock_t::year"][::core::mem::offset_of!(setting_clock_t, year) - 0usize];
-    ["Offset of field: setting_clock_t::month"][::core::mem::offset_of!(setting_clock_t, month) - 4usize];
-    ["Offset of field: setting_clock_t::day"][::core::mem::offset_of!(setting_clock_t, day) - 8usize];
-    ["Offset of field: setting_clock_t::hour"][::core::mem::offset_of!(setting_clock_t, hour) - 12usize];
-    ["Offset of field: setting_clock_t::min"][::core::mem::offset_of!(setting_clock_t, min) - 16usize];
-    ["Offset of field: setting_clock_t::sec"][::core::mem::offset_of!(setting_clock_t, sec) - 20usize];
-    ["Offset of field: setting_clock_t::format"][::core::mem::offset_of!(setting_clock_t, format) - 24usize];
-};
-pub const WIFI_MODE_AP: _bindgen_ty_53 = 0;
-pub const WIFI_MODE_STA: _bindgen_ty_53 = 1;
-pub const WIFI_MODE_COUNT: _bindgen_ty_53 = 2;
-pub type _bindgen_ty_53 = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct wifi_t {
-    pub enable: bool,
-    pub mode: u8,
-    pub clientid: [::core::ffi::c_char; 15usize],
-    pub ssid: [[::core::ffi::c_char; 33usize]; 2usize],
-    pub passwd: [[::core::ffi::c_char; 64usize]; 2usize],
-    pub dhcp: bool,
-    pub ip_addr: [::core::ffi::c_char; 16usize],
-    pub netmask: [::core::ffi::c_char; 16usize],
-    pub gateway: [::core::ffi::c_char; 16usize],
-    pub dns: [::core::ffi::c_char; 16usize],
-    pub rf_channel: u8,
-    pub root_pw: [::core::ffi::c_char; 64usize],
-    pub ssh: bool,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of wifi_t"][::core::mem::size_of::<wifi_t>() - 342usize];
-    ["Alignment of wifi_t"][::core::mem::align_of::<wifi_t>() - 1usize];
-    ["Offset of field: wifi_t::enable"][::core::mem::offset_of!(wifi_t, enable) - 0usize];
-    ["Offset of field: wifi_t::mode"][::core::mem::offset_of!(wifi_t, mode) - 1usize];
-    ["Offset of field: wifi_t::clientid"][::core::mem::offset_of!(wifi_t, clientid) - 2usize];
-    ["Offset of field: wifi_t::ssid"][::core::mem::offset_of!(wifi_t, ssid) - 17usize];
-    ["Offset of field: wifi_t::passwd"][::core::mem::offset_of!(wifi_t, passwd) - 83usize];
-    ["Offset of field: wifi_t::dhcp"][::core::mem::offset_of!(wifi_t, dhcp) - 211usize];
-    ["Offset of field: wifi_t::ip_addr"][::core::mem::offset_of!(wifi_t, ip_addr) - 212usize];
-    ["Offset of field: wifi_t::netmask"][::core::mem::offset_of!(wifi_t, netmask) - 228usize];
-    ["Offset of field: wifi_t::gateway"][::core::mem::offset_of!(wifi_t, gateway) - 244usize];
-    ["Offset of field: wifi_t::dns"][::core::mem::offset_of!(wifi_t, dns) - 260usize];
-    ["Offset of field: wifi_t::rf_channel"][::core::mem::offset_of!(wifi_t, rf_channel) - 276usize];
-    ["Offset of field: wifi_t::root_pw"][::core::mem::offset_of!(wifi_t, root_pw) - 277usize];
-    ["Offset of field: wifi_t::ssh"][::core::mem::offset_of!(wifi_t, ssh) - 341usize];
-};
-impl Default for wifi_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct ease_use_t {
-    pub no_dial: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of ease_use_t"][::core::mem::size_of::<ease_use_t>() - 1usize];
-    ["Alignment of ease_use_t"][::core::mem::align_of::<ease_use_t>() - 1usize];
-    ["Offset of field: ease_use_t::no_dial"][::core::mem::offset_of!(ease_use_t, no_dial) - 0usize];
-};
-pub const SETTING_SOURCES_ANALOG_MODULE_INTERNAL: setting_sources_analog_module_t = 0;
-pub const SETTING_SOURCES_ANALOG_MODULE_EXTERNAL: setting_sources_analog_module_t = 1;
-pub type setting_sources_analog_module_t = ::core::ffi::c_uint;
-pub const SETTING_SOURCES_ANALOG_FORMAT_NTSC: setting_sources_analog_format_t = 0;
-pub const SETTING_SOURCES_ANALOG_FORMAT_PAL: setting_sources_analog_format_t = 1;
-pub type setting_sources_analog_format_t = ::core::ffi::c_uint;
-pub const SETTING_SOURCES_ANALOG_RATIO_4_3: setting_sources_analog_ratio_t = 0;
-pub const SETTING_SOURCES_ANALOG_RATIO_16_9: setting_sources_analog_ratio_t = 1;
-pub type setting_sources_analog_ratio_t = ::core::ffi::c_uint;
-pub const SETTING_SOURCES_HDZERO_BAND_RACEBAND: setting_sources_hdzero_band_t = 0;
-pub const SETTING_SOURCES_HDZERO_BAND_LOWBAND: setting_sources_hdzero_band_t = 1;
-pub type setting_sources_hdzero_band_t = ::core::ffi::c_uint;
-pub const SETTING_SOURCES_HDZERO_BW_WIDE: setting_sources_hdzero_bw_t = 0;
-pub const SETTING_SOURCES_HDZERO_BW_NARROW: setting_sources_hdzero_bw_t = 1;
-pub const SETTING_SOURCES_HDZERO_BW_BOTH: setting_sources_hdzero_bw_t = 2;
-pub type setting_sources_hdzero_bw_t = ::core::ffi::c_uint;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct setting_sources_t {
-    pub analog_module: setting_sources_analog_module_t,
-    pub analog_format: setting_sources_analog_format_t,
-    pub analog_auto: bool,
-    pub analog_ratio: setting_sources_analog_ratio_t,
-    pub hdzero_band: setting_sources_hdzero_band_t,
-    pub hdzero_bw: setting_sources_hdzero_bw_t,
-    pub analog_channel: u8,
-    pub auto_protocol_detect: bool,
-    pub analog_scan_band: u8,
-    pub scan_mode_initial: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_sources_t"][::core::mem::size_of::<setting_sources_t>() - 28usize];
-    ["Alignment of setting_sources_t"][::core::mem::align_of::<setting_sources_t>() - 4usize];
-    ["Offset of field: setting_sources_t::analog_module"]
-        [::core::mem::offset_of!(setting_sources_t, analog_module) - 0usize];
-    ["Offset of field: setting_sources_t::analog_format"]
-        [::core::mem::offset_of!(setting_sources_t, analog_format) - 4usize];
-    ["Offset of field: setting_sources_t::analog_auto"]
-        [::core::mem::offset_of!(setting_sources_t, analog_auto) - 8usize];
-    ["Offset of field: setting_sources_t::analog_ratio"]
-        [::core::mem::offset_of!(setting_sources_t, analog_ratio) - 12usize];
-    ["Offset of field: setting_sources_t::hdzero_band"]
-        [::core::mem::offset_of!(setting_sources_t, hdzero_band) - 16usize];
-    ["Offset of field: setting_sources_t::hdzero_bw"][::core::mem::offset_of!(setting_sources_t, hdzero_bw) - 20usize];
-    ["Offset of field: setting_sources_t::analog_channel"]
-        [::core::mem::offset_of!(setting_sources_t, analog_channel) - 24usize];
-    ["Offset of field: setting_sources_t::auto_protocol_detect"]
-        [::core::mem::offset_of!(setting_sources_t, auto_protocol_detect) - 25usize];
-    ["Offset of field: setting_sources_t::analog_scan_band"]
-        [::core::mem::offset_of!(setting_sources_t, analog_scan_band) - 26usize];
-    ["Offset of field: setting_sources_t::scan_mode_initial"]
-        [::core::mem::offset_of!(setting_sources_t, scan_mode_initial) - 27usize];
-};
-impl Default for setting_sources_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_inputs_t {
-    pub roller: u16,
-    pub left_click: u16,
-    pub left_press: u16,
-    pub right_click: u16,
-    pub right_press: u16,
-    pub right_double_click: u16,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_inputs_t"][::core::mem::size_of::<setting_inputs_t>() - 12usize];
-    ["Alignment of setting_inputs_t"][::core::mem::align_of::<setting_inputs_t>() - 2usize];
-    ["Offset of field: setting_inputs_t::roller"][::core::mem::offset_of!(setting_inputs_t, roller) - 0usize];
-    ["Offset of field: setting_inputs_t::left_click"][::core::mem::offset_of!(setting_inputs_t, left_click) - 2usize];
-    ["Offset of field: setting_inputs_t::left_press"][::core::mem::offset_of!(setting_inputs_t, left_press) - 4usize];
-    ["Offset of field: setting_inputs_t::right_click"][::core::mem::offset_of!(setting_inputs_t, right_click) - 6usize];
-    ["Offset of field: setting_inputs_t::right_press"][::core::mem::offset_of!(setting_inputs_t, right_press) - 8usize];
-    ["Offset of field: setting_inputs_t::right_double_click"]
-        [::core::mem::offset_of!(setting_inputs_t, right_double_click) - 10usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_storage_t {
-    pub logging: bool,
-    pub selftest: bool,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_storage_t"][::core::mem::size_of::<setting_storage_t>() - 2usize];
-    ["Alignment of setting_storage_t"][::core::mem::align_of::<setting_storage_t>() - 1usize];
-    ["Offset of field: setting_storage_t::logging"][::core::mem::offset_of!(setting_storage_t, logging) - 0usize];
-    ["Offset of field: setting_storage_t::selftest"][::core::mem::offset_of!(setting_storage_t, selftest) - 1usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct language_t {
-    pub lang: u16,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of language_t"][::core::mem::size_of::<language_t>() - 2usize];
-    ["Alignment of language_t"][::core::mem::align_of::<language_t>() - 2usize];
-    ["Offset of field: language_t::lang"][::core::mem::offset_of!(language_t, lang) - 0usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct setting_analog_rssi_t {
-    pub calib_min: u16,
-    pub calib_max: u16,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_analog_rssi_t"][::core::mem::size_of::<setting_analog_rssi_t>() - 4usize];
-    ["Alignment of setting_analog_rssi_t"][::core::mem::align_of::<setting_analog_rssi_t>() - 2usize];
-    ["Offset of field: setting_analog_rssi_t::calib_min"]
-        [::core::mem::offset_of!(setting_analog_rssi_t, calib_min) - 0usize];
-    ["Offset of field: setting_analog_rssi_t::calib_max"]
-        [::core::mem::offset_of!(setting_analog_rssi_t, calib_max) - 2usize];
-};
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct setting_t {
-    pub scan: setting_scan_t,
-    pub fans: setting_fan_t,
-    pub autoscan: setting_autoscan_t,
-    pub power: setting_power_t,
-    pub source: setting_sources_t,
-    pub record: setting_record_t,
-    pub image: setting_image_t,
-    pub ht: setting_head_tracker_t,
-    pub elrs: setting_elrs_t,
-    pub wifi: wifi_t,
-    pub osd: setting_osd_t,
-    pub clock: setting_clock_t,
-    pub inputs: setting_inputs_t,
-    pub ease: ease_use_t,
-    pub storage: setting_storage_t,
-    pub language: language_t,
-    pub analog_rssi: setting_analog_rssi_t,
-    pub has_all_features: bool,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of setting_t"][::core::mem::size_of::<setting_t>() - 992usize];
-    ["Alignment of setting_t"][::core::mem::align_of::<setting_t>() - 4usize];
-    ["Offset of field: setting_t::scan"][::core::mem::offset_of!(setting_t, scan) - 0usize];
-    ["Offset of field: setting_t::fans"][::core::mem::offset_of!(setting_t, fans) - 8usize];
-    ["Offset of field: setting_t::autoscan"][::core::mem::offset_of!(setting_t, autoscan) - 12usize];
-    ["Offset of field: setting_t::power"][::core::mem::offset_of!(setting_t, power) - 28usize];
-    ["Offset of field: setting_t::source"][::core::mem::offset_of!(setting_t, source) - 64usize];
-    ["Offset of field: setting_t::record"][::core::mem::offset_of!(setting_t, record) - 92usize];
-    ["Offset of field: setting_t::image"][::core::mem::offset_of!(setting_t, image) - 136usize];
-    ["Offset of field: setting_t::ht"][::core::mem::offset_of!(setting_t, ht) - 144usize];
-    ["Offset of field: setting_t::elrs"][::core::mem::offset_of!(setting_t, elrs) - 196usize];
-    ["Offset of field: setting_t::wifi"][::core::mem::offset_of!(setting_t, wifi) - 201usize];
-    ["Offset of field: setting_t::osd"][::core::mem::offset_of!(setting_t, osd) - 544usize];
-    ["Offset of field: setting_t::clock"][::core::mem::offset_of!(setting_t, clock) - 940usize];
-    ["Offset of field: setting_t::inputs"][::core::mem::offset_of!(setting_t, inputs) - 968usize];
-    ["Offset of field: setting_t::ease"][::core::mem::offset_of!(setting_t, ease) - 980usize];
-    ["Offset of field: setting_t::storage"][::core::mem::offset_of!(setting_t, storage) - 981usize];
-    ["Offset of field: setting_t::language"][::core::mem::offset_of!(setting_t, language) - 984usize];
-    ["Offset of field: setting_t::analog_rssi"][::core::mem::offset_of!(setting_t, analog_rssi) - 986usize];
-    ["Offset of field: setting_t::has_all_features"][::core::mem::offset_of!(setting_t, has_all_features) - 990usize];
-};
-impl Default for setting_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-unsafe extern "C" {
-    pub static mut g_setting: setting_t;
-}
-unsafe extern "C" {
-    pub static g_setting_defaults: setting_t;
-}
-unsafe extern "C" {
-    pub fn settings_image_video(source: setting_image_source_t) -> *mut setting_image_video_t;
-}
-unsafe extern "C" {
-    pub fn settings_image_video_defaults(source: setting_image_source_t) -> *const setting_image_video_t;
-}
-unsafe extern "C" {
-    pub static mut g_hdz_detected_bw: u8;
-}
-unsafe extern "C" {
-    pub fn hdzero_effective_bw() -> u8;
-}
-unsafe extern "C" {
-    pub fn settings_reset();
-}
-unsafe extern "C" {
-    pub fn settings_init();
-}
-unsafe extern "C" {
-    pub fn settings_load();
-}
-unsafe extern "C" {
-    pub fn settings_open_app_log() -> bool;
-}
-unsafe extern "C" {
-    pub fn settings_get_bool(
-        section: *mut ::core::ffi::c_char,
-        key: *mut ::core::ffi::c_char,
-        default_val: bool,
-    ) -> bool;
-}
-unsafe extern "C" {
-    pub fn settings_put_bool(
-        section: *mut ::core::ffi::c_char,
-        key: *mut ::core::ffi::c_char,
-        value: bool,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn settings_put_osd_element(
-        element: *const setting_osd_goggle_element_t,
-        config_name: *mut ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn settings_put_osd_element_pos_y(
-        pos: *const setting_osd_goggle_element_positions_t,
-        config_name: *mut ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn settings_put_osd_element_pos_x(
-        pos: *const setting_osd_goggle_element_positions_t,
-        config_name: *mut ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn settings_put_osd_element_shown(show: bool, config_name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub static mut isSleeping: bool;
-}
-unsafe extern "C" {
-    pub fn go_sleep();
-}
-unsafe extern "C" {
-    pub fn wake_up();
-}
-unsafe extern "C" {
-    pub fn sleep_reminder();
-}
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct spectrum_bin_t {
-    pub freq_mhz: u16,
-    pub rssi_mv: u16,
-    pub peak_mv: u16,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of spectrum_bin_t"][::core::mem::size_of::<spectrum_bin_t>() - 6usize];
-    ["Alignment of spectrum_bin_t"][::core::mem::align_of::<spectrum_bin_t>() - 2usize];
-    ["Offset of field: spectrum_bin_t::freq_mhz"][::core::mem::offset_of!(spectrum_bin_t, freq_mhz) - 0usize];
-    ["Offset of field: spectrum_bin_t::rssi_mv"][::core::mem::offset_of!(spectrum_bin_t, rssi_mv) - 2usize];
-    ["Offset of field: spectrum_bin_t::peak_mv"][::core::mem::offset_of!(spectrum_bin_t, peak_mv) - 4usize];
-};
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct spectrum_t {
-    pub start_mhz: u16,
-    pub stop_mhz: u16,
-    pub step_mhz: u16,
-    pub bin_count: u16,
-    pub sweeps: u32,
-    pub sweep_ms: u32,
-    pub fast_adc: bool,
-    pub running: bool,
-    pub bins: [spectrum_bin_t; 320usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of spectrum_t"][::core::mem::size_of::<spectrum_t>() - 1940usize];
-    ["Alignment of spectrum_t"][::core::mem::align_of::<spectrum_t>() - 4usize];
-    ["Offset of field: spectrum_t::start_mhz"][::core::mem::offset_of!(spectrum_t, start_mhz) - 0usize];
-    ["Offset of field: spectrum_t::stop_mhz"][::core::mem::offset_of!(spectrum_t, stop_mhz) - 2usize];
-    ["Offset of field: spectrum_t::step_mhz"][::core::mem::offset_of!(spectrum_t, step_mhz) - 4usize];
-    ["Offset of field: spectrum_t::bin_count"][::core::mem::offset_of!(spectrum_t, bin_count) - 6usize];
-    ["Offset of field: spectrum_t::sweeps"][::core::mem::offset_of!(spectrum_t, sweeps) - 8usize];
-    ["Offset of field: spectrum_t::sweep_ms"][::core::mem::offset_of!(spectrum_t, sweep_ms) - 12usize];
-    ["Offset of field: spectrum_t::fast_adc"][::core::mem::offset_of!(spectrum_t, fast_adc) - 16usize];
-    ["Offset of field: spectrum_t::running"][::core::mem::offset_of!(spectrum_t, running) - 17usize];
-    ["Offset of field: spectrum_t::bins"][::core::mem::offset_of!(spectrum_t, bins) - 18usize];
-};
-impl Default for spectrum_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-unsafe extern "C" {
-    pub fn spectrum_start(start_mhz: u16, stop_mhz: u16, step_mhz: u16);
-}
-unsafe extern "C" {
-    pub fn spectrum_stop();
-}
-unsafe extern "C" {
-    pub fn spectrum_is_running() -> bool;
-}
-unsafe extern "C" {
-    pub fn spectrum_reset_peaks();
-}
-unsafe extern "C" {
-    pub fn spectrum_get(out: *mut spectrum_t);
-}
-unsafe extern "C" {
-    pub fn spectrum_channel_freq(index: ::core::ffi::c_int) -> u16;
-}
-unsafe extern "C" {
-    pub fn spectrum_nearest_channel(freq_mhz: u16) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn spectrum_channel_name(index: ::core::ffi::c_int, buf: *mut ::core::ffi::c_char, len: ::core::ffi::c_uint);
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct srt_writer_t {
-    pub clip: [::core::ffi::c_char; 256usize],
-    pub count: ::core::ffi::c_uint,
-    pub created: bool,
-    pub cue_start_ms: u32,
-    pub last_ms: u32,
-    pub flushed_ms: u32,
-    pub cue: [::core::ffi::c_char; 1024usize],
-    pub pending: [::core::ffi::c_char; 8192usize],
-    pub pending_len: usize,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of srt_writer_t"][::core::mem::size_of::<srt_writer_t>() - 9496usize];
-    ["Alignment of srt_writer_t"][::core::mem::align_of::<srt_writer_t>() - 4usize];
-    ["Offset of field: srt_writer_t::clip"][::core::mem::offset_of!(srt_writer_t, clip) - 0usize];
-    ["Offset of field: srt_writer_t::count"][::core::mem::offset_of!(srt_writer_t, count) - 256usize];
-    ["Offset of field: srt_writer_t::created"][::core::mem::offset_of!(srt_writer_t, created) - 260usize];
-    ["Offset of field: srt_writer_t::cue_start_ms"][::core::mem::offset_of!(srt_writer_t, cue_start_ms) - 264usize];
-    ["Offset of field: srt_writer_t::last_ms"][::core::mem::offset_of!(srt_writer_t, last_ms) - 268usize];
-    ["Offset of field: srt_writer_t::flushed_ms"][::core::mem::offset_of!(srt_writer_t, flushed_ms) - 272usize];
-    ["Offset of field: srt_writer_t::cue"][::core::mem::offset_of!(srt_writer_t, cue) - 276usize];
-    ["Offset of field: srt_writer_t::pending"][::core::mem::offset_of!(srt_writer_t, pending) - 1300usize];
-    ["Offset of field: srt_writer_t::pending_len"][::core::mem::offset_of!(srt_writer_t, pending_len) - 9492usize];
-};
-impl Default for srt_writer_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-unsafe extern "C" {
-    pub fn srt_render(
-        osd: *mut [u16; 50usize],
-        fc: *const ::core::ffi::c_char,
-        out: *mut ::core::ffi::c_char,
-        size: usize,
-    );
-}
-unsafe extern "C" {
-    pub fn srt_update(
-        w: *mut srt_writer_t,
-        clip: *const ::core::ffi::c_char,
-        elapsed_ms: u32,
-        text: *const ::core::ffi::c_char,
-    );
-}
-unsafe extern "C" {
-    pub fn thread_telemetry_srt(unused: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
-}
-pub type fun_thread_instance_t =
-    ::core::option::Option<unsafe extern "C" fn(params: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void>;
-#[repr(C)]
-pub struct threads_obj_t {
-    pub pid: [pthread_t; 10usize],
-    pub instance: [fun_thread_instance_t; 10usize],
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of threads_obj_t"][::core::mem::size_of::<threads_obj_t>() - 80usize];
-    ["Alignment of threads_obj_t"][::core::mem::align_of::<threads_obj_t>() - 4usize];
-    ["Offset of field: threads_obj_t::pid"][::core::mem::offset_of!(threads_obj_t, pid) - 0usize];
-    ["Offset of field: threads_obj_t::instance"][::core::mem::offset_of!(threads_obj_t, instance) - 40usize];
-};
-impl Default for threads_obj_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-unsafe extern "C" {
-    pub fn create_threads() -> ::core::ffi::c_int;
-}
 unsafe extern "C" {
     pub fn init_bmi270();
 }

@@ -5,10 +5,8 @@ extern "C" {
 #endif
 
 #define DEG_TO_RAD 0.017453295199
-#define RAD_TO_DEG 57.29577951308
 
 #define CALIBRATION_BCNT   8 // calibartion loop cnt = (1<<CALIBRATION_BCNT)
-#define gyroWeightTiltRoll 0.98
 
 // Motion-detect threshold on summed squared raw-LSB gyro deltas (OLED auto-off).
 // Scales with the square of the gyro range factor: tracks the ±1000 dps range
@@ -17,41 +15,7 @@ extern "C" {
 #define MOTION_DUR_1MINUTE 60
 #define DISPLAY_SLEEP_WARN_S 15 // How long before dimming the warning shows.
 
-#include "bmi270/bmi2_defs.h"
-
-typedef struct {
-    struct bmi2_sens_data sensor_data;
-
-    // offset
-    int32_t acc_offset[3];
-    int32_t gyr_offset[3];
-
-    // Final angles for headtracker
-    float tiltAngle;
-    float tiltAngleHome;
-
-    float rollAngle;
-    float rollAngleHome;
-
-    float panAngle;
-    float panAngleHome;
-
-    // Servo settings
-    int8_t tiltInverse; // -1= inverted
-    int8_t rollInverse;
-    int8_t panInverse;
-
-    float tiltFactor; // Gain
-    float rollFactor;
-    float panFactor;
-
-    // PPM setting
-    int16_t htChannels[3]; // 0=Pan, 1=tilt, 2=roll
-
-    // internal state
-    uint8_t enable;
-
-} ht_data_t;
+#include <stdint.h>
 
 // The message to show before the idle display turns off, or NULL.
 const char *display_sleep_notice(void);

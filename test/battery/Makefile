@@ -7,11 +7,11 @@ INCLUDES := -I../../src -I../../src/core -I../../lib/lvgl -I../../lib/lvgl/lvgl 
 
 all: test_battery_cells test_battery_alert
 
-test_battery_cells: test_battery_cells.c ../../src/core/battery.c
-	$(CC) $(CFLAGS) -DHDZBOXPRO $(INCLUDES) $^ $(RUST_APP) -o $@
+test_battery_cells: test_battery_cells.c ../drivers/goggles.c
+	$(CC) $(CFLAGS) -DHDZBOXPRO $(INCLUDES) $^ $(call RUST_APP_FOR,HDZBOXPRO) -o $@
 
-test_battery_alert: test_battery_alert.c ../../src/core/battery.c
-	$(CC) $(CFLAGS) -DHDZGOGGLE2 $(INCLUDES) $^ -o $@
+test_battery_alert: test_battery_alert.c ../drivers/goggles.c
+	$(CC) $(CFLAGS) -DHDZGOGGLE2 $(INCLUDES) $^ $(RUST_APP) -o $@
 
 run: all
 	./test_battery_cells

@@ -33,7 +33,7 @@ fn from_fpga() -> i32 {
 
 /// In mV, -1 if it cannot be read.
 #[no_mangle]
-extern "C" fn read_voltage() -> c_int {
+pub extern "C" fn read_voltage() -> c_int {
     if revision() == Revision::First {
         from_mcp3021()
     } else {

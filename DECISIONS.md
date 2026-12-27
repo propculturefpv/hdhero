@@ -136,3 +136,9 @@ Newest last. Each can be reversed on its own.
       mix their register writes. The recordings show a single thread, so they do
       not change.
     - Functions that nothing called are gone.
+13. **A head tracker calibration no longer turns the view.** The C code used its
+    unfinished sums as the zero of the gyroscope for 2.6 seconds. With goggles at
+    rest, that left pan 16, tilt 72 and roll 90 degrees off.
+    Now the channels stay where they are until the calibration is done. The rest
+    of the head tracker is compared with the C version, 90 seconds of movement.
+    `host-tested`, `needs-hardware`. rc1 still has the fault.

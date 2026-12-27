@@ -26,6 +26,11 @@ impl<T: Copy> Shared<T> {
         unsafe { self.0.get().write_volatile(value) }
     }
 
+    /// For the C side.
+    pub fn as_ptr(&self) -> *mut T {
+        self.0.get()
+    }
+
     pub fn update(&self, change: impl FnOnce(&mut T)) {
         let mut value = self.get();
         change(&mut value);

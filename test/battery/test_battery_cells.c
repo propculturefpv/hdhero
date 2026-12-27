@@ -4,11 +4,17 @@
 
 #include "core/battery.h"
 #include "core/settings.h"
+#include "driver/i2c.h"
+#include "../drivers/goggles.h"
 
 setting_t g_setting;
 
 static int pack_mv;
-int read_voltage() { return pack_mv; }
+// The FPGA counts from 270 mV in steps of 6.5 mV.
+static int on_read(int port, int device, int reg) {
+    const int raw = (pack_mv - 270) * 10 / 65;
+    return port == 2 && device == ADDR_FPGA && reg == 0x12 ? raw & 0xff : reg == 0x13 ? raw >> 8 : -1;
+}
 
 static int failures;
 
@@ -21,6 +27,9 @@ static void check_cells(int mv, int want, const char *pack) {
 }
 
 int main(void) {
+    tracing = false;
+    registers = on_read;
+    iic_init();
     // Full packs read right, standard (4.20 V a cell) and high voltage (4.35 V).
     check_cells(8400, 2, "a full 2S");
     check_cells(8700, 2, "a full 2S HV");

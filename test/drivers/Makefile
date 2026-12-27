@@ -16,6 +16,9 @@ $(PRODUCTS):
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D$@=1 system.c goggles.c $(call RUST_APP_FOR,$@) -o system_$@
 	mkdir -p root_$@ && cd root_$@ && ../system_$@ > ../got_system-$@.txt
 	diff expected/system-$@.txt got_system-$@.txt
+	$(CC) $(CPPFLAGS) $(CFLAGS) -D$@=1 selftest.c goggles.c $(call RUST_APP_FOR,$@) -o selftest_$@
+	./selftest_$@ > got_selftest-$@.txt
+	diff expected/selftest-$@.txt got_selftest-$@.txt
 	$(CC) $(CPPFLAGS) $(CFLAGS) -D$@=1 video.c goggles.c $(call RUST_APP_FOR,$@) -o video_$@
 	for part in 0 1 2 3 4 5 6; do \
 		mkdir -p root_$@/$$part && \
@@ -27,4 +30,4 @@ $(PRODUCTS):
 	@echo "$@: the drivers do what the C ones did"
 
 clean:
-	rm -rf drive_* system_* video_* got_* root_*
+	rm -rf drive_* system_* selftest_* video_* got_* root_*

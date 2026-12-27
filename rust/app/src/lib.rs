@@ -4,8 +4,10 @@
 //! declarations are in the header of the same name under `src/`. Such a function
 //! goes away once its last C caller is Rust.
 
+mod battery;
 mod c;
 mod driver;
+mod esp_port;
 /// Generated from the C headers by `bindings.sh`, with the names they have there.
 /// `libc` announces that `time_t` will grow to 64 bits. The goggles' does not.
 #[allow(
@@ -18,8 +20,15 @@ mod driver;
     unused_imports
 )]
 mod ffi;
+mod head_tracker;
 mod log;
 mod paths;
+mod self_test;
+mod settings;
 mod shared;
+mod sleep;
+#[cfg(not(feature = "goggle"))]
+mod spectrum;
 mod state;
+mod telemetry;
 mod util;

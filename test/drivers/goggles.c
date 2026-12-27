@@ -48,6 +48,7 @@ int (*registers)(int port, int device, int reg);
 void (*written)(int port, int device, int reg, int value);
 void (*commanded)(int port, int command, int value);
 void (*pin)(int number, bool high);
+void (*logged)(const char *text);
 bool tracing = true;
 
 // Accesses to the same place follow each other on one line.
@@ -403,4 +404,14 @@ int clock_nanosleep(clockid_t clock, int flags, const struct timespec *t, struct
     return nanosleep(t, rest);
 }
 
-int log_printf(const char *file, const char *func, int line, const int level, const char *format, ...) { return 0; }
+int log_printf(const char *file, const char *func, int line, const int level, const char *format, ...) {
+    char text[512];
+    va_list args;
+    if (logged) {
+        va_start(args, format);
+        vsnprintf(text, sizeof(text), format, args);
+        va_end(args);
+        logged(text);
+    }
+    return 0;
+}

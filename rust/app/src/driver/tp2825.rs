@@ -9,12 +9,12 @@ use goggle as chip;
 use newer as chip;
 
 #[no_mangle]
-extern "C" fn TP2825_close() {
+pub extern "C" fn TP2825_close() {
     gpio::set(gpio::TP2825_RESET, false);
 }
 
 #[no_mangle]
-extern "C" fn TP2825_open() {
+pub extern "C" fn TP2825_open() {
     gpio::set(gpio::TP2825_RESET, true);
 }
 

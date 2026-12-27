@@ -34,10 +34,11 @@ static void on_write(int port, int device, int addr, int val) {
         spi[addr - 0xb0] = val;
     if (addr == 0xb0 && spi[1] < 2)
         reg[spi[1]] = spi[2] | spi[3] << 8 | spi[4] << 16;
-}
-int gpadc_fast_init(void) { return 0; }
-int gpdac0_get_fast(void) {
-    return reg[1] == rtc6715_freq_to_reg(5733) ? 2000 : 500;
+    // The strength of the signal, as the tool "awr" prints it.
+    const int strength = reg[1] == rtc6715_freq_to_reg(5733) ? 2000 : 500;
+    char text[40];
+    snprintf(text, sizeof(text), "read 0x05070080:0x%08x\n", strength);
+    set_file("/tmp/adc0", text);
 }
 void scan_core_notify_analog_powered_on(void) { keepalives++; }
 

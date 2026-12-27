@@ -278,8 +278,8 @@ static void page_fans_mode_on_click(uint8_t key, int sel) {
     } else if (sel == 1) {
         slider = slider_group[0].slider;
         fans_mode = FANS_MODE_TOP;
-    } else if (sel == 2) {
 #if defined(HDZGOGGLE) || defined(HDZGOGGLE2)
+    } else if (sel == 2) {
         slider = slider_group[1].slider;
         fans_mode = FANS_MODE_SIDE;
 #endif

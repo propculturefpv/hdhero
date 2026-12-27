@@ -6,7 +6,7 @@ INCLUDES := -I../../src -I../../src/core -I../../lib/lvgl -I../../lib/log/includ
 run: test_telemetry_srt
 	./test_telemetry_srt
 
-test_telemetry_srt: test_telemetry_srt.c ../../src/core/telemetry_srt.c ../../src/record/rolling.c
+test_telemetry_srt: test_telemetry_srt.c ../../src/core/telemetry_srt.c
 	$(CC) $(CFLAGS) -DHDZGOGGLE2=1 $(INCLUDES) $^ -pthread -o $@
 
 clean:

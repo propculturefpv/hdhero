@@ -48,3 +48,14 @@ Labels: `host-tested`, `emulator-tested`, `needs-hardware`.
 - [ ] New texts are English only
 - [ ] `scan_freq_table` still labels analog L band 5333..5613 MHz (tuner is right)
 - [ ] Online updates: need signed packages, separate design
+
+## Port to Rust (branch `rust`)
+
+Goal: all of our own code in Rust. One program at a time, so that it always
+builds. The closed libraries, FFmpeg and LVGL stay C behind bindings.
+
+- [x] Toolchain and checked bindings
+- [x] Recorder, `record`. `host-tested`, `emulator-tested`, `needs-hardware`
+- [ ] Live stream server, `rtspLive`
+- [ ] The app, `HDZGOGGLE`, module by module
+- [ ] Nix build: it has no Rust yet, so `nix/app.nix` cannot build this branch

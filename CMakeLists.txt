@@ -231,26 +231,17 @@ elseif(EMULATOR_BUILD AND APPLE)
 endif()
 
 if(NOT EMULATOR_BUILD)
-	# record application
-	file(GLOB SRC_FILES_RECORD "src/record/*.c" "src/record/*.h")
-
-	add_executable(record
-		${SRC_FILES_RECORD}
-	)
-	target_include_directories(record PRIVATE 
-		src/record
-
-		lib/linux/include
-		lib/linux/include/video
-		lib/linux/include/media
-	)
-	target_link_libraries(record PRIVATE
-		${STANDARD_LIBRARIES}
-
-		log
-		ffmpeg
-		minIni
-		softwinner
+	# record application, in Rust. Cargo itself knows what has to be rebuilt.
+	set(RUST_TARGET armv7-unknown-linux-musleabihf)
+	add_custom_target(record ALL
+		COMMAND ${CMAKE_COMMAND} -E env
+			CARGO_TARGET_DIR=${CMAKE_CURRENT_BINARY_DIR}/rust
+			CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER=${CMAKE_C_COMPILER}
+			cargo build --release --locked --package recorder --target ${RUST_TARGET}
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different
+			${CMAKE_CURRENT_BINARY_DIR}/rust/${RUST_TARGET}/release/record ${CMAKE_CURRENT_BINARY_DIR}/record
+		WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/rust
+		VERBATIM
 	)
 
 	# rtspLive application

@@ -12,8 +12,9 @@
 #   build.sh test         host tests                                       (image: hdzero-test)
 #   build.sh pages        open every G2 menu page -> emu-out/pages/        (image: hdzero-dev)
 #   build.sh scenes       screenshots of on-screen messages -> emu-out/scenes/
+#   build.sh recorder     run the built recorder on emulated ARM against fake media libraries
 #   build.sh package      check the built firmware package                 (image: hdzero-test)
-#   build.sh check        firmware-g2, linux-g2 and test at once, then package and pages
+#   build.sh check        firmware-g2, linux-g2 and test at once, then package, pages and recorder
 #   build.sh all          images + linux + windows + mac
 #
 # Nothing is compiled on the host. The ONLY host-side step is prepare-mac, which
@@ -24,6 +25,8 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DC="$REPO_ROOT/.devcontainer"
 DRUN() { docker run --rm -v "$REPO_ROOT:/src" -w /src "$@"; }
+# Keeps downloaded Rust packages between runs.
+CARGO=(-v hdhero-cargo:/cargo -e CARGO_HOME=/cargo/home)
 
 # Make sure the target image is present AND current before running it. This goes
 # through docker's layer cache, so it's near-instant when nothing changed, but it
@@ -109,7 +112,7 @@ toolchain() {
 # The source is always at /src, because its path ends up in the binaries.
 firmware_g2() {
     toolchain
-    DRUN -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash -lc '
+    DRUN "${CARGO[@]}" -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash -c '
         git config --global --add safe.directory /src &&
         cmake -S . -B build_goggle2 -DHDZ_GOGGLE2=ON -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_TOOLCHAIN_FILE=toolchain/share/buildroot/toolchainfile.cmake &&
@@ -118,7 +121,15 @@ firmware_g2() {
 
 run_tests() {
     ensure_image hdzero-test Dockerfile.test > /dev/null 2>&1
-    DRUN hdzero-test ./test/run.sh
+    DRUN "${CARGO[@]}" -e CARGO_TARGET_DIR=/cargo/target hdzero-test ./test/run.sh
+}
+
+# Needs the firmware build.
+recorder() {
+    toolchain
+    DRUN -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash -c '
+        python3 test/rust/check_layout.py && bash test/recorder/build.sh build_goggle2/record' &&
+    "$REPO_ROOT/test/recorder/run.sh"
 }
 
 pages() {
@@ -182,9 +193,18 @@ check() {
         cat "$logs/package.log"
         failed=1
     fi
+    recorder > "$logs/recorder.log" 2>&1 &
+    pids=($!)
     if [ "${SKIP_PAGES:-0}" = 0 ]; then
         pages > "$logs/pages.log" 2>&1 || failed=1
         grep -vE ': PASS$|WARNING' "$logs/pages.log"
+    fi
+    if wait "${pids[0]}"; then
+        echo "recorder: PASS"
+    else
+        echo "recorder: FAIL"
+        tail -n 40 "$logs/recorder.log"
+        failed=1
     fi
     return $failed
 }
@@ -198,11 +218,12 @@ case "${1:-all}" in
     test)        run_tests ;;
     pages)       pages ;;
     scenes)      scenes ;;
+    recorder)    recorder ;;
     package)     check_package ;;
     check)       check ;;
     dist)        dist ;;
     windows)     windows ;;
     mac)         mac ;;
     all)         images; linux; windows; mac ;;
-    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|package|check|dist|windows|mac|all}"; exit 2 ;;
+    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|recorder|package|check|dist|windows|mac|all}"; exit 2 ;;
 esac

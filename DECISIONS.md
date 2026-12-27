@@ -64,3 +64,30 @@ Newest last. Each can be reversed on its own.
    is left. Not solved here.
 22. **Clips whose file name is longer than 63 characters are not listed** in
    Playback. They used to overflow a buffer.
+
+## Port to Rust
+
+1. **Branch `rust`, rc1 stays as it is.** Order: recorder, live stream server,
+   app. The recorder is a process of its own, so it could be replaced whole.
+2. **Rust 1.100.1, linked by the goggles' own GCC against their musl 1.1.18.**
+   Rust's own musl is newer and its 64-bit time does not exist there. The only
+   package used is `libc`.
+3. **The program loads the same closed libraries in the same order as before.**
+   They use each other without saying so. New: `libgcc_s.so.1`, which stock
+   `rtspLive` needs too.
+4. **Compared with the C recorder on emulated ARM** in 15 stories with fake
+   media libraries: same calls with the same values in the same order, same
+   status files, and the same `.ts` and `.mp4` files byte for byte.
+   `emulator-tested`, `needs-hardware`
+5. **Different on purpose:**
+   - With sound on, a failing card is noticed within two seconds. The C recorder,
+     **also the one in 0.1.0-rc1**, can miss it: FFmpeg says "ok" for a packet it
+     only queued, and that restarted the two seconds.
+   - The thumbnail is copied before its buffer is given back, not after.
+   - Fixed quality (`rc=2`) reaches the encoder. It used to be 0.
+   - A size limit of 2048 MB works. It used to overflow.
+   - A file whose header cannot be written is removed, not "finished".
+   - Before the capture port is closed, a snapshot still running may finish.
+     Normally that takes no time, at worst a second and a half.
+   - The live stream and the headphones are stopped before the process ends.
+6. **`src/record/record_definitions.h` stays** until the app is ported too.

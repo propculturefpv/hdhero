@@ -8,7 +8,6 @@
 #include "core/dvr.h"
 #include "core/settings.h"
 #include "core/telemetry_srt.h"
-#include "record/rolling.h"
 
 // Only the thread uses these, and it does not run here.
 setting_t g_setting;
@@ -106,9 +105,9 @@ int main(void) {
     srt_update(&w, NULL, 0, "");
     assert(access(b_srt, F_OK));
 
-    // Rolling recording takes the subtitles away with their clip.
-    assert(!rolling_delete_clip(pack, "hdz_0001.ts"));
-    assert(access(a_srt, F_OK));
+    // That loop recording takes them away is tested in rust/recorder/src/clips.rs.
+    assert(!unlink(a_srt));
+    assert(!unlink(a));
     assert(!rmdir(dir));
     puts("telemetry subtitles: text, timing, segments, lost card and cleanup passed");
     return 0;

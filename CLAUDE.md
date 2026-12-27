@@ -15,6 +15,7 @@ Everything runs in containers through one script.
 | `.devcontainer/build.sh test` | host tests (`test/run.sh`) |
 | `.devcontainer/build.sh pages` | opens each page, screenshots in `emu-out/pages/`. Look at `contact.png`. |
 | `.devcontainer/build.sh scenes` | screenshots of the in-flight warnings |
+| `.devcontainer/build.sh recorder` | runs the built recorder on emulated ARM against fake media libraries (`test/recorder`) |
 | `.devcontainer/build.sh package` | inspects the built package: size, execute bits, libraries |
 | `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/` |
 
@@ -25,7 +26,9 @@ Logs are in `tmp/logs/`. `test/framebuffer` needs Linux headers, so
 
 - `src/core/product.h`: product name, version and web page. Change them only there.
 - `src/core`, `src/ui`, `src/driver`: the LVGL app, `HDZGOGGLE`
-- `src/record`: the separate DVR process. `src/core/dvr.c` drives it.
+- `rust/recorder`: the separate DVR process, `record`. `src/core/dvr.c` drives it.
+- `rust/common`: log, trace, ini files and message queues. Same formats as `lib/log` and `lib/minIni`.
+- `rust/aw-sys`: generated bindings to the closed media libraries and FFmpeg. Regenerate with `bindings.sh`, never by hand.
 - `src/rtspLive`: live stream server
 - `src/emulator`, `src/platform`: desktop build only
 - `mkapp/app`: files copied into the app partition. `script/rc.sh` starts everything.
@@ -55,6 +58,8 @@ bytes. The bootloader, kernel and root filesystem are not in the source.
 
 ## Things that bite
 
+- The goggles have musl 1.1.18 with a 32-bit `time_t`. Do not turn on the `libc`
+  crate's newer musl settings.
 - LVGL calls need `lvgl_mutex`. The main loop holds it while pages run, so a
   page callback must not block.
 - An update erases the partition the app and its scripts run from. Update code

@@ -79,9 +79,9 @@ extern uint16_t elrs_osd[HD_VMAX][HD_HMAX];
 // Suppresses the backpack watchdog heartbeat while a UI flow (Bind, WiFi
 // start, version/UID lookup) is driving its own MSP request/response
 // exchange, so the two don't steal each other's response off the single
-// shared response slot. Set to time(NULL) + <expected duration> before such
+// shared response slot. Set to time_s() + <expected duration> before such
 // a flow starts.
-extern volatile time_t g_elrs_msp_busy_until;
+extern volatile uint32_t g_elrs_msp_busy_until;
 
 void elrs_init();
 bool elrs_headtracking_enabled();

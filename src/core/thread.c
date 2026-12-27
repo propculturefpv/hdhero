@@ -37,6 +37,7 @@
 #include "ui/ui_porting.h"
 #include "util/sdcard.h"
 #include "util/system.h"
+#include "util/time.h"
 
 void (*sdcard_ready_cb)() = NULL;
 
@@ -124,7 +125,7 @@ static void detect_sdcard(void) {
 #define SIGNAL_ACCQ_DURATION_THR 10
 static void check_source_signal(int vtmg_change) {
     static uint8_t cnt = 0;
-    static time_t signal_loss_at = 0; // 0 = no pending delayed stop
+    static uint32_t signal_loss_at = 0; // 0 = no pending delayed stop
     uint8_t is_valid;
 
     // HDZero digital
@@ -194,8 +195,8 @@ static void check_source_signal(int vtmg_change) {
                                               ? 0
                                               : g_setting.record.stop_delay_seconds;
                 if (signal_loss_at == 0)
-                    signal_loss_at = time(NULL);
-                if (difftime(time(NULL), signal_loss_at) >= effective_delay) {
+                    signal_loss_at = time_s();
+                if (time_s() - signal_loss_at >= effective_delay) {
                     cnt = 0;
                     signal_loss_at = 0;
                     LOGI("Signal lost");

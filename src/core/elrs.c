@@ -74,6 +74,7 @@ static inline int compat_sem_timedwait(sem_t *sem, const struct timespec *abs_ti
 #include "ui/page_common.h"
 #include "ui/page_scannow.h"
 #include "ui/page_version.h"
+#include "util/time.h"
 
 static mspState_e input_state;
 static uint16_t offset;
@@ -383,7 +384,7 @@ bool esp32_handler_process_byte(uint8_t c) {
 }
 
 void esp32_handler_timeout() {
-    if (record_time != 0 && record_time <= time(NULL)) {
+    if (record_time != 0 && record_time <= time_s()) {
         record_time = 0;
         dvr_cmd(record_state);
     }
@@ -522,7 +523,7 @@ void msp_process_packet() {
                         }
                     // fall thru' if dvr started
                     case DVR_START:
-                        record_time = time(NULL) + delay;
+                        record_time = time_s() + delay;
                     }
                 }
             }
@@ -746,7 +747,7 @@ void elrs_clear_osd() {
 #define ELRS_WATCHDOG_TICK_MS    2000
 #define ELRS_WATCHDOG_MISS_LIMIT 5 // ~10s of silence before recovering
 
-volatile time_t g_elrs_msp_busy_until = 0;
+volatile uint32_t g_elrs_msp_busy_until = 0;
 static uint8_t watchdog_misses = 0;
 static bool watchdog_recovered = false;
 
@@ -759,7 +760,7 @@ static void elrs_watchdog_timer(struct _lv_timer_t *timer) {
         return;
     }
 
-    if (time(NULL) < g_elrs_msp_busy_until)
+    if (time_s() < g_elrs_msp_busy_until)
         return; // a UI flow (Bind, WiFi start, version/UID lookup) owns the response slot right now
 
     if (msp_read_resposne(MSP_GET_BP_VERSION, &size, version)) {

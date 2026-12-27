@@ -58,6 +58,7 @@ SDL_mutex *global_sdl_mutex;
 #include "ui/ui_porting.h"
 #include "ui/ui_statusbar.h"
 #include "util/sdcard.h"
+#include "util/time.h"
 
 int gif_cnt = 0;
 
@@ -335,7 +336,7 @@ int main(int argc, char *argv[]) {
     // caps how long an idle boot-scan screen can hold the backpack off.
     // (The analog path settles well before the floor, so it is unaffected.)
     // A watchdog (elrs_watchdog_start) backstops whatever this gate misses.
-    time_t boot_time = time(NULL);
+    uint32_t boot_time = time_s();
     bool elrs_backpack_started = false;
 
     for (;;) {
@@ -374,7 +375,7 @@ int main(int argc, char *argv[]) {
         pthread_mutex_unlock(&lvgl_mutex);
 
         if (!elrs_backpack_started) {
-            time_t elapsed = time(NULL) - boot_time;
+            uint32_t elapsed = time_s() - boot_time;
             bool settled = !g_boot_autoscan_running && elapsed >= ELRS_ENABLE_MIN_DELAY_SEC;
             if (settled || elapsed >= ELRS_ENABLE_MAX_DELAY_SEC) {
                 elrs_backpack_started = true;

@@ -1,0 +1,5 @@
+# Host tests only. Built for the machine's own CPU, so nothing is emulated.
+FROM ubuntu:22.04
+RUN apt-get update && \
+    apt-get -y install --no-install-recommends gcc g++ libc6-dev make python3 busybox && \
+    rm -rf /var/lib/apt/lists/*

@@ -17,3 +17,7 @@ RUN export DEBIAN_FRONTEND=noninteractive && \
         libavformat-dev libavcodec-dev libavutil-dev libswscale-dev ffmpeg \
         xvfb xdotool imagemagick && \
     rm -rf /var/lib/apt/lists/*
+
+# The goggles run their scripts with BusyBox, so the script tests do too.
+RUN apt-get update && apt-get -y install --no-install-recommends busybox && \
+    rm -rf /var/lib/apt/lists/*

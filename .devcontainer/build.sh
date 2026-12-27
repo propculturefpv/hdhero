@@ -8,6 +8,10 @@
 #   build.sh linux-g2     Goggle 2 build   -> build_emu_linux_g2/HDZGOGGLE  (image: hdzero-dev)
 #   build.sh windows      Windows emulator -> build_win_x64/HDZGOGGLE.exe   (image: hdzero-dev-win, mingw)
 #   build.sh mac          macOS emulator   -> build_xmac/HDZGOGGLE          (image: hdzero-dev-mac, LLVM cross)
+#   build.sh firmware-g2  Goggle 2 firmware -> build_goggle2/out/           (image: hdzero-dev)
+#   build.sh test         host tests                                       (image: hdzero-test)
+#   build.sh pages        open every G2 menu page -> emu-out/pages/        (image: hdzero-dev)
+#   build.sh check        firmware-g2, linux-g2 and test at once, then pages
 #   build.sh all          images + linux + windows + mac
 #
 # Nothing is compiled on the host. The ONLY host-side step is prepare-mac, which
@@ -49,7 +53,7 @@ images() {
 }
 
 linux() {
-    ensure_image hdzero-dev Dockerfile
+    ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
     DRUN hdzero-dev bash -lc '
         cmake -S . -B build_emu_linux -DEMULATOR_BUILD=ON -DHDZ_GOGGLE=ON -DCMAKE_BUILD_TYPE=Debug &&
         make -C build_emu_linux -j"$(nproc)"'
@@ -59,7 +63,7 @@ linux() {
 # every UI metric (conf/ui.h) or page feature, so G2-only layout work needs its
 # own build. Separate build dir; the G1 build above is untouched.
 linux_g2() {
-    ensure_image hdzero-dev Dockerfile
+    ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
     DRUN hdzero-dev bash -lc '
         cmake -S . -B build_emu_linux_g2 -DEMULATOR_BUILD=ON -DHDZ_GOGGLE2=ON -DCMAKE_BUILD_TYPE=Debug &&
         make -C build_emu_linux_g2 -j"$(nproc)"'
@@ -84,13 +88,83 @@ mac() {
     echo ">> built build_xmac/HDZGOGGLE (arm64 Mach-O) — run natively with: BUILD_DIR=build_xmac ./run-native.sh"
 }
 
+TOOLCHAIN=armv7-eabihf--musl--stable-2018.02-2
+TOOLCHAIN_SHA256=fcf96bf164c103285cb2cbe4fa25f708e8adb2cf39b576717c4d42955a744060
+
+# The toolchain has files whose names differ only in case, so it cannot be
+# unpacked on a normal macOS disk. Keep it in a Docker volume instead.
+toolchain() {
+    ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
+    docker run --rm -v hdhero-toolchain:/toolchain hdzero-dev bash -c '
+        set -e
+        [ ! -e /toolchain/.ready ] || exit 0
+        wget -qO /tmp/t.tar.bz2 "https://toolchains.bootlin.com/downloads/releases/toolchains/armv7-eabihf/tarballs/$0.tar.bz2"
+        echo "$1  /tmp/t.tar.bz2" | sha256sum -c
+        tar xjf /tmp/t.tar.bz2 --strip-components=1 -C /toolchain
+        touch /toolchain/.ready' "$TOOLCHAIN" "$TOOLCHAIN_SHA256"
+}
+
+# The source is always at /src, because its path ends up in the binaries.
+firmware_g2() {
+    toolchain
+    DRUN -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash -lc '
+        git config --global --add safe.directory /src &&
+        cmake -S . -B build_goggle2 -DHDZ_GOGGLE2=ON -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=toolchain/share/buildroot/toolchainfile.cmake &&
+        make -C build_goggle2 -j"$(nproc)"'
+}
+
+run_tests() {
+    ensure_image hdzero-test Dockerfile.test > /dev/null 2>&1
+    DRUN hdzero-test ./test/run.sh
+}
+
+pages() {
+    ensure_image hdzero-dev Dockerfile > /dev/null 2>&1
+    DRUN hdzero-dev python3 test/emulator/walk_pages.py build_emu_linux_g2/HDZGOGGLE emu-out/pages
+}
+
+# Run the independent steps side by side, one log each, and report them all.
+check() {
+    local logs="$REPO_ROOT/tmp/logs" failed=0 step pids=()
+    local steps=(firmware_g2 linux_g2 run_tests)
+    mkdir -p "$logs"
+    toolchain > "$logs/toolchain.log" 2>&1
+    for step in "${steps[@]}"; do
+        "$step" > "$logs/$step.log" 2>&1 &
+        pids+=($!)
+    done
+    for i in "${!steps[@]}"; do
+        if wait "${pids[$i]}"; then
+            echo "${steps[$i]}: PASS"
+        else
+            echo "${steps[$i]}: FAIL, see tmp/logs/${steps[$i]}.log"
+            tail -n 30 "$logs/${steps[$i]}.log"
+            failed=1
+        fi
+    done
+    [ "$failed" = 0 ] || return 1
+    local size
+    size=$(wc -c < "$REPO_ROOT/build_goggle2/mkapp/ota_app/app.fex")
+    echo "app partition: $size of 8388608 bytes, $((8388608 - size)) free"
+    if [ "${SKIP_PAGES:-0}" = 0 ]; then
+        pages > "$logs/pages.log" 2>&1 || failed=1
+        grep -vE ': PASS$|WARNING' "$logs/pages.log"
+    fi
+    return $failed
+}
+
 case "${1:-all}" in
     prepare-mac) prepare_mac ;;
     images)      images ;;
     linux)       linux ;;
     linux-g2)    linux_g2 ;;
+    firmware-g2) firmware_g2 ;;
+    test)        run_tests ;;
+    pages)       pages ;;
+    check)       check ;;
     windows)     windows ;;
     mac)         mac ;;
     all)         images; linux; windows; mac ;;
-    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|windows|mac|all}"; exit 2 ;;
+    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|check|windows|mac|all}"; exit 2 ;;
 esac

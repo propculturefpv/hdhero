@@ -956,7 +956,7 @@ void version_update_title() {
 // This thread calls process_bar_update()/lv_timer_handler() below without
 // holding lvgl_mutex, unlike every other background thread touching LVGL
 // (see rust/app/src/osd.rs). That's currently safe only because flash_goggle()/flash_vtx()
-// run synchronously from the main loop's on_click dispatch (ui_main_menu.c)
+// run synchronously from the main loop's on_click dispatch (ui/menu.rs)
 // while the main loop holds lvgl_mutex for the whole update - which also blocks out
 // every other, correctly-locking background thread for that same window, so
 // nothing else can race this thread's unlocked calls. If the update flow is

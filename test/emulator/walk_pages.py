@@ -32,10 +32,11 @@ HIGHLIGHT_ONLY = {"sleep"}
 
 
 def page_names():
-    """Menu order, taken from main_menu_init() so new pages are included."""
-    source = (ROOT / "src/ui/ui_main_menu.c").read_text()
-    body = source[source.index("void main_menu_init(void)"):]
-    return re.findall(r"page_packs_count\+\+\] = &pp_(\w+);", body)
+    """In the order of the menu, and taken from there so new pages are included."""
+    source = (ROOT / "rust/app/src/ui/menu.rs").read_text()
+    body = source[source.index("\nfn pages()"):]
+    names = re.findall(r"Source::(?:C\(&pp_(\w+)|Rust\(&(\w+)::PAGE)\)", body[:body.index("\n}\n")])
+    return [c or rust for c, rust in names]
 
 
 class Emulator:

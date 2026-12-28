@@ -130,9 +130,13 @@ unsafe fn owned(text: *const c_char) -> String {
 
 /// Like "A1".
 pub fn analog_channel() -> String {
-    let channel = setting!(source.analog_channel);
+    channel_name(false, false, setting!(source.analog_channel))
+}
+
+/// Channels count from 1.
+pub fn channel_name(is_hdzero: bool, is_low_band: bool, channel: u8) -> String {
     // SAFETY: LVGL's mutex is held, which also protects the buffer.
-    unsafe { owned(ffi::channel2str(0, 0, channel)) }
+    unsafe { owned(ffi::channel2str(is_hdzero.into(), is_low_band.into(), channel)) }
 }
 
 /// Also what the channel can be used for, like "R1/Dual".

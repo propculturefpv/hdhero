@@ -100,6 +100,8 @@ calls! {
 
     /// `LV_FLEX_FLOW_*`
     set_flex_flow(flow: u32) => lv_obj_set_flex_flow(flow as _);
+    /// `LV_FLEX_ALIGN_*`, along the flow, across it, and of several rows.
+    set_flex_align(along: u32, across: u32, rows: u32) => lv_obj_set_flex_align(along as _, across as _, rows as _);
 
     /// Of a text field.
     set_one_line(on: bool) => lv_textarea_set_one_line(on);
@@ -141,6 +143,15 @@ impl Object {
 
     pub fn button(self) -> Self {
         unsafe { Self(ffi::lv_btn_create(self.0)) }
+    }
+
+    /// Rows with one text each, see `list_entry`.
+    pub fn list(self) -> Self {
+        unsafe { Self(ffi::lv_list_create(self.0)) }
+    }
+
+    pub fn list_entry(self, text: impl Text) -> Self {
+        text.with(|text| unsafe { Self(ffi::lv_list_add_btn(self.0, std::ptr::null(), text)) })
     }
 
     pub fn slider(self) -> Self {

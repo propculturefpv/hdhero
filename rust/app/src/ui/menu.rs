@@ -10,7 +10,7 @@ use super::widgets::Rows;
 use super::{analog_rssi, spectrum};
 use super::{
     audio, clock, elrs, fans, focus_chart, head_tracker, image_settings, input, keyboard, look, osd, playback, power,
-    record, sleep, source, startup_scan, storage, style, version,
+    record, scan_now, sleep, source, startup_scan, storage, style, version,
 };
 use crate::ffi::{self, page_pack_t, progress_bar_t};
 use crate::language::tr;
@@ -29,6 +29,8 @@ pub struct Page {
     pub create: fn(menu: Object) -> Object,
     pub enter: fn(),
     pub leave: fn(),
+    /// The menu is shown again, with this page.
+    pub reopened: fn(),
     /// About every 5 ms, also while the page is not shown.
     pub update: fn(milliseconds: u32),
     /// The dial was turned, `DIAL_KEY_UP` or `DIAL_KEY_DOWN`. Another row is
@@ -59,6 +61,7 @@ impl Page {
             create,
             enter: || (),
             leave: || (),
+            reopened: || (),
             update: |_| (),
             turn: |_| (),
             click: |_| (),
@@ -214,7 +217,6 @@ static PROGRESS: Shared<progress_bar_t> =
 extern "C" {
     static img_arrow: ffi::lv_img_dsc_t;
 
-    static pp_scannow: Shared<page_pack_t>;
     static pp_wifi: Shared<page_pack_t>;
 }
 
@@ -225,7 +227,7 @@ fn pages() -> Vec<Source> {
     // SAFETY: they are as large as declared.
     unsafe {
         let mut pages = vec![
-            Source::C(&pp_scannow),
+            Source::Rust(&scan_now::PAGE),
             Source::Rust(&source::PAGE),
             Source::Rust(&image_settings::PAGE),
             Source::Rust(&osd::PAGE),
@@ -447,9 +449,8 @@ extern "C" fn main_menu_show(is_shown: bool) {
     if is_shown {
         if let Some(entry) = menu.entry() {
             info!("menu_reinit");
-            // SAFETY: the caller has LVGL's mutex.
-            if entry.source.name() == "Scan Now" {
-                unsafe { ffi::scan_reinit() };
+            if let Source::Rust(page) = entry.source {
+                (page.reopened)();
             }
             menu.mark(entry, false);
             entry.unmark_rows();

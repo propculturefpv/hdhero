@@ -29,6 +29,7 @@ mod osd_positions;
 mod playback;
 mod power;
 mod record;
+mod scan_now;
 mod sleep;
 mod source;
 #[cfg(not(feature = "goggle"))]

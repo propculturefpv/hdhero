@@ -1,7 +1,8 @@
 name: Build Emulator
 
-# Builds the SDL emulator for all three desktop targets. On every push / PR the
-# three build jobs run as a regression gate (with a headless Linux screenshot).
+# Builds the SDL emulator for Linux and macOS (Windows is off for now). On every
+# push / PR the build jobs run as a regression gate (with a headless Linux
+# screenshot).
 # A GitHub Release with downloadable binaries is produced ONLY when a semver tag
 # (v*) is pushed -- ordinary pushes never release.
 #
@@ -70,8 +71,11 @@ jobs:
             dist/hdzero-emulator-linux-x86_64
             emu-out/menu.png
 
+  # Off: the Rust part of the app does not build for Windows yet. When it does,
+  # remove the "if" and add windows to what the release job needs.
   windows:
     name: Windows
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -126,7 +130,7 @@ jobs:
 
   release:
     name: Release
-    needs: [linux, windows, macos]
+    needs: [linux, macos]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:

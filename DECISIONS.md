@@ -240,3 +240,7 @@ Newest last. Each can be reversed on its own.
 30. **A clip that cannot be opened is in the log.** `host-tested`.
 31. **The old grid of 12 channels is gone from Scan Now.** It was always hidden.
     Its pictures were still in the app, about 215 KB of the package.
+32. **Nix takes Rust from the official release**, version and hashes pinned in
+    `nix/rust.nix`. The nixpkgs in `flake.lock` is older than Rust 1.100.1, and
+    its Rust cannot build for the goggles' processor without building the
+    compiler too. `flake.lock` stays as it is.

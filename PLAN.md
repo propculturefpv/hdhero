@@ -75,4 +75,4 @@ builds. The closed libraries, FFmpeg and LVGL stay C behind bindings.
   - [x] `src/ui`: the menu with its 21 pages. `host-tested`, `emulator-tested`, `needs-hardware`
   - Stays C, because it is not ours: LVGL, FFmpeg, the closed libraries,
     `lib/esp-loader`, `lib/minIni`, and Bosch's driver in `src/bmi270`
-- [ ] Nix build: it has no Rust yet, so `nix/app.nix` cannot build this branch
+- [x] Nix build: firmware for all three products, and the host tests. `host-tested`, `needs-hardware`

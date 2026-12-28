@@ -7,7 +7,9 @@
   stdenv,
 
   # defined by this project
+  cargo-config,
   hdzero-goggle-src,
+  rust,
   toolchain,
 
   # one of: goggle, goggle2, boxpro
@@ -41,8 +43,11 @@ stdenv.mkDerivation {
     cmake
     mtdutils
     rsync
+    rust
   ];
   buildPhase = ''
+    export CARGO_HOME=$(mktemp -d)
+    cp ${cargo-config} $CARGO_HOME/config.toml
     mkdir build_${target}
     cmake . -DHDZ_${toUpper target}=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=${toolchain}/share/buildroot/toolchainfile.cmake -Bbuild_${target}
     cd build_${target}

@@ -25,8 +25,11 @@
     # the app including the jffs2 image with service binaries
     mkApp = target: pkgs.callPackage ./nix/app.nix {
       inherit hdzero-goggle-src target;
-      inherit (self.packages.${system}) toolchain;
+      inherit cargo-config;
+      inherit (self.packages.${system}) rust toolchain;
     };
+
+    cargo-config = pkgs.callPackage ./nix/cargo-config.nix {};
   in
   {
     # Packages that can be built via `nix build .#<name>`
@@ -40,17 +43,23 @@
 
       # patched toolchain to make compatible with nix build sandbox
       toolchain = pkgs.callPackage ./nix/toolchain.nix {};
+
+      # the Rust version that the project is pinned to
+      rust = pkgs.callPackage ./nix/rust.nix {};
     };
 
     # `nix flake check` builds every target and runs the host unit tests
     checks.${system} = {
       inherit (self.packages.${system}) goggle-app goggle2-app boxpro-app;
-      unit-tests = pkgs.callPackage ./nix/tests.nix { inherit hdzero-goggle-src; };
+      unit-tests = pkgs.callPackage ./nix/tests.nix {
+        inherit cargo-config hdzero-goggle-src;
+        inherit (self.packages.${system}) rust;
+      };
     };
 
     # a dev environment which can be entered via `nix develop .`
     devShells.${system}.default = pkgs.callPackage ./nix/devShell.nix {
-      inherit (self.packages.${system}) toolchain;
+      inherit (self.packages.${system}) rust toolchain;
     };
   };
 }

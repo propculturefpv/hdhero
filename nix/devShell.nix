@@ -7,6 +7,7 @@
   rsync,
 
   # defined by this project
+  rust,
   toolchain,
 }:
 mkShell {
@@ -16,6 +17,7 @@ mkShell {
     sdl2-compat.dev
     mtdutils
     rsync
+    rust
   ];
   CMAKE_TOOLCHAIN_FILE = "${toolchain}/share/buildroot/toolchainfile.cmake";
 }

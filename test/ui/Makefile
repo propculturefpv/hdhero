@@ -28,7 +28,7 @@ $(PRODUCTS): $(OUT)/lvgl.a
 	    $(call RUST_APP_FOR,$@) $(OUT)/lvgl.a -lm -ldl -o $(OUT)/ui_$@
 	./run.sh $(OUT)/ui_$@ $(STORIES) > $(OUT)/$@.txt
 	gzip -dc expected/$@.txt.gz | cmp - $(OUT)/$@.txt
-	@echo "$@: the menu is as in C"
+	@echo "$@: the menu is as recorded"
 
 clean:
 	rm -rf build

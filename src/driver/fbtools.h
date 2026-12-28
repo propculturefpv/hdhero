@@ -12,7 +12,7 @@ extern "C" {
 #include <stdio.h>
 
 // Goggle-only: the Linux framebuffer. Emulator builds render via SDL and never
-// include this header (guarded in ui_porting.c), so there is no non-Linux variant.
+// include this header (guarded in ui/display.rs), so there is no non-Linux variant.
 #include <linux/fb.h>
 typedef struct fbdev {
     int fb;

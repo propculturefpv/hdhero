@@ -214,3 +214,29 @@ Newest last. Each can be reversed on its own.
     notice could come back after it was closed. On the BoxPro, going back from
     the Fans page left the top fan marked. `emulator-tested`, `needs-hardware`.
     rc1 still has them.
+26. **A hidden update dialog can no longer start an update.** Holding the dial
+    closed the dialog of the Firmware page only on the screen. Back on the page,
+    one turn and a click then started to flash the goggles or the video
+    transmitter, with nothing on the screen that said so. `test/ui` shows it.
+    `emulator-tested`, `needs-hardware`. rc1 still has the fault.
+27. **The ESP32 update says how it went.** The result was never on the screen.
+    Without files on the card the chip was reset and the update counted as good.
+    One `.zip` on the card also made the page unzip a chosen `.bin`.
+    `emulator-tested`, `needs-hardware`. rc1 still has these faults.
+28. **A goggle package as `.zip` still cannot be installed from the page.** The
+    script gets a path that does not exist after unzipping. It then refuses, and
+    nothing is changed. Unzip the package on a computer.
+29. **Six faults of the WiFi page are fixed.** `test/ui` shows the first five.
+    `host-tested`, `needs-hardware`. rc1 still has them.
+    - The DNS server for a fixed address was never used: two file names were wrong.
+    - The page showed the gateway where the DNS server belongs.
+    - Leaving without "Apply Settings" kept the addresses, DHCP, the channel and
+      SSH as typed. Applying anything later saved them too.
+    - "Invalid Format" also showed on the other two parts of the page.
+    - A second click while the settings were being applied did it twice.
+    - Every goggle had the DHCP client ID `067342ACC43FF5`, so two in one network
+      could get the same address. Each has its own now. One that was saved before
+      is replaced.
+30. **A clip that cannot be opened is in the log.** `host-tested`.
+31. **The old grid of 12 channels is gone from Scan Now.** It was always hidden.
+    Its pictures were still in the app, about 215 KB of the package.

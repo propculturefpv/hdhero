@@ -21,7 +21,7 @@ pub static global_sdl_mutex: crate::shared::Shared<*mut std::ffi::c_void> =
 /// The scan at the start still has the menu.
 static SCANNING: AtomicBool = AtomicBool::new(false);
 
-const ACCENT: ffi::lv_color_t = rgb(0xff, 0xb0, 0); // THEME_ACCENT in conf/ui.h
+const ACCENT: ffi::lv_color_t = rgb(0xff, 0xb0, 0); // As in `ui/look.rs`
 
 /// How long to wait before the backpack is turned on, in seconds. Turning it on
 /// while the goggles are still busy starting makes the ESP32 hang.

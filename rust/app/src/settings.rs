@@ -181,7 +181,7 @@ static g_setting_defaults: setting_t = setting_t {
         ],
     },
     clock: setting_clock_t { year: 2023, month: 3, day: 28, hour: 12, min: 30, sec: 30, format: 0 },
-    // The numbers are those of the lists in page_input.c.
+    // The numbers are those of the lists in `ui/input.rs`.
     inputs: setting_inputs_t {
         roller: 0,
         left_click: 0,

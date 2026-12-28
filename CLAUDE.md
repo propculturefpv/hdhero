@@ -21,20 +21,20 @@ Everything runs in containers through one script.
 | `.devcontainer/build.sh package` | inspects the built package: size, execute bits, libraries |
 | `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/` |
 
-Logs are in `tmp/logs/`. `test/framebuffer` needs Linux headers, so
-`test/run.sh` does not pass directly on macOS.
+Logs are in `tmp/logs/`. `test/run.sh` needs Linux: use `build.sh test` on macOS.
 
 ## Layout
 
 - `src/core/product.h`: product name, version and web page. Change them only there.
-- `src/core`, `src/ui`, `src/driver`: the LVGL app, `HDZGOGGLE`
-- `rust/app`: the part of the app that is Rust already, linked into it as a library. The C headers under `src` declare what it offers.
+- `rust/app`: the LVGL app, `HDZGOGGLE`. A library that CMake links with the C code that is not ours.
+- `src`: C headers for what `rust/app` offers, used by the tests in C. Fonts, pictures, and Bosch's driver in `src/bmi270`.
+- `rust/app/src/ui`: the menu, one file for each page. `test/ui` compares all it draws and does with a recording.
 - `rust/app/src/ffi.rs`: generated from our own C headers. After changing a header, run `rust/app/bindings.sh`.
 - `utilities/splash`: the logo of the startup screen. After a change, run `render.sh`.
 - `rust/recorder`: the separate DVR process, `record`. `rust/app/src/dvr.rs` drives it.
 - `rust/common`: log, trace, ini files, message queues and the shared memory between recorder and live stream. Same formats as `lib/log` and `lib/minIni`.
 - `rust/aw-sys`: generated bindings to the closed media libraries and FFmpeg. Regenerate with `bindings.sh`, never by hand.
-- `rust/live`: live stream server, `rtspLive`. The Wi-Fi scripts in `src/ui/page_wifi.c` start it.
+- `rust/live`: live stream server, `rtspLive`. The Wi-Fi scripts that `rust/app/src/ui/wifi.rs` writes start it.
 - `rust/app/src/emulator`, `src/platform`: desktop build only
 - `mkapp/app`: files copied into the app partition. `script/rc.sh` starts everything.
 - `mkapp/hal`: RX and VA firmware, closed binaries

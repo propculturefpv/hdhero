@@ -105,7 +105,6 @@ typedef struct {
     bool visible;
     int which;
     int count;
-    bool zipped;
     bool ready;
 } fw_select_t;
 
@@ -175,17 +174,27 @@ static esp_loader_error_t flash_esp32_file(char *path, uint32_t offset) {
     rewind(image);
 
     uint8_t buffer[4096];
-    RETURN_ON_ERROR("start", esp_loader_flash_start(offset, size, sizeof(buffer)));
     uint32_t read, current = 0;
-    while ((read = fread(buffer, 1, sizeof(buffer), image))) {
-        RETURN_ON_ERROR("write", esp_loader_flash_write(buffer, read));
+    esp_loader_error_t ret = esp_loader_flash_start(offset, size, sizeof(buffer));
+    while (ret == ESP_LOADER_SUCCESS && (read = fread(buffer, 1, sizeof(buffer), image))) {
+        ret = esp_loader_flash_write(buffer, read);
+        if (ret != ESP_LOADER_SUCCESS)
+            break;
         current += read;
         int percent = (current * 100) / size;
         lv_bar_set_value(bar_esp, percent, LV_ANIM_OFF);
         lv_timer_handler();
         LOGD("%d %d %d", current, size, percent);
     }
+    fclose(image);
+    RETURN_ON_ERROR("file", ret);
     return ESP_LOADER_SUCCESS;
+}
+
+// Whether the card has any of the files that flash_esp32() writes.
+static bool has_esp32_files(void) {
+    return fs_file_exists("/mnt/extsd/ELRS/bootloader.bin") || fs_file_exists("/mnt/extsd/ELRS/partitions.bin") ||
+           fs_file_exists("/mnt/extsd/ELRS/boot_app0.bin") || fs_file_exists("/mnt/extsd/ELRS/firmware.bin");
 }
 
 static esp_loader_error_t flash_esp32() {
@@ -229,7 +238,9 @@ static bool flash_elrs() {
 
 static update_result_t flash_hdzero(const char *dst_path, const char *dst_file,
                                     const char *src_path, const char *src_file,
-                                    const char *update_script, bool is_zipped) {
+                                    const char *update_script) {
+    // Of the chosen file: others on the card can be of the other kind.
+    const bool is_zipped = strstr(src_file, ".zip");
     char command[1024];
     char src[512];
     char dst[512];
@@ -274,8 +285,7 @@ static void flash_vtx() {
                        "HDZERO_TX.bin",
                        fw_select_vtx.path,
                        fw_select_vtx.files[fw_select_vtx.which],
-                       "/mnt/app/script/update_vtx.sh",
-                       fw_select_vtx.zipped);
+                       "/mnt/app/script/update_vtx.sh");
     is_need_update_progress = false;
 
     if (ret == UPDATE_DONE) {
@@ -335,8 +345,7 @@ static void flash_goggle() {
                        fw_select_goggle.files[fw_select_goggle.which],
                        fw_select_goggle.path,
                        fw_select_goggle.files[fw_select_goggle.which],
-                       shell_path,
-                       fw_select_goggle.zipped);
+                       shell_path);
     is_need_update_progress = false;
     update_incomplete = update_still_incomplete(update_incomplete, ret);
 
@@ -404,7 +413,6 @@ static void page_version_fw_select_reset(fw_select_t *fw_select) {
         fw_select->ready = false;
         fw_select->files = NULL;
         fw_select->count = 0;
-        fw_select->zipped = false;
         fw_select->alt_title = NULL;
     }
 }
@@ -443,9 +451,6 @@ static int page_version_get_latest_fw_files(fw_select_t *fw_select, const char *
                             fw_select->files = realloc(fw_select->files, sizeof(char *) * (fw_select->count + 1));
                         }
                         fw_select->files[fw_select->count++] = strdup(entry->d_name);
-                        if (strstr(entry->d_name, ".zip")) {
-                            fw_select->zipped = true;
-                        }
                     }
                 }
             }
@@ -881,6 +886,9 @@ static void page_version_on_click(uint8_t key, int sel) {
             snprintf(buf, sizeof(buf), "%s %s", _lang("Goggle"), _lang("Firmware"));
             page_version_fw_select_show(buf, &fw_select_goggle);
         }
+    } else if (sel == ROW_UPDATE_ESP32 && !has_esp32_files()) {
+        snprintf(buf, sizeof(buf), "#FFFF00 %s.#", _lang("No firmware found"));
+        lv_label_set_text(btn_esp, buf);
     } else if (sel == ROW_UPDATE_ESP32) {
         lv_obj_clear_flag(bar_esp, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(label_esp, LV_OBJ_FLAG_HIDDEN);
@@ -890,6 +898,7 @@ static void page_version_on_click(uint8_t key, int sel) {
         esp_loader_error_t ret = flash_elrs();
         lv_obj_add_flag(bar_esp, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(label_esp, LV_OBJ_FLAG_HIDDEN);
+        page_version_enter(); // Asks for the version. It resets the texts, so the result comes after it.
         if (ret == ESP_LOADER_SUCCESS) {
             snprintf(buf, sizeof(buf), "#00FF00 %s#", _lang("SUCCESS"));
             lv_label_set_text(btn_esp, buf);
@@ -897,7 +906,6 @@ static void page_version_on_click(uint8_t key, int sel) {
             snprintf(buf, sizeof(buf), "#FF0000 %s#", _lang("FAILED"));
             lv_label_set_text(btn_esp, buf);
         }
-        page_version_enter();
     }
 }
 

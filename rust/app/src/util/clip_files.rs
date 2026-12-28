@@ -25,14 +25,14 @@ fn files(dir: &Path, name: &OsStr) -> io::Result<Vec<(OsString, OsString)>> {
 }
 
 /// False if any file could not be removed.
-fn delete(dir: &Path, name: &OsStr) -> bool {
+pub fn delete(dir: &Path, name: &OsStr) -> bool {
     let Ok(files) = files(dir, name) else { return false };
     files.iter().fold(true, |ok, (file, _)| fs::remove_file(dir.join(file)).is_ok() && ok)
 }
 
 /// Replaces nothing: a file whose new name is taken stays as it is, and the
 /// answer is false.
-fn rename(dir: &Path, name: &OsStr, new_name: &OsStr) -> bool {
+pub fn rename(dir: &Path, name: &OsStr, new_name: &OsStr) -> bool {
     let Ok(files) = files(dir, name) else { return false };
     files.iter().fold(true, |ok, (file, rest)| {
         let mut to = new_name.to_owned();

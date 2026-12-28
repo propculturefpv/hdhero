@@ -79,6 +79,8 @@ calls! {
     set_text_color_of(color: ffi::lv_color_t, part: Part) => lv_obj_set_style_text_color(color, part);
     set_background_of(color: ffi::lv_color_t, part: Part) => lv_obj_set_style_bg_color(color, part);
     set_background_opacity_of(opacity: u32, part: Part) => lv_obj_set_style_bg_opa(opacity as _, part);
+    /// Of the whole object, 255 is solid.
+    set_opacity(opacity: u32) => lv_obj_set_style_opa(opacity as _, MAIN);
     set_border_width(width: i32) => lv_obj_set_style_border_width(width as _, MAIN);
     set_border_color(color: ffi::lv_color_t) => lv_obj_set_style_border_color(color, MAIN);
     /// `LV_BORDER_SIDE_*`
@@ -98,6 +100,9 @@ calls! {
 
     /// `LV_FLEX_FLOW_*`
     set_flex_flow(flow: u32) => lv_obj_set_flex_flow(flow as _);
+
+    /// Of a text field.
+    set_one_line(on: bool) => lv_textarea_set_one_line(on);
 
     set_image_zoom(zoom: u32) => lv_img_set_zoom(zoom as _);
     /// Gives a picture another color, as far as it is not transparent.
@@ -140,6 +145,21 @@ impl Object {
 
     pub fn slider(self) -> Self {
         unsafe { Self(ffi::lv_slider_create(self.0)) }
+    }
+
+    pub fn keyboard(self) -> Self {
+        unsafe { Self(ffi::lv_keyboard_create(self.0)) }
+    }
+
+    /// Where a keyboard writes to.
+    pub fn text_field(self) -> Self {
+        unsafe { Self(ffi::lv_textarea_create(self.0)) }
+    }
+
+    pub fn set_field_text(self, text: impl Text) {
+        if self.exists() {
+            text.with(|text| unsafe { ffi::lv_textarea_set_text(self.0, text) });
+        }
     }
 
     pub fn dropdown(self) -> Self {
@@ -197,6 +217,10 @@ impl Object {
         if self.exists() {
             unsafe { ffi::lv_obj_set_scrollbar_mode(self.0, ffi::LV_SCROLLBAR_MODE_OFF as _) };
         }
+    }
+
+    pub fn width(self) -> i32 {
+        unsafe { ffi::lv_obj_get_width(self.0) }.into()
     }
 
     pub fn is_shown(self) -> bool {

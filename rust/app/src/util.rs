@@ -1,6 +1,6 @@
 //! Small helpers. The C side sees them through the headers in `src/util`.
 
-mod clip_files;
+pub mod clip_files;
 mod filesystem;
 pub mod math;
 mod quote;

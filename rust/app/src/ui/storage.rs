@@ -274,7 +274,7 @@ fn format_card() -> &'static str {
     IS_FORMATTING.store(true, Relaxed);
     let message = run_script("formatsd", "mkfs", |result| {
         unsafe {
-            ffi::clear_videofile_cnt();
+            super::playback::forget_clips();
             ffi::sdcard_update_free_size();
         }
         match result {

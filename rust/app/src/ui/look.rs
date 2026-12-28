@@ -82,6 +82,7 @@ pub fn note_font() -> Font {
 /// What we draw on, a little larger than the display so that `orbit` can shift it.
 pub const SCREEN: (i32, i32) = size((1928, 1088), (1288, 728));
 /// The menu ends as far from the right edge as it starts from the left one.
+pub const STATUS_BAR_HEIGHT: i32 = number(96, 48);
 pub const MENU_POSITION: (i32, i32) = size((250, 96), (150, 48));
 pub const MENU_LIST: (i32, i32) = size((250, 975), (240, 672));
 pub const MENU_PROGRESS_BAR: (i32, i32) = size((320, 20), (210, 12));

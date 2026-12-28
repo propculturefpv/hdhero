@@ -106,7 +106,7 @@ endif()
 # These GLOBs are resolved at configure time, so a build tree configured
 # before a source file was added will not see it (undefined references at
 # link). Touching this file forces existing trees to re-run cmake on the
-# next make. (Last touched for: emulator in Rust)
+# next make. (Last touched for: menu in Rust)
 file(GLOB SRC_FILES_CORE   "src/core/*.c" "src/core/*.h")
 file(GLOB SRC_FILES_DRIVER "src/driver/*.c" "src/driver/*.h")
 file(GLOB SRC_FILES_FONTS  "src/fonts/*.c" "src/fonts/*.h")
@@ -198,7 +198,7 @@ add_custom_target(rust-app
 )
 add_dependencies(${PROJECT_NAME} rust-app)
 set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS ${RUST_OUT}/libhdhero_app.a)
-target_link_libraries(${PROJECT_NAME} PRIVATE ${RUST_OUT}/libhdhero_app.a)
+target_link_libraries(${PROJECT_NAME} PRIVATE ${RUST_OUT}/libhdhero_app.a m)
 if(NOT EMULATOR_BUILD)
 	# Rust's standard library comes with debug information, which does not fit.
 	target_link_libraries(${PROJECT_NAME} PRIVATE -Wl,--strip-debug)

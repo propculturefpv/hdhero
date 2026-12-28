@@ -121,11 +121,11 @@ pub fn at_frequency(mhz: u16) -> Option<&'static scan_freq_entry_t> {
     scan_freq_table.iter().find(|entry| entry.freq_mhz == mhz)
 }
 
-fn with_hdzero(band: i8, channel: i8) -> Option<&'static scan_freq_entry_t> {
+pub fn with_hdzero(band: i8, channel: i8) -> Option<&'static scan_freq_entry_t> {
     scan_freq_table.iter().find(|entry| entry.hdz_band == band && entry.hdz_channel == channel)
 }
 
-fn with_analog(channel: i8) -> Option<&'static scan_freq_entry_t> {
+pub fn with_analog(channel: i8) -> Option<&'static scan_freq_entry_t> {
     scan_freq_table.iter().find(|entry| entry.analog_channel == channel)
 }
 

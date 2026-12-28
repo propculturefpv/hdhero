@@ -176,7 +176,7 @@ impl Object {
         unsafe { Self(ffi::lv_bar_create(self.0)) }
     }
 
-    fn exists(self) -> bool {
+    pub fn exists(self) -> bool {
         !self.0.is_null()
     }
 

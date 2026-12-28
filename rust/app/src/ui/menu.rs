@@ -9,8 +9,8 @@ use super::widgets::Rows;
 #[cfg(not(feature = "goggle"))]
 use super::{analog_rssi, spectrum};
 use super::{
-    audio, clock, elrs, fans, focus_chart, head_tracker, image_settings, input, look, osd, power, record, sleep,
-    startup_scan, storage, style,
+    audio, clock, elrs, fans, focus_chart, head_tracker, image_settings, input, keyboard, look, osd, playback, power,
+    record, sleep, source, startup_scan, storage, style,
 };
 use crate::ffi::{self, page_pack_t, progress_bar_t};
 use crate::language::tr;
@@ -215,9 +215,7 @@ extern "C" {
     static img_arrow: ffi::lv_img_dsc_t;
 
     static pp_scannow: Shared<page_pack_t>;
-    static pp_source: Shared<page_pack_t>;
     static pp_wifi: Shared<page_pack_t>;
-    static pp_playback: Shared<page_pack_t>;
     static pp_version: Shared<page_pack_t>;
 }
 
@@ -229,7 +227,7 @@ fn pages() -> Vec<Source> {
     unsafe {
         let mut pages = vec![
             Source::C(&pp_scannow),
-            Source::C(&pp_source),
+            Source::Rust(&source::PAGE),
             Source::Rust(&image_settings::PAGE),
             Source::Rust(&osd::PAGE),
             Source::Rust(&power::PAGE),
@@ -243,7 +241,7 @@ fn pages() -> Vec<Source> {
         }
         pages.extend([
             Source::Rust(&head_tracker::PAGE),
-            Source::C(&pp_playback),
+            Source::Rust(&playback::PAGE),
             Source::Rust(&storage::PAGE),
             Source::C(&pp_version),
             Source::Rust(&focus_chart::PAGE),
@@ -413,8 +411,7 @@ extern "C" fn main_menu_init() {
         progress.start = 0;
         progress.val = 0;
     });
-    // SAFETY: the caller has LVGL to itself.
-    unsafe { ffi::keyboard_init() };
+    keyboard::create();
 }
 
 /// The main loop calls it all the time.

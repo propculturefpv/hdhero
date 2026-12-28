@@ -7,6 +7,7 @@
 mod analog_rssi;
 mod app;
 mod audio;
+mod clip_player;
 mod clock;
 mod elrs;
 mod exports;
@@ -15,18 +16,22 @@ mod focus_chart;
 mod head_tracker;
 pub mod image_settings;
 mod input;
+mod keyboard;
 #[allow(dead_code)] // Until the last page is Rust.
 pub mod look;
 #[allow(dead_code)] // As above.
 pub mod menu;
 mod notice;
 pub mod osd;
+mod playback;
 mod power;
 mod record;
 mod sleep;
+mod source;
 #[cfg(not(feature = "goggle"))]
 mod spectrum;
 mod startup_scan;
+mod status_bar;
 mod storage;
 pub mod style;
 #[allow(dead_code)] // As above.

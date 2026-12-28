@@ -214,7 +214,7 @@ int log_printf(const char *file, const char *func, int line, const int level, co
 void log_line(const char *file, const char *func, int line, int level, const char *text) {}
 
 static struct {
-    bool card, card_mounted, card_full, card_dirty, clock_battery, low, alert, defers, no_media, sound_fails, backpack, bad_loader;
+    bool card, card_mounted, card_full, card_dirty, clock_battery, low, alert, defers, no_media, sound_fails, backpack, bad_loader, quiet;
     int free, voltage, warning, hz, fail, version;
     uint32_t signals;
 } world;
@@ -377,7 +377,7 @@ bool scan_probe_hdzero(uint8_t band, uint8_t channel, uint8_t *gain, bool *valid
     CALL("probe hdzero %d %d", band, channel);
     take(100);
     *gain = answer(100 + band * 20 + channel, 100);
-    *valid = !answer(200 + band * 20 + channel, 3);
+    *valid = !world.quiet && !answer(200 + band * 20 + channel, 3);
     return *valid;
 }
 #ifndef HDZGOGGLE
@@ -385,12 +385,13 @@ bool scan_probe_analog(uint8_t channel, uint16_t *mv, bool *valid) {
     CALL("probe analog %d", channel);
     take(50);
     *mv = answer(300 + channel, 1300);
-    *valid = !answer(400 + channel, 3);
+    *valid = !world.quiet && !answer(400 + channel, 3);
     return *valid;
 }
 scan_result_t scan_probe_both(const scan_freq_entry_t *entry) {
     CALL("probe both %d", entry->freq_mhz);
     take(150);
+    if (world.quiet) return (scan_result_t){0};
     return (scan_result_t){answer(entry->freq_mhz, 3), answer(entry->freq_mhz + 1, 101), answer(entry->freq_mhz + 2, 100), answer(entry->freq_mhz + 3, 1300),
                            answer(entry->freq_mhz + 4, 2)};
 }
@@ -491,6 +492,8 @@ update_result_t update_monitor_run(const char *command) {
         write_file("/tmp/progress_vtx", steps[i]);
         take(1500);
     }
+    const char *read_back = (const char *[]){"new", "old"}[answer(701, 4) == 0];
+    if (strstr(command, "vtx")) write_file("/tmp/HDZERO_TX.bin", "new"), write_file("/tmp/HDZERO_TX_RB.bin", read_back);
     return answer(700, 5);
 }
 
@@ -856,6 +859,13 @@ static void one_round(long ms) {
     rounds++;
 }
 
+// Until nothing else takes the dial: the recorder, or the notice.
+static void wait_for_menu(void) {
+    for (one_round(20); dvr_input_blocked() || fw_notice_popup_active(); one_round(20))
+        if (!dvr_input_blocked()) btn_click();
+}
+
+static bool stays; // On the page that this story is about.
 static void key(void) {
     static const char *const names[] = {"up", "down", "click", "hold", "right", "right hold", "right twice"};
     static const uint8_t likely[] = {0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 4, 5, 6};
@@ -867,6 +877,17 @@ static void key(void) {
     else if (k == 2 && !next(3)) again = 1 + next(2); // Yes, I am sure.
     if (g_app_state == APP_STATE_VIDEO && next(2)) k = 3, again = 0; // Video is not what this is about.
     if (g_app_state == APP_STATE_SUBMENU && k == 3 && next(3)) k = 2; // Stay on a page for some time.
+    if (stays) {
+        // Go to any row and click it, once or a few times.
+        static int turns, clicks;
+        if (turns + clicks == 0) k = next(2), turns = next(8), clicks = 1 + next(3);
+        else k = last < 2 ? last : 0;
+        if (turns > 0) turns--;
+        else k = 2, clicks -= clicks > 0;
+        if (!next(25)) k = 3 + next(4);
+        if (g_app_state == APP_STATE_MAINMENU) k = 2;
+        if (g_app_state == APP_STATE_VIDEO) k = 3;
+    }
     last = k;
     say("-- %s, state %d at %ld ms", names[k], g_app_state, now / 1000);
     switch (k) {
@@ -949,14 +970,22 @@ static void story(int number) {
     show_changes();
     show_files();
     fflush(stdout);
-    const unsigned beginning = next(8);
+    // Few of the first stories get far on the largest pages, so there are more for
+    // these: Scan Now, WiFi Module and Firmware. And for a scan at the start.
+    static const int pages[] = {0, 10, 14, 0};
+    stays = number > 128;
+    const unsigned beginning = stays ? 2 * (number % 4 < 3) : next(8);
+    if (stays) world.quiet = !next(4), wait_for_menu();
     if (!beginning) {
         g_autoscan_exit = false;
         page_scannow_set_boot_scan_mode(next(3));
         pthread_create(&id, NULL, scan_at_start, NULL);
     } else if (beginning > 1) {
         // Go to a page, so that all of them have the same chance.
-        for (int i = number % 21; i > 0; i--) roller_up(), one_round(20);
+        for (int i = stays ? pages[number % 4] : number % 21; i > 0; i--) {
+            roller_up(), one_round(20);
+            if (stays) wait_for_menu();
+        }
         btn_click();
     }
     for (int i = 0; i < 120; i++) {

@@ -944,6 +944,12 @@ static void page_wifi_handle_apply_button(lv_obj_t *apply_button) {
  */
 static void page_wifi_on_click(uint8_t key, int sel) {
     char buf[128];
+
+    // Already being applied.
+    if (page_wifi.confirm_settings == 2) {
+        return;
+    }
+
     page_wifi.item_select = sel;
 
     switch (page_wifi.item_select) {

@@ -4,8 +4,8 @@ use std::ffi::{c_char, c_int, CStr};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 use super::app::{self, setting};
-use super::look;
 use super::source::{analog_channel, tagged_channel};
+use super::{look, wifi};
 use crate::ffi::{self, lv_color_t, lv_img_dsc_t};
 use crate::language::tr;
 use crate::lvgl::{rgb, Cells, Grid, Object, CENTER, LAST};
@@ -167,8 +167,7 @@ extern "C" fn statubar_update() {
         let parts = PARTS.get();
         let state = if setting!(elrs.enable) { "On" } else { "Off" };
         parts.backpack.set_text(&format!("ELRS: {} ", tr(state)));
-        // SAFETY: a buffer of this size.
-        parts.wifi.set_text(&text_from(|buffer, size| unsafe { ffi::page_wifi_get_statusbar_text(buffer, size) }));
+        parts.wifi.set_text(&wifi::state());
     }
 }
 

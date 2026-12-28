@@ -1,6 +1,6 @@
 //! A keyboard on the screen that the dial goes through.
 
-use std::ffi::{c_char, c_int, CStr, CString};
+use std::ffi::{c_char, CStr, CString};
 use std::sync::atomic::{AtomicU16, Ordering::Relaxed};
 
 use super::{look, style};
@@ -196,58 +196,4 @@ pub fn text() -> String {
     // SAFETY: the text field exists, and its text is a C string.
     let text = unsafe { CStr::from_ptr(ffi::lv_textarea_get_text(PARTS.get().text.as_ptr())) };
     text.to_string_lossy().into_owned()
-}
-
-// For the pages that are still C.
-
-#[no_mangle]
-extern "C" fn keyboard_active() -> bool {
-    is_open()
-}
-
-#[no_mangle]
-extern "C" fn keyboard_open() {
-    open();
-}
-
-#[no_mangle]
-extern "C" fn keyboard_close() {
-    close();
-}
-
-#[no_mangle]
-extern "C" fn keyboard_scroll(key: u8) {
-    turn(key);
-}
-
-#[no_mangle]
-extern "C" fn keyboard_press() {
-    press();
-}
-
-#[no_mangle]
-extern "C" fn keyboard_clear_text() {
-    set_text("");
-}
-
-/// # Safety
-/// `text` must be a C string.
-#[no_mangle]
-unsafe extern "C" fn keyboard_set_text(text: *const c_char) {
-    // SAFETY: promised by the caller.
-    set_text(unsafe { CStr::from_ptr(text) });
-}
-
-/// Leaves the buffer as it is if there is no text.
-///
-/// # Safety
-/// `buffer` must have room for `size` bytes.
-#[no_mangle]
-unsafe extern "C" fn keyboard_get_text(buffer: *mut c_char, size: u32) -> c_int {
-    let text = text();
-    if text.is_empty() {
-        return 0;
-    }
-    // SAFETY: promised by the caller.
-    unsafe { crate::c::put(buffer, size as _, &text) }
 }

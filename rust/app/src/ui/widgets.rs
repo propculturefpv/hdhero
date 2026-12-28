@@ -117,17 +117,6 @@ pub fn label(parent: Object, text: impl Text, column: u32, row: u32, columns: u3
     label
 }
 
-/// A smaller text that does not turn grey.
-pub fn info(parent: Object, text: impl Text, column: u32, row: u32, columns: u32) -> Object {
-    let label = plain_label(parent, text, look::info_font());
-    label.set_padding_top(look::TEXT_PADDING);
-    let (width, height) = look::info(columns as _);
-    label.set_size(width, height);
-    label.allow_colors(true);
-    label.place((START, CENTER), Cells(column, columns), Cells(row, 1));
-    label
-}
-
 /// For the pages that need more rows than usual.
 pub fn compact_label(parent: Object, text: impl Text, cells: (Cells, u32), height: i32, font: Font) -> Object {
     let (columns, row) = cells;
@@ -231,20 +220,6 @@ pub fn message_box(title: impl Text, text: impl Text) -> Object {
     message.message_text().set_text_color(look::TEXT);
     message.set_border(3, look::ACCENT);
     message
-}
-
-/// A text that looks like the options of `Choice`.
-pub fn button(parent: Object, text: impl Text, column: u32, row: u32) {
-    let button = parent.button();
-    let label = button.label();
-    label.set_text(text);
-    label.align_text(ffi::LV_TEXT_ALIGN_LEFT);
-    button_look(button, look::text_font());
-    button.set_background_of(look::TEXT_DISABLED, DISABLED);
-    button.set_padding_top(0);
-    let (width, height) = look::BUTTON_SIZE;
-    button.set_size(width, height);
-    button.place((START, CENTER), Cells(column, 1), Cells(row, 1));
 }
 
 /// Only the text can be seen.

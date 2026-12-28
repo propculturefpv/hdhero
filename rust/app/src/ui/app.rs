@@ -54,6 +54,15 @@ pub fn execute(command: &str) -> c_int {
     })
 }
 
+/// Run a script, and put what it prints into the log.
+pub fn run_script(path: &CStr) {
+    extern "C" {
+        fn system_script(command: *const c_char) -> c_int;
+    }
+    // SAFETY: a C string. Any thread may call it.
+    unsafe { system_script(path.as_ptr()) };
+}
+
 pub fn state() -> app_state_t {
     // SAFETY: a plain number.
     unsafe { (&raw const ffi::g_app_state).read_volatile() }

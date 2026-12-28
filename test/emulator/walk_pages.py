@@ -35,8 +35,7 @@ def page_names():
     """In the order of the menu, and taken from there so new pages are included."""
     source = (ROOT / "rust/app/src/ui/menu.rs").read_text()
     body = source[source.index("\nfn pages()"):]
-    names = re.findall(r"Source::(?:C\(&pp_(\w+)|Rust\(&(\w+)::PAGE)\)", body[:body.index("\n}\n")])
-    return [c or rust for c, rust in names]
+    return re.findall(r"&(\w+)::PAGE", body[:body.index("\n}\n")])
 
 
 class Emulator:

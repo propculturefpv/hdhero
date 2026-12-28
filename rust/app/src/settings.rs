@@ -226,7 +226,7 @@ pub fn save(section: &CStr, key: &CStr, value: c_int) -> c_int {
     unsafe { ini_putl(section.as_ptr(), key.as_ptr(), value.into(), INI.as_ptr()) }
 }
 
-fn save_text(section: &CStr, key: &CStr, value: &CStr) -> c_int {
+pub fn save_text(section: &CStr, key: &CStr, value: &CStr) -> c_int {
     // SAFETY: as above.
     unsafe { ini_puts(section.as_ptr(), key.as_ptr(), value.as_ptr(), INI.as_ptr()) }
 }

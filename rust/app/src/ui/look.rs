@@ -63,11 +63,6 @@ pub fn text_font() -> Font {
     }
 }
 
-/// Of what a page has to say in more words.
-pub fn info_font() -> Font {
-    unsafe { &ffi::lv_font_montserrat_18 }
-}
-
 /// Of the notes at the end of a page.
 pub fn note_font() -> Font {
     unsafe {
@@ -107,11 +102,7 @@ pub const fn label(columns: i32) -> (i32, i32) {
 pub const fn compact_label_width(columns: i32) -> i32 {
     columns * number(120, 80)
 }
-pub const fn info(columns: i32) -> (i32, i32) {
-    size((320 * columns, 40), (210 * columns, 26))
-}
 pub const MESSAGE_BOX_WIDTH: i32 = number(600, 400);
-pub const BUTTON_SIZE: (i32, i32) = size((160, 60), (100, 40));
 pub const COMPACT_BUTTON_WIDTH: i32 = number(120, 80);
 
 pub const SLIDER_LINE: (i32, i32) = size((320, 3), (210, 2));

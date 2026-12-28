@@ -10,9 +10,9 @@ use super::widgets::Rows;
 use super::{analog_rssi, spectrum};
 use super::{
     audio, clock, elrs, fans, focus_chart, head_tracker, image_settings, input, keyboard, look, osd, playback, power,
-    record, scan_now, sleep, source, startup_scan, storage, style, version,
+    record, scan_now, sleep, source, startup_scan, storage, style, version, wifi,
 };
-use crate::ffi::{self, page_pack_t, progress_bar_t};
+use crate::ffi::{self, progress_bar_t};
 use crate::language::tr;
 use crate::log::info;
 use crate::lvgl::{Object, MAIN, SELECTABLE};
@@ -72,128 +72,10 @@ impl Page {
     }
 }
 
-/// A page, wherever it is written.
-#[derive(Clone, Copy)]
-enum Source {
-    Rust(&'static Page),
-    C(&'static Shared<page_pack_t>),
-}
-
-/// Call the function of a C page, if it has one.
-macro_rules! call {
-    ($page:ident.$function:ident($($argument:expr),*)) => {
-        // SAFETY: the menu calls it as the C pages expect.
-        $page.get().$function.map(|function| unsafe { function($($argument),*) })
-    };
-}
-
-impl Source {
-    fn name(self) -> &'static str {
-        match self {
-            Self::Rust(page) => page.name,
-            // SAFETY: a text in the program.
-            Self::C(page) => std::str::from_utf8(unsafe { crate::c::bytes(page.get().name) }).unwrap_or_default(),
-        }
-    }
-
-    fn rows(self) -> &'static Rows {
-        match self {
-            Self::Rust(page) => page.rows,
-            // SAFETY: the same layout, and it stays where it is.
-            Self::C(page) => unsafe { &*(&raw const (*page.as_ptr()).p_arr).cast() },
-        }
-    }
-
-    fn create(self, menu: Object) -> Object {
-        match self {
-            Self::Rust(page) => (page.create)(menu),
-            Self::C(page) => {
-                let rows = (&raw const *self.rows()).cast_mut().cast();
-                let made = call!(page.create(menu.as_ptr(), rows)).unwrap_or(std::ptr::null_mut());
-                // SAFETY: the page has just made it.
-                unsafe { Object::from_ptr(made) }
-            }
-        }
-    }
-
-    fn created(self) {
-        if let Self::C(page) = self {
-            call!(page.on_created());
-        }
-    }
-
-    fn enter(self) {
-        match self {
-            Self::Rust(page) => (page.enter)(),
-            Self::C(page) => drop(call!(page.enter())),
-        }
-    }
-
-    fn leave(self) {
-        match self {
-            Self::Rust(page) => (page.leave)(),
-            Self::C(page) => drop(call!(page.exit())),
-        }
-    }
-
-    fn update(self, milliseconds: u32) {
-        match self {
-            Self::Rust(page) => (page.update)(milliseconds),
-            Self::C(page) => drop(call!(page.on_update(milliseconds))),
-        }
-    }
-
-    fn turn(self, key: u8) {
-        match self {
-            Self::Rust(page) => (page.turn)(key),
-            Self::C(page) => drop(call!(page.on_roller(key))),
-        }
-    }
-
-    fn click(self, row: usize) {
-        match self {
-            Self::Rust(page) => (page.click)(row),
-            Self::C(page) => drop(call!(page.on_click(ffi::DIAL_KEY_CLICK as u8, row as c_int))),
-        }
-    }
-
-    fn right_button(self, is_short: bool) {
-        match self {
-            Self::Rust(page) => (page.right_button)(is_short),
-            Self::C(page) => drop(call!(page.on_right_button(is_short))),
-        }
-    }
-
-    fn back(self) -> bool {
-        match self {
-            Self::Rust(page) => (page.back)(),
-            Self::C(page) => call!(page.on_back()).unwrap_or(false),
-        }
-    }
-
-    fn start_up_order(self) -> Option<i32> {
-        match self {
-            Self::Rust(page) => page.start_up.map(|start_up| start_up.order),
-            Self::C(page) => page.get().post_bootup_run_function.map(|_| page.get().post_bootup_run_priority),
-        }
-    }
-
-    fn start_up(self, done: extern "C" fn()) {
-        match self {
-            Self::Rust(page) => {
-                if let Some(start_up) = page.start_up {
-                    (start_up.run)(done);
-                }
-            }
-            // SAFETY: only another way to write the type.
-            Self::C(page) => drop(call!(page.post_bootup_run_function(Some(std::mem::transmute(done))))),
-        }
-    }
-}
-
 struct Entry {
-    source: Source,
-    page: Object,
+    page: &'static Page,
+    /// What `create` has made.
+    content: Object,
     /// Next to its name, while the pilot is on the page.
     arrow: Object,
 }
@@ -205,7 +87,7 @@ struct Menu {
 
 static MENU: OnceLock<Menu> = OnceLock::new();
 /// What the pages still want to do after the start, the next one last.
-static TO_START: Mutex<Vec<Source>> = Mutex::new(Vec::new());
+static TO_START: Mutex<Vec<StartUp>> = Mutex::new(Vec::new());
 static IS_STARTING_ONE: AtomicBool = AtomicBool::new(false);
 
 /// The C side sets `start` when it waits for the video, and clears it when the
@@ -216,44 +98,39 @@ static PROGRESS: Shared<progress_bar_t> =
 
 extern "C" {
     static img_arrow: ffi::lv_img_dsc_t;
-
-    static pp_wifi: Shared<page_pack_t>;
 }
 
 /// In the order of the list.
-fn pages() -> Vec<Source> {
+fn pages() -> Vec<&'static Page> {
     // SAFETY: a plain value.
     let has_all_features = unsafe { ffi::g_setting.has_all_features };
-    // SAFETY: they are as large as declared.
-    unsafe {
-        let mut pages = vec![
-            Source::Rust(&scan_now::PAGE),
-            Source::Rust(&source::PAGE),
-            Source::Rust(&image_settings::PAGE),
-            Source::Rust(&osd::PAGE),
-            Source::Rust(&power::PAGE),
-            Source::Rust(&fans::PAGE),
-            Source::Rust(&record::PAGE),
-            Source::Rust(&audio::PAGE),
-            Source::Rust(&startup_scan::PAGE),
-        ];
-        if has_all_features {
-            pages.extend([Source::Rust(&elrs::PAGE), Source::C(&pp_wifi)]);
-        }
-        pages.extend([
-            Source::Rust(&head_tracker::PAGE),
-            Source::Rust(&playback::PAGE),
-            Source::Rust(&storage::PAGE),
-            Source::Rust(&version::PAGE),
-            Source::Rust(&focus_chart::PAGE),
-            Source::Rust(&clock::PAGE),
-            Source::Rust(&input::PAGE),
-        ]);
-        #[cfg(not(feature = "goggle"))]
-        pages.extend([Source::Rust(&analog_rssi::PAGE), Source::Rust(&spectrum::PAGE)]);
-        pages.push(Source::Rust(&sleep::PAGE));
-        pages
+    let mut pages = vec![
+        &scan_now::PAGE,
+        &source::PAGE,
+        &image_settings::PAGE,
+        &osd::PAGE,
+        &power::PAGE,
+        &fans::PAGE,
+        &record::PAGE,
+        &audio::PAGE,
+        &startup_scan::PAGE,
+    ];
+    if has_all_features {
+        pages.extend([&elrs::PAGE, &wifi::PAGE]);
     }
+    pages.extend([
+        &head_tracker::PAGE,
+        &playback::PAGE,
+        &storage::PAGE,
+        &version::PAGE,
+        &focus_chart::PAGE,
+        &clock::PAGE,
+        &input::PAGE,
+    ]);
+    #[cfg(not(feature = "goggle"))]
+    pages.extend([&analog_rssi::PAGE, &spectrum::PAGE]);
+    pages.push(&sleep::PAGE);
+    pages
 }
 
 impl Menu {
@@ -273,7 +150,7 @@ impl Menu {
 
         let list = menu.menu_page(Some(c"aaa"));
         let section = list.menu_section();
-        let entries = pages().into_iter().map(|source| Entry::new(source, menu, section)).collect();
+        let entries = pages().into_iter().map(|page| Entry::new(page, menu, section)).collect();
 
         section.add_style(&style::PAGE_LIST, MAIN);
         for part in [section, list] {
@@ -313,7 +190,7 @@ impl Menu {
     fn entry(&self) -> Option<&Entry> {
         // SAFETY: the menu exists.
         let page = unsafe { Object::from_ptr(ffi::lv_menu_get_cur_main_page(self.menu.as_ptr())) };
-        self.entries.iter().find(|entry| entry.page == page)
+        self.entries.iter().find(|entry| entry.content == page)
     }
 
     /// Whether the pilot is on the page, or still in the list.
@@ -331,11 +208,11 @@ impl Menu {
 }
 
 impl Entry {
-    fn new(source: Source, menu: Object, section: Object) -> Self {
-        let page = source.create(menu);
+    fn new(page: &'static Page, menu: Object, section: Object) -> Self {
+        let content = (page.create)(menu);
         let entry = section.menu_entry();
         let label = entry.label();
-        label.set_text(tr(source.name()));
+        label.set_text(tr(page.name));
         label.set_font(look::menu_font());
         label.set_text_color(look::TEXT);
         label.set_long_mode(ffi::LV_LABEL_LONG_SCROLL_CIRCULAR);
@@ -349,14 +226,13 @@ impl Entry {
 
         entry.set_font(look::menu_font());
         // SAFETY: all of them exist.
-        unsafe { ffi::lv_menu_set_load_page_event(menu.as_ptr(), entry.as_ptr(), page.as_ptr()) };
-        source.created();
-        Self { source, page, arrow }
+        unsafe { ffi::lv_menu_set_load_page_event(menu.as_ptr(), entry.as_ptr(), content.as_ptr()) };
+        Self { page, content, arrow }
     }
 
     /// The next time, it starts with the first row again.
     fn unmark_rows(&self) {
-        let rows = self.source.rows();
+        let rows = self.page.rows;
         if rows.count() > 0 {
             rows.set_current(0);
             rows.mark(None);
@@ -397,10 +273,9 @@ fn shown() -> Option<(&'static Menu, &'static Entry)> {
 extern "C" fn main_menu_init() {
     let menu = MENU.get_or_init(Menu::new);
 
-    let mut to_start: Vec<_> =
-        menu.entries.iter().filter_map(|entry| Some((entry.source.start_up_order()?, entry.source))).collect();
-    to_start.sort_by_key(|&(order, _)| Reverse(order));
-    *TO_START.lock().unwrap() = to_start.into_iter().map(|(_, source)| source).collect();
+    let mut to_start: Vec<_> = menu.entries.iter().filter_map(|entry| entry.page.start_up).collect();
+    to_start.sort_by_key(|start_up| Reverse(start_up.order));
+    *TO_START.lock().unwrap() = to_start;
 
     let bar = Object::screen().bar();
     let (width, height) = look::MENU_PROGRESS_BAR;
@@ -424,7 +299,7 @@ extern "C" fn main_menu_update() {
     let now = time_ms();
     let passed = now.wrapping_sub(LAST.swap(now, Relaxed));
     for entry in MENU.get().iter().flat_map(|menu| &menu.entries) {
-        entry.source.update(passed);
+        (entry.page.update)(passed);
     }
 
     extern "C" fn done() {
@@ -432,8 +307,8 @@ extern "C" fn main_menu_update() {
     }
     if !IS_STARTING_ONE.swap(true, Relaxed) {
         let next = TO_START.lock().unwrap().pop();
-        if let Some(source) = next {
-            source.start_up(done);
+        if let Some(start_up) = next {
+            (start_up.run)(done);
         }
     }
 }
@@ -449,9 +324,7 @@ extern "C" fn main_menu_show(is_shown: bool) {
     if is_shown {
         if let Some(entry) = menu.entry() {
             info!("menu_reinit");
-            if let Source::Rust(page) = entry.source {
-                (page.reopened)();
-            }
+            (entry.page.reopened)();
             menu.mark(entry, false);
             entry.unmark_rows();
         }
@@ -485,12 +358,12 @@ extern "C" fn menu_nav(key: u8) {
 extern "C" fn submenu_enter() {
     let Some((menu, entry)) = shown() else { return };
     menu.mark(entry, true);
-    let rows = entry.source.rows();
+    let rows = entry.page.rows;
     if rows.count() > 0 {
         rows.set_current((0..rows.count()).find(|&row| rows.can_select(row)).unwrap_or(0));
         rows.mark_current();
     }
-    entry.source.enter();
+    (entry.page.enter)();
 }
 
 /// From the page to the list.
@@ -501,7 +374,7 @@ extern "C" fn submenu_exit() {
     unsafe { ffi::app_state_push(ffi::APP_STATE_MAINMENU) };
     let Some((menu, entry)) = shown() else { return };
     menu.mark(entry, false);
-    entry.source.leave();
+    (entry.page.leave)();
     entry.unmark_rows();
 }
 
@@ -509,7 +382,7 @@ extern "C" fn submenu_exit() {
 /// it has.
 #[no_mangle]
 extern "C" fn submenu_back() -> bool {
-    if shown().is_some_and(|(_, entry)| entry.source.back()) {
+    if shown().is_some_and(|(_, entry)| (entry.page.back)()) {
         return true;
     }
     submenu_exit();
@@ -520,29 +393,29 @@ extern "C" fn submenu_back() -> bool {
 #[no_mangle]
 extern "C" fn submenu_roller(key: u8) {
     let Some((_, entry)) = shown() else { return };
-    let rows = entry.source.rows();
+    let rows = entry.page.rows;
     if rows.count() > 0 {
         rows.turn(key);
         info!("submenu_roller {}, {}", rows.current(), rows.count() - 1);
         rows.mark_current();
     }
-    entry.source.turn(key);
+    (entry.page.turn)(key);
 }
 
 /// The dial was turned while a row is being changed.
 #[no_mangle]
 extern "C" fn submenu_roller_no_selection_change(key: u8) {
     let Some((_, entry)) = shown() else { return };
-    entry.source.turn(key);
-    entry.source.rows().mark_current();
+    (entry.page.turn)(key);
+    entry.page.rows.mark_current();
 }
 
 /// The dial was pressed on a page.
 #[no_mangle]
 extern "C" fn submenu_click() {
     let Some((_, entry)) = shown() else { return };
-    let rows = entry.source.rows();
-    entry.source.click(rows.current());
+    let rows = entry.page.rows;
+    (entry.page.click)(rows.current());
     // SAFETY: a plain number.
     let state = unsafe { ffi::g_app_state };
     // The last row goes back.
@@ -554,7 +427,7 @@ extern "C" fn submenu_click() {
 #[no_mangle]
 extern "C" fn submenu_right_button(is_short: bool) {
     if let Some((_, entry)) = shown() {
-        entry.source.right_button(is_short);
+        (entry.page.right_button)(is_short);
     }
 }
 

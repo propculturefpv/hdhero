@@ -65,6 +65,16 @@ impl Rows {
         }
     }
 
+    /// Each gets what the other has.
+    pub fn exchange(&self, other: &Self) {
+        let bars = self.bars.get();
+        self.bars.set(other.bars.get());
+        other.bars.set(bars);
+        for (mine, others) in [(&self.current, &other.current), (&self.count, &other.count)] {
+            others.store(mine.swap(others.load(Relaxed), Relaxed), Relaxed);
+        }
+    }
+
     /// The one that the dial is on.
     pub fn current(&self) -> usize {
         self.current.load(Relaxed) as _

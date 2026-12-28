@@ -374,6 +374,12 @@ impl Object {
         options.with(|options| unsafe { ffi::lv_dropdown_set_options(self.0, options) });
     }
 
+    /// What a dropdown shows while its list is closed, up to a zero byte. LVGL keeps
+    /// the pointer.
+    pub fn set_dropdown_text(self, text: &'static Shared<[u8; 256]>) {
+        unsafe { ffi::lv_dropdown_set_text(self.0, text.as_ptr().cast()) };
+    }
+
     pub fn select_option(self, option: u32) {
         if self.exists() {
             unsafe { ffi::lv_dropdown_set_selected(self.0, option as _) };

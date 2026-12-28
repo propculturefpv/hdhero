@@ -10,7 +10,7 @@ use super::widgets::Rows;
 use super::{analog_rssi, spectrum};
 use super::{
     audio, clock, elrs, fans, focus_chart, head_tracker, image_settings, input, keyboard, look, osd, playback, power,
-    record, sleep, source, startup_scan, storage, style,
+    record, sleep, source, startup_scan, storage, style, version,
 };
 use crate::ffi::{self, page_pack_t, progress_bar_t};
 use crate::language::tr;
@@ -216,7 +216,6 @@ extern "C" {
 
     static pp_scannow: Shared<page_pack_t>;
     static pp_wifi: Shared<page_pack_t>;
-    static pp_version: Shared<page_pack_t>;
 }
 
 /// In the order of the list.
@@ -243,7 +242,7 @@ fn pages() -> Vec<Source> {
             Source::Rust(&head_tracker::PAGE),
             Source::Rust(&playback::PAGE),
             Source::Rust(&storage::PAGE),
-            Source::C(&pp_version),
+            Source::Rust(&version::PAGE),
             Source::Rust(&focus_chart::PAGE),
             Source::Rust(&clock::PAGE),
             Source::Rust(&input::PAGE),

@@ -7,7 +7,7 @@ use crate::c;
 
 /// Whether both files can be read and hold the same bytes. Two empty files do
 /// not count: this checks what was written to a chip.
-fn same_content(a: &Path, b: &Path) -> bool {
+pub fn same_content(a: &Path, b: &Path) -> bool {
     matches!((fs::read(a), fs::read(b)), (Ok(a), Ok(b)) if !a.is_empty() && a == b)
 }
 

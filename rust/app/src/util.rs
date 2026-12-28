@@ -11,12 +11,14 @@ mod time;
 mod update_monitor;
 mod wav_info;
 
-pub use filesystem::write_text;
+pub use filesystem::{same_content, write_text};
+pub use quote::quote;
 pub use random_password::random_password;
 pub use system::execute;
 #[cfg(not(feature = "goggle"))]
 pub use system::shell;
 pub use time::{time_ms, time_s};
+pub use update_monitor::{still_incomplete, Progress, UpdateResult};
 pub use wav_info::wav_duration_ms;
 
 /// The whole number that a text starts with, like C's `atoi`: 0 if there is none.

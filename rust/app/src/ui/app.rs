@@ -43,15 +43,15 @@ pub fn without_lock<T>(wait: impl FnOnce() -> T) -> T {
     result
 }
 
-/// Run a shell command, and wait for it.
-pub fn execute(command: &str) {
-    if let Ok(command) = CString::new(command) {
+/// Run a shell command, and wait for it. The answer is not 0 if it failed.
+pub fn execute(command: &str) -> c_int {
+    CString::new(command).map_or(-1, |command| {
         extern "C" {
             fn system_exec(command: *const c_char) -> c_int;
         }
         // SAFETY: a C string. Any thread may call it.
-        unsafe { system_exec(command.as_ptr()) };
-    }
+        unsafe { system_exec(command.as_ptr()) }
+    })
 }
 
 pub fn state() -> app_state_t {

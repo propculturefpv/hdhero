@@ -29,10 +29,31 @@ pub enum UpdateResult {
 
 /// `update_progress_t`
 #[repr(C)]
-struct Progress {
-    vtx: c_int,
-    goggle: c_int,
-    seconds: c_int,
+pub struct Progress {
+    /// In percent.
+    pub vtx: c_int,
+    /// The step that the script does: 0, 1, 6, 45 or 100.
+    pub goggle: c_int,
+    /// How long the step should take, or 0.
+    pub seconds: c_int,
+}
+
+impl Progress {
+    /// The files that the scripts write to `folder`.
+    pub fn read(folder: &Path) -> Self {
+        Self {
+            vtx: number(&folder.join("progress_vtx")),
+            goggle: number(&folder.join("progress_goggle")),
+            seconds: number(&folder.join("progress_goggle_secs")),
+        }
+    }
+}
+
+/// Whether the flash is still half updated after a run that ended in `result`.
+/// Only a finished update clears it: a second try that is refused before it
+/// touches anything changes nothing about the first.
+pub fn still_incomplete(before: bool, result: UpdateResult) -> bool {
+    result == UpdateResult::Incomplete || (before && result != UpdateResult::Done)
 }
 
 /// A longer line than this, with its end, is never an answer.
@@ -113,20 +134,13 @@ unsafe extern "C" fn update_monitor_run(command: *const c_char) -> UpdateResult 
 
 #[no_mangle]
 extern "C" fn update_still_incomplete(before: bool, result: UpdateResult) -> bool {
-    result == UpdateResult::Incomplete || (before && result != UpdateResult::Done)
+    still_incomplete(before, result)
 }
 
 #[no_mangle]
 unsafe extern "C" fn update_progress_read(dir: *const c_char, progress: *mut Progress) {
-    // SAFETY: the caller passes a C string.
-    let dir = unsafe { c::path(dir) };
-    let read = Progress {
-        vtx: number(&dir.join("progress_vtx")),
-        goggle: number(&dir.join("progress_goggle")),
-        seconds: number(&dir.join("progress_goggle_secs")),
-    };
-    // SAFETY: the caller passes a valid pointer.
-    unsafe { *progress = read }
+    // SAFETY: the caller passes a C string and a valid pointer.
+    unsafe { *progress = Progress::read(&c::path(dir)) }
 }
 
 #[no_mangle]

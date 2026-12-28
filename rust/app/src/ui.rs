@@ -37,5 +37,6 @@ mod startup_scan;
 mod status_bar;
 mod storage;
 pub mod style;
+mod version;
 #[allow(dead_code)] // As above.
 pub mod widgets;

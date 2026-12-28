@@ -26,7 +26,14 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DC="$REPO_ROOT/.devcontainer"
-DRUN() { docker run --rm -v "$REPO_ROOT:/src" -w /src "$@"; }
+# In a git worktree, .git only names a directory elsewhere. The build asks git for
+# the commit, so the container needs that directory too, at the same place.
+GIT_DIR_MOUNT=()
+if [ -f "$REPO_ROOT/.git" ]; then
+    git_dir="$(cd "$REPO_ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd)"
+    GIT_DIR_MOUNT=(-v "$git_dir:$git_dir:ro")
+fi
+DRUN() { docker run --rm -v "$REPO_ROOT:/src" ${GIT_DIR_MOUNT[@]+"${GIT_DIR_MOUNT[@]}"} -w /src "$@"; }
 # Keeps downloaded Rust packages between runs.
 CARGO=(-v hdhero-cargo:/cargo -e CARGO_HOME=/cargo/home)
 

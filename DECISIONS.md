@@ -208,3 +208,9 @@ Newest last. Each can be reversed on its own.
     replaces it. The very first picture after power on, if there is one, is in the
     closed display firmware, which we do not change. `host-tested`,
     `emulator-tested`, `needs-hardware`.
+25. **Four small faults of the menu are fixed.** Its test showed each of them.
+    The note on the Record page lost its end. The stop delay of a recording could
+    become 254 seconds if `setting.ini` had been edited by hand. The firmware
+    notice could come back after it was closed. On the BoxPro, going back from
+    the Fans page left the top fan marked. `emulator-tested`, `needs-hardware`.
+    rc1 still has them.

@@ -258,7 +258,7 @@ static void page_wifi_update_services() {
         fprintf(fp, "nameserver %s\n", g_setting.wifi.dns);
         fprintf(fp, "options wlan0 trust-ad\n");
         fclose(fp);
-        system_exec("ln -snf /tmp/resolve.conf /etc/resolve.conf");
+        system_exec("ln -snf " WIFI_DNS_CFG " /etc/resolv.conf");
     }
 
     if ((fp = fopen(ROOT_PW_SET, "w"))) {

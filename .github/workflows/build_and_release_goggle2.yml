@@ -11,6 +11,10 @@ jobs:
         with:
           submodules: true
 
+      - name: Install Rust for the goggles
+        working-directory: rust # the version is in rust-toolchain.toml
+        run: rustup target add armv7-unknown-linux-musleabihf
+
       - name: Build Firmware
         run: |
           bash setup.sh automated_build

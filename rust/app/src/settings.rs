@@ -781,38 +781,14 @@ fn element_key(name: &[u8], part: &str) -> CString {
     CString::new([b"element_", name, b"_", part.as_bytes()].concat()).unwrap_or_default()
 }
 
-/// # Safety
-/// `name` must be a C string.
-#[no_mangle]
-unsafe extern "C" fn settings_put_osd_element_shown(show: bool, name: *mut c_char) -> c_int {
-    // SAFETY: promised by the caller.
-    save_bool(c"osd", &element_key(unsafe { c::bytes(name) }, "show"), show)
-}
-
-/// # Safety
-/// `position` must be valid and `name` a C string.
-#[no_mangle]
-unsafe extern "C" fn settings_put_osd_element_pos_x(
-    position: *const setting_osd_goggle_element_positions_t,
-    name: *mut c_char,
-) -> c_int {
-    // SAFETY: promised by the caller.
-    let (position, name) = unsafe { (*position, c::bytes(name)) };
-    save(c"osd", &element_key(name, "pos_4_3_x"), position.mode_4_3.x)
-        & save(c"osd", &element_key(name, "pos_16_9_x"), position.mode_16_9.x)
-}
-
-/// # Safety
-/// `position` must be valid and `name` a C string.
-#[no_mangle]
-unsafe extern "C" fn settings_put_osd_element_pos_y(
-    position: *const setting_osd_goggle_element_positions_t,
-    name: *mut c_char,
-) -> c_int {
-    // SAFETY: promised by the caller.
-    let (position, name) = unsafe { (*position, c::bytes(name)) };
-    save(c"osd", &element_key(name, "pos_4_3_y"), position.mode_4_3.y)
-        & save(c"osd", &element_key(name, "pos_16_9_y"), position.mode_16_9.y)
+fn save_element(element: &setting_osd_goggle_element_t, name: &[u8]) -> c_int {
+    let key = |part| element_key(name, part);
+    let setting_osd_goggle_element_positions_t { mode_4_3, mode_16_9 } = element.position;
+    save_bool(c"osd", &key("show"), element.show)
+        & save(c"osd", &key("pos_4_3_x"), mode_4_3.x)
+        & save(c"osd", &key("pos_16_9_x"), mode_16_9.x)
+        & save(c"osd", &key("pos_4_3_y"), mode_4_3.y)
+        & save(c"osd", &key("pos_16_9_y"), mode_16_9.y)
 }
 
 /// # Safety
@@ -823,10 +799,14 @@ unsafe extern "C" fn settings_put_osd_element(
     name: *mut c_char,
 ) -> c_int {
     // SAFETY: promised by the caller.
-    unsafe {
-        settings_put_osd_element_shown((*element).show, name)
-            & settings_put_osd_element_pos_x(&raw const (*element).position, name)
-            & settings_put_osd_element_pos_y(&raw const (*element).position, name)
+    unsafe { save_element(&element.read(), c::bytes(name)) }
+}
+
+/// Where the elements of the OSD are, and for which mode.
+pub fn save_osd_elements(osd: &setting_osd_t) {
+    save(c"osd", c"embedded_mode", osd.embedded_mode as _);
+    for (element, name) in osd.element.iter().zip(ELEMENTS) {
+        save_element(element, name.as_bytes());
     }
 }
 

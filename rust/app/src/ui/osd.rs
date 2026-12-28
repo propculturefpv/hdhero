@@ -1,9 +1,9 @@
 //! What the pilot sees over the video, and where.
 
 use super::app::{self, save_setting, setting};
-use super::look;
 use super::menu::Page;
 use super::widgets::{self, Choice, Rows};
+use super::{look, osd_positions};
 use crate::ffi;
 use crate::language::tr;
 use crate::lvgl::{Grid, Object, LAST};
@@ -65,8 +65,7 @@ fn click(row: usize) {
     match row {
         ELEMENTS_ROW => {
             app::show_source();
-            // SAFETY: LVGL's mutex is held.
-            unsafe { ffi::ui_osd_element_pos_on_enter() };
+            osd_positions::open();
             app::go_to(ffi::APP_STATE_OSD_ELEMENT_PREV);
         }
         STARTUP_ROW => save_setting!(osd.startup_visibility = AT_STARTUP.select_next() as _),

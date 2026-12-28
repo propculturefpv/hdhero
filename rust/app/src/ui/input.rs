@@ -54,7 +54,7 @@ const DIAL_ACTIONS: [Action<OnDial>; 4] = [
     (3, "None", nothing_for_dial),
     (0, "Switch channel", ffi::tune_channel),
     (1, "Change fan speed", ffi::change_topfan),
-    (2, "Panel Brightness", ffi::change_oled_brightness),
+    (2, "Panel Brightness", super::image_overlay::change_oled_brightness),
 ];
 
 /// The action with this number, or the first one, which does nothing.

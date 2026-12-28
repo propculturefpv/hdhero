@@ -79,6 +79,17 @@ pub fn note_font() -> Font {
     }
 }
 
+/// Of what is over the video.
+pub fn overlay_font() -> Font {
+    unsafe {
+        if IS_SMALL {
+            &ffi::lv_font_montserrat_14
+        } else {
+            &ffi::lv_font_montserrat_20
+        }
+    }
+}
+
 /// What we draw on, a little larger than the display so that `orbit` can shift it.
 pub const SCREEN: (i32, i32) = size((1928, 1088), (1288, 728));
 /// The menu ends as far from the right edge as it starts from the left one.

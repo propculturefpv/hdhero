@@ -18130,21 +18130,6 @@ unsafe extern "C" {
     ) -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
-    pub fn settings_put_osd_element_pos_y(
-        pos: *const setting_osd_goggle_element_positions_t,
-        config_name: *mut ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn settings_put_osd_element_pos_x(
-        pos: *const setting_osd_goggle_element_positions_t,
-        config_name: *mut ::core::ffi::c_char,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn settings_put_osd_element_shown(show: bool, config_name: *mut ::core::ffi::c_char) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
     pub static mut isSleeping: bool;
 }
 unsafe extern "C" {

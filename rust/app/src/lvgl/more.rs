@@ -268,6 +268,56 @@ impl Object {
         }
     }
 
+    /// Something to draw on, that shows what is in `pixels`.
+    pub fn canvas<const COUNT: usize>(
+        self,
+        pixels: &'static Shared<[ffi::lv_color_t; COUNT]>,
+        width: usize,
+        height: usize,
+    ) -> Self {
+        assert!(width * height <= COUNT);
+        unsafe {
+            let canvas = Self(ffi::lv_canvas_create(self.0));
+            let (kind, pixels) = (ffi::LV_IMG_CF_TRUE_COLOR as _, pixels.as_ptr().cast());
+            ffi::lv_canvas_set_buffer(canvas.0, pixels, width as _, height as _, kind);
+            canvas
+        }
+    }
+
+    /// Everything on a canvas.
+    pub fn fill_canvas(self, color: ffi::lv_color_t) {
+        if self.exists() {
+            unsafe { ffi::lv_canvas_fill_bg(self.0, color, ffi::LV_OPA_COVER as _) };
+        }
+    }
+
+    /// Up to 200 pixels wide, on a canvas.
+    pub fn draw_text(self, (x, y): (i16, i16), text: &str, font: &'static ffi::lv_font_t, color: ffi::lv_color_t) {
+        if self.exists() {
+            let mut look = ffi::lv_draw_label_dsc_t::default();
+            text.with(|text| unsafe {
+                ffi::lv_draw_label_dsc_init(&mut look);
+                look.font = font;
+                look.color = color;
+                ffi::lv_canvas_draw_text(self.0, x, y, 200, &mut look, text);
+            });
+        }
+    }
+
+    /// From left to right, on a canvas.
+    pub fn draw_line(self, (from, to): (i16, i16), y: i16, width: i16, color: ffi::lv_color_t) {
+        if self.exists() {
+            let points = [ffi::lv_point_t { x: from, y }, ffi::lv_point_t { x: to, y }];
+            let mut look = ffi::lv_draw_line_dsc_t::default();
+            unsafe {
+                ffi::lv_draw_line_dsc_init(&mut look);
+                look.color = color;
+                look.width = width;
+                ffi::lv_canvas_draw_line(self.0, points.as_ptr(), 2, &look);
+            }
+        }
+    }
+
     pub fn chart(self) -> Self {
         unsafe { Self(ffi::lv_chart_create(self.0)) }
     }

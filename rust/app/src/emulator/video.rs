@@ -44,18 +44,13 @@ struct Video {
 static VIDEO: OnceLock<Video> = OnceLock::new();
 
 /// Play this file for as long as the emulator runs, once it is not paused. The
-/// pictures should have this size, as they are not scaled.
-///
-/// # Safety
-/// `path` must be a C string.
-#[no_mangle]
-unsafe extern "C" fn video_emu_start(path: *const c_char, width: c_int, height: c_int) -> c_int {
-    // SAFETY: promised by the caller.
-    let name = unsafe { CStr::from_ptr(path) }.to_string_lossy();
-    // SAFETY: as above.
-    let Some(decoder) = NonNull::new(unsafe { plm_create_with_filename(path) }).map(Decoder) else {
+/// pictures should have this size, as they are not scaled. False if it cannot.
+pub fn start(path: &CStr, (width, height): (c_int, c_int)) -> bool {
+    let name = path.to_string_lossy();
+    // SAFETY: a C string.
+    let Some(decoder) = NonNull::new(unsafe { plm_create_with_filename(path.as_ptr()) }).map(Decoder) else {
         error!("video_emu: cannot open '{name}'");
-        return -1;
+        return false;
     };
     // SAFETY: the decoder is valid.
     let (w, h, rate) = unsafe {
@@ -66,19 +61,19 @@ unsafe extern "C" fn video_emu_start(path: *const c_char, width: c_int, height: 
     };
     if w <= 0 || h <= 0 {
         error!("video_emu: no video in '{name}'");
-        return -1;
+        return false;
     }
     if (w, h) != (width, height) {
         info!("video_emu: clip is {w}x{h} but compositor wants {width}x{height} (re-encode to match for video)");
     }
     let video = Video { width: w, height: h, picture: Mutex::default(), paused: AtomicBool::new(true) };
     if VIDEO.set(video).is_err() {
-        return -1;
+        return false;
     }
     let step = Duration::from_secs_f64(1.0 / if rate > 0.0 { rate } else { 30.0 });
     std::thread::spawn(move || play(decoder, VIDEO.wait(), step));
     info!("video_emu: playing '{name}' -> {w}x{h} RGB24 @ {rate:.2} fps");
-    0
+    true
 }
 
 fn play(decoder: Decoder, video: &Video, step: Duration) {
@@ -107,23 +102,15 @@ fn play(decoder: Decoder, video: &Video, step: Duration) {
     }
 }
 
-/// Copy the newest picture. False if there is none.
-///
-/// # Safety
-/// `rgb` must have room for `width * height * 3` bytes.
-#[no_mangle]
-unsafe extern "C" fn video_emu_get(rgb: *mut u8, width: c_int, height: c_int) -> bool {
-    let Some(video) = VIDEO.get().filter(|video| (video.width, video.height) == (width, height)) else {
-        return false;
-    };
+/// Copy the newest picture. False if there is none of this size.
+pub fn copy_picture(copy: &mut Vec<u8>, size: (c_int, c_int)) -> bool {
+    let Some(video) = VIDEO.get().filter(|video| (video.width, video.height) == size) else { return false };
     let picture = video.picture.lock().unwrap();
-    // SAFETY: promised by the caller, and the picture has this size or is empty.
-    unsafe { rgb.copy_from_nonoverlapping(picture.as_ptr(), picture.len()) };
+    copy.clone_from(&picture);
     !picture.is_empty()
 }
 
-#[no_mangle]
-extern "C" fn video_emu_set_paused(paused: bool) {
+pub fn pause(paused: bool) {
     if let Some(video) = VIDEO.get() {
         video.paused.store(paused, Relaxed);
     }

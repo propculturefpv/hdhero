@@ -1,10 +1,10 @@
 //! Brightness and colors. The page only shows them: they are changed over the
-//! video, see `ui_image_setting.c`.
+//! video, see `image_overlay.rs`.
 
 use super::app::{self, setting};
-use super::look;
 use super::menu::Page;
 use super::widgets::{self, Rows, Slider};
+use super::{image_overlay, look};
 use crate::ffi;
 use crate::language::tr;
 use crate::lvgl::{Grid, Object, LAST};
@@ -68,10 +68,8 @@ fn enter() {
         };
         app::show_source();
         app::go_to(ffi::APP_STATE_IMS);
-        // SAFETY: LVGL's mutex is held.
-        unsafe { ffi::ims_set_source(kind) };
+        image_overlay::open(kind);
         update();
     }
-    // SAFETY: as above.
-    unsafe { ffi::g_bShowIMS = has_settings };
+    image_overlay::g_bShowIMS.set(has_settings);
 }

@@ -78,7 +78,7 @@ int main(void) {
     log_printf("c.c", "f", 7, LOG_LEVEL_INFO, "%s", "");
     dprintf(out, "open: %d\n", log_file_opened());
     dprintf(out, "nowhere: %d\n", log_file_open("/tmp/none/none.log"));
-    dprintf(out, "one: %d %d\n", log_file_open(one), log_file_opened());
+    dprintf(out, "one: %d ", log_file_open(one)), dprintf(out, "%d\n", log_file_opened()); // in this order
     settle();
     show("one", one);
 

@@ -98,10 +98,14 @@ static void probes(void) {
         printf("- %d MHz\n", entry->freq_mhz);
         uint8_t gain = 0, bw = 9, list[2] = {9, 9};
         bool valid = false;
+        // The probe comes first and on its own: C does not say in which order
+        // the arguments of a call are worked out.
         if (entry->hdz_band >= 0) {
-            call("= %d %d %d", scan_probe_hdzero(entry->hdz_band, entry->hdz_channel, &gain, &valid), gain, valid);
+            int found = scan_probe_hdzero(entry->hdz_band, entry->hdz_channel, &gain, &valid);
+            call("= %d %d %d", found, gain, valid);
             scan_probe_hdzero(entry->hdz_band, entry->hdz_channel, NULL, NULL);
-            call("= %d %d %d", scan_probe_hdzero_sweep(entry->hdz_band, entry->hdz_channel, &gain, &bw), gain, bw);
+            found = scan_probe_hdzero_sweep(entry->hdz_band, entry->hdz_channel, &gain, &bw);
+            call("= %d %d %d", found, gain, bw);
             scan_probe_hdzero_sweep(entry->hdz_band, entry->hdz_channel, NULL, NULL);
         }
         int count = scan_hdz_bw_list(list);
@@ -109,7 +113,8 @@ static void probes(void) {
 #if !defined(HDZGOGGLE)
         if (entry->analog_channel >= 0) {
             uint16_t mv = 0;
-            call("= %d %d %d", scan_probe_analog(entry->analog_channel, &mv, &valid), mv, valid);
+            int found = scan_probe_analog(entry->analog_channel, &mv, &valid);
+            call("= %d %d %d", found, mv, valid);
             scan_probe_analog(entry->analog_channel, NULL, NULL);
         }
         result(scan_probe_both(entry));

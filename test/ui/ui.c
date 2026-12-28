@@ -64,6 +64,7 @@
 #include "ui/page_source.h"
 #include "ui/page_storage.h"
 #include "ui/page_version.h"
+#include "ui/ui_fw_notice.h"
 #include "ui/ui_image_setting.h"
 #include "ui/ui_main_menu.h"
 #include "ui/ui_osd_element_pos.h"

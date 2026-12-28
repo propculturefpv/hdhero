@@ -10,6 +10,7 @@
 
 #include "core/elrs.h"
 #include "driver/fans.h"
+#include "driver/i2c.h"
 
 app_state_t g_app_state = APP_STATE_VIDEO;
 bool g_sdcard_enable, g_sdcard_ready;
@@ -286,7 +287,8 @@ static void run(bool selftest) {
     if (!selftest) names(), fonts();
     for (int i = 0; i < (selftest ? 200 : 1000); i++) {
         shuffle();
-        put("16.8V", next(18), next(48));
+        int row = next(18), column = next(48); // in this order
+        put("16.8V", row, column);
         elrs_osd[next(18)][next(50)] = 33 + next(400);
         int request = fhd_req;
         if (request) wait_for_drawing(); // Not in the middle of the old size.

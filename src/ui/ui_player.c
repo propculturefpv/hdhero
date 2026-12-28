@@ -306,7 +306,7 @@ void load_stars(char *fname) {
 void media_init(char *fname) {
     media = media_instantiate(fname, notify_cb);
     if (!media) {
-        perror("media_instantiate failed.");
+        LOGE("media_instantiate failed.");
         return;
     }
 }

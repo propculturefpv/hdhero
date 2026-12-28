@@ -1002,8 +1002,26 @@ static void story(int number) {
     fflush(stdout);
 }
 
+static bool put_text(const char *path, const char *text) {
+    const int fd = open(path, O_WRONLY);
+    const bool ok = fd >= 0 && write(fd, text, strlen(text)) == (ssize_t)strlen(text);
+    if (fd >= 0) close(fd);
+    return ok;
+}
+
+// Only root may chroot. Anyone else, as in a nix build, becomes root in a user
+// namespace of their own first.
+static bool may_chroot(void) {
+    char uid[40], gid[40];
+    snprintf(uid, sizeof(uid), "0 %d 1", (int)geteuid());
+    snprintf(gid, sizeof(gid), "0 %d 1", (int)getegid());
+    return geteuid() == 0 || (!syscall(SYS_unshare, 0x10000000 /* CLONE_NEWUSER */) && put_text("/proc/self/setgroups", "deny") &&
+                              put_text("/proc/self/uid_map", uid) && put_text("/proc/self/gid_map", gid));
+}
+
 int main(int argc, char **argv) {
     const int first = argc > 1 ? atoi(argv[1]) : 1, last = argc > 2 ? atoi(argv[2]) : first;
+    if (!may_chroot()) return perror("user namespace"), 1;
     // In memory: the order of names in a folder has to be the same on each computer.
     char root[] = "/dev/shm/uiXXXXXX", command[600];
     if (!mkdtemp(root)) return perror("mkdtemp"), 1;

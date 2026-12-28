@@ -21,8 +21,6 @@ extern "C" {
 
 #include "ui/ui_main_menu.h"
 
-extern page_pack_t pp_fans;
-
 void step_topfan();
 void fans_auto_ctrl();
 void change_topfan(uint8_t key);

@@ -74,7 +74,7 @@ linux() {
 }
 
 # Goggle 2 flavour of the Linux emulator. G1 and G2 share the FHD panel but not
-# every UI metric (conf/ui.h) or page feature, so G2-only layout work needs its
+# every UI metric (rust/app/src/ui/look.rs) or page feature, so G2-only layout work needs its
 # own build. Separate build dir; the G1 build above is untouched.
 linux_g2() {
     ensure_image hdzero-dev Dockerfile > /dev/null 2>&1

@@ -436,66 +436,9 @@ pub const LV_CHART_POINT_NONE: u32 = 32767;
 pub const LV_SPINBOX_MAX_DIGIT_COUNT: u32 = 10;
 pub const LV_LED_BRIGHT_MIN: u32 = 80;
 pub const LV_LED_BRIGHT_MAX: u32 = 255;
-pub const TMP_DIR: &[u8; 5] = b"/tmp\0";
-pub const AUDIO_SEL_SH: &[u8; 29] = b"/mnt/app/script/audio_sel.sh\0";
 pub const SETTING_INI_VERSION: u32 = 1;
 pub const SETTING_INI: &[u8; 21] = b"/mnt/app/setting.ini\0";
-pub const TEST_INI: &[u8; 20] = b"/mnt/extsd/test.ini\0";
-pub const REC_START: &[u8; 41] = b"/mnt/app/app/record/gogglecmd -rec start\0";
-pub const REC_STOP: &[u8; 40] = b"/mnt/app/app/record/gogglecmd -rec stop\0";
-pub const REC_STOP_LIVE: &[u8; 41] = b"/mnt/app/app/record/gogglecmd -rec stopl\0";
 pub const REC_CONF: &[u8; 38] = b"/mnt/app/app/record/confs/record.conf\0";
-pub const WIFI_OFF: &[u8; 29] = b"/mnt/app/script/wlan_stop.sh\0";
-pub const WIFI_AP_ON: &[u8; 22] = b"/tmp/wlan_start_ap.sh\0";
-pub const WIFI_STA_ON: &[u8; 23] = b"/tmp/wlan_start_sta.sh\0";
-pub const WIFI_AP_CFG: &[u8; 18] = b"/tmp/hostapd.conf\0";
-pub const WIFI_DHCP_CFG: &[u8; 17] = b"/tmp/udhcpd.conf\0";
-pub const WIFI_STA_CFG: &[u8; 25] = b"/tmp/wpa_supplicant.conf\0";
-pub const WIFI_DNS_CFG: &[u8; 17] = b"/tmp/resolv.conf\0";
-pub const ROOT_PW_SET: &[u8; 20] = b"/tmp/root_pw_set.sh\0";
-pub const FC_OSD_LOCAL_PATH: &[u8; 26] = b"/mnt/app/resource/OSD/FC/\0";
-pub const FC_OSD_SDCARD_PATH: &[u8; 28] = b"/mnt/extsd/resource/OSD/FC/\0";
-pub const RESOURCE_PATH: &[u8; 30] = b"/mnt/app/resource/OSD/GOGGLE/\0";
-pub const RESOURCE_PATH_SDCARD: &[u8; 32] = b"/mnt/extsd/resource/OSD/GOGGLE/\0";
-pub const recording_bmp: &[u8; 14] = b"recording.bmp\0";
-pub const noSdcard_bmp: &[u8; 13] = b"noSdcard.bmp\0";
-pub const lowBattery_gif: &[u8; 15] = b"lowBattery.gif\0";
-pub const fan1_bmp: &[u8; 9] = b"fan1.bmp\0";
-pub const fan2_bmp: &[u8; 9] = b"fan2.bmp\0";
-pub const fan3_bmp: &[u8; 9] = b"fan3.bmp\0";
-pub const fan4_bmp: &[u8; 9] = b"fan4.bmp\0";
-pub const fan5_bmp: &[u8; 9] = b"fan5.bmp\0";
-pub const fan6_bmp: &[u8; 9] = b"fan6.bmp\0";
-pub const VtxTemp1_bmp: &[u8; 13] = b"VtxTemp1.bmp\0";
-pub const VtxTemp2_bmp: &[u8; 13] = b"VtxTemp2.bmp\0";
-pub const VtxTemp3_bmp: &[u8; 13] = b"VtxTemp3.bmp\0";
-pub const VtxTemp4_bmp: &[u8; 13] = b"VtxTemp4.bmp\0";
-pub const VtxTemp5_bmp: &[u8; 13] = b"VtxTemp5.bmp\0";
-pub const VtxTemp6_bmp: &[u8; 13] = b"VtxTemp6.bmp\0";
-pub const VtxTemp7_bmp: &[u8; 13] = b"VtxTemp7.bmp\0";
-pub const VrxTemp7_gif: &[u8; 13] = b"VrxTemp7.gif\0";
-pub const ant1_bmp: &[u8; 9] = b"ant1.bmp\0";
-pub const ant2_bmp: &[u8; 9] = b"ant2.bmp\0";
-pub const ant3_bmp: &[u8; 9] = b"ant3.bmp\0";
-pub const ant4_bmp: &[u8; 9] = b"ant4.bmp\0";
-pub const ant5_bmp: &[u8; 9] = b"ant5.bmp\0";
-pub const ant6_bmp: &[u8; 9] = b"ant6.bmp\0";
-pub const VLQ1_bmp: &[u8; 9] = b"VLQ1.bmp\0";
-pub const VLQ2_bmp: &[u8; 9] = b"VLQ2.bmp\0";
-pub const VLQ3_bmp: &[u8; 9] = b"VLQ3.bmp\0";
-pub const VLQ4_bmp: &[u8; 9] = b"VLQ4.bmp\0";
-pub const VLQ5_bmp: &[u8; 9] = b"VLQ5.bmp\0";
-pub const VLQ6_bmp: &[u8; 9] = b"VLQ6.bmp\0";
-pub const VLQ7_bmp: &[u8; 9] = b"VLQ7.bmp\0";
-pub const VLQ8_bmp: &[u8; 9] = b"VLQ8.bmp\0";
-pub const VLQ9_bmp: &[u8; 9] = b"VLQ9.bmp\0";
-pub const blank_bmp: &[u8; 15] = b"blank36x36.bmp\0";
-pub const LLOCK_bmp: &[u8; 10] = b"llock.bmp\0";
-pub const DEF_VIDEOICON: &[u8; 14] = b"videoicon.jpg\0";
-pub const FOCUS_CHART_IMG: &[u8; 16] = b"focus_chart.png\0";
-pub const DIAL_CLICK_IMG: &[u8; 15] = b"dial_click.png\0";
-pub const DIAL_SCROLL_IMG: &[u8; 16] = b"dial_scroll.png\0";
-pub const RIGHT_BUTTON_IMG: &[u8; 17] = b"right_button.png\0";
 pub const MAX_PANELS: u32 = 13;
 pub const CELL_MIN_COUNT: u32 = 2;
 pub const CELL_MAX_COUNT: u32 = 6;
@@ -667,188 +610,14 @@ pub const RESPEED_WAIT_TIME: u32 = 50;
 pub const SIDE_TEMPERATURE_RISKH: u32 = 850;
 pub const TOP_TEMPERATURE_RISKH: u32 = 500;
 pub const TOP_TEMPERATURE_NORM: u32 = 400;
-pub const ITEMS_LAYOUT_ROWS: u32 = 3;
-pub const ITEMS_LAYOUT_COLS: u32 = 3;
-pub const ITEMS_LAYOUT_CNT: u32 = 9;
-pub const ITEM_GAP_W: u32 = 30;
-pub const ITEM_GAP_H: u32 = 50;
-pub const PB_X_START: u32 = 0;
-pub const PB_Y_START: u32 = 0;
-pub const ITEM_STATE_INVISIBLE: u32 = 0;
-pub const ITEM_STATE_HIGHLIGHT: u32 = 1;
-pub const ITEM_STATE_NORMAL: u32 = 2;
-pub const MAX_VIDEO_FILES: u32 = 999;
 pub const ANALOG_CHANNEL_NUM: u32 = 48;
 pub const CURRENT_VER_MAX: u32 = 128;
 pub const COMMIT_VER_MAX: u32 = 10;
-pub const SCREEN_HMAX: u32 = 1900;
-pub const SCREEN_VMAX: u32 = 1000;
-pub const STATUSBAR_WIDTH: u32 = 1900;
-pub const STATUSBAR_HEIGHT: u32 = 96;
-pub const STATUSBAR_POS_OFFSET_X: u32 = 0;
-pub const STATUSBAR_POS_OFFSET_Y: u32 = 0;
-pub const STATUSBAR_BG_COLOR: u32 = 1250067;
-pub const STATUSBAR_TEXT_COLOR_NORMAL: u32 = 16777215;
-pub const STATUSBAR_TEXT_COLOR_WARNING: u32 = 16711680;
-pub const IMG_HDZ_LOGO_WIDTH: u32 = 264;
-pub const IMG_HDZ_LOGO_HEIGHT: u32 = 96;
-pub const IMG_SDCARD_WIDTH: u32 = 64;
-pub const IMG_SDCARD_HEIGHT: u32 = 96;
-pub const IMG_IC_WIDTH: u32 = 64;
-pub const IMG_IC_HEIGHT: u32 = 96;
-pub const IMG_BACKPACK_WIDTH: u32 = 64;
-pub const IMG_BACKPACK_HEIGHT: u32 = 96;
-pub const IMG_WIFI_WIDTH: u32 = 64;
-pub const IMG_WIFI_HEIGHT: u32 = 96;
-pub const IMG_BAT_WIDTH: u32 = 64;
-pub const IMG_BAT_HEIGHT: u32 = 96;
-pub const LABEL_SDCARD_WIDTH: u32 = 256;
-pub const LABEL_CHANNEL_WIDTH: u32 = 256;
-pub const LABEL_BACKPACK_WIDTH: u32 = 256;
-pub const LABEL_WIFI_WIDTH: u32 = 256;
-pub const LABEL_BAT_WIDTH: u32 = 128;
-pub const IMG_HDZ_LOGO_POS_X: u32 = 0;
-pub const IMG_HDZ_LOGO_POS_Y: u32 = 0;
-pub const IMG_SDCARD_POS_X: u32 = 264;
-pub const IMG_SDCARD_POS_Y: u32 = 0;
-pub const LABEL_SDCARD_POS_X: u32 = 328;
-pub const LABEL_SDCARD_POS_Y: u32 = 25;
-pub const IMG_IC_POS_X: u32 = 614;
-pub const IMG_IC_POS_Y: u32 = 0;
-pub const LABEL_CHANNEL_POS_X: u32 = 678;
-pub const LABEL_CHANNEL_POS_Y: u32 = 40;
-pub const IMG_BACKPACK_POS_X: u32 = 964;
-pub const IMG_BACKPACK_POS_Y: u32 = 0;
-pub const LABEL_BACKPACK_POS_X: u32 = 1028;
-pub const LABEL_BACKPACK_POS_Y: u32 = 40;
-pub const IMG_WIFI_POS_X: u32 = 1314;
-pub const IMG_WIFI_POS_Y: u32 = 0;
-pub const LABEL_WIFI_POS_X: u32 = 1378;
-pub const LABEL_WIFI_POS_Y: u32 = 40;
-pub const IMG_BAT_POS_X: u32 = 1664;
-pub const IMG_BAT_POS_Y: u32 = 0;
-pub const LABEL_BAT_POS_X: u32 = 1728;
-pub const LABEL_BAT_POS_Y: u32 = 40;
-pub const MENU_WIDTH: u32 = 1900;
-pub const MENU_HEIGHT: u32 = 904;
-pub const MENU_POS_OFFSET_X: u32 = 0;
-pub const MENU_POS_OFFSET_Y: u32 = 96;
-pub const MENU_BG_COLOR: u32 = 4210752;
-pub const MENU_TEXT_COLOR: u32 = 16777215;
-pub const MENU_LV2_POS_X: u32 = 0;
-pub const MENU_LV2_POS_Y: u32 = 100;
-pub const MENU_LV2_WIDTH: u32 = 1050;
-pub const MENU_LV2_HEIGHT: u32 = 804;
-pub const MENU_LV2_BG_COLOR: u32 = 1250067;
-pub const MENU_LV2_TEXT_COLOR: u32 = 16777215;
-pub const MENU_LV2_LABEL_TITLE_POS_X: u32 = 100;
-pub const MENU_LV2_LABEL_TITLE_POS_Y: u32 = 130;
-pub const MENU_LV2_ITEM_START_X: u32 = 150;
-pub const MENU_LV2_ITEM_START_Y: u32 = 190;
-pub const MENU_LV2_ITEM_INTERVAL_Y: u32 = 60;
-pub const MENU_LV2_SLIDER_LABEL_WIDTH: u32 = 256;
-pub const MENU_LV2_SLIDER_LABEL_HEIGHT: u32 = 60;
-pub const MENU_LV2_SLIDER_WIDTH: u32 = 320;
-pub const MENU_LV2_SLIDER_HEIGHT: u32 = 2;
-pub const MENU_LV2_SLIDER_POS_X: u32 = 456;
-pub const MENU_LV2_SLIDER_POS_Y_OFFSET: u32 = 16;
-pub const MENU_LV2_SLIDER_VALUE_POS_X: u32 = 826;
-pub const MENU_LV2_SLIDER_VALUE_POS_Y_OFFSET: u32 = 0;
-pub const ROOT_PAGE_WIDTH: u32 = 264;
-pub const ROOT_PAGE_HEIGHT: u32 = 904;
-pub const ROOT_PAGE_POS_X: u32 = 0;
-pub const ROOT_PAGE_POS_Y: u32 = 0;
-pub const SECTION_WIDTH: u32 = 264;
-pub const SECTION_HEIGHT: u32 = 904;
-pub const SECTION_POS_X: u32 = 0;
-pub const SECTION_POS_Y: u32 = 0;
-pub const PAGE_WIDTH_OFFSET: i32 = -2;
-pub const PAGE_SCANNOW_WIDTH: u32 = 1634;
-pub const PAGE_SCANNOW_HEIGHT: u32 = 904;
-pub const CONT_SCANNOW_WIDTH: u32 = 1634;
-pub const CONT_SCANNOW_HEIGHT: u32 = 250;
-pub const CONT_SCANNOW_POS_X: u32 = 0;
-pub const CONT_SCANNOW_POS_Y: u32 = 0;
-pub const OBJ_PROGRESSBAR_WIDTH: u32 = 600;
-pub const OBJ_PROGRESSBAR_HEIGHT: u32 = 50;
-pub const OBJ_PROGRESSBAR_POS_X: u32 = 100;
-pub const OBJ_PROGRESSBAR_POS_Y: u32 = 100;
-pub const OBJ_PROGRESSBAR_COLOR_INVALID: u32 = 16777215;
-pub const OBJ_PROGRESSBAR_COLOR_VALID: u32 = 65280;
-pub const LABEL_PROGRESSBAR_POS_X: u32 = 100;
-pub const LABEL_PROGRESSBAR_POS_Y: u32 = 60;
-pub const LABEL_HELP_INFO_POS_X: u32 = 1050;
-pub const LABEL_HELP_INFO_POS_Y: u32 = 80;
-pub const CONT2_SCANNOW_WIDTH: u32 = 1634;
-pub const CONT2_SCANNOW_HEIGHT: u32 = 654;
-pub const CONT2_SCANNOW_POS_X: u32 = 0;
-pub const CONT2_SCANNOW_POS_Y: u32 = 0;
-pub const SIGNAL_START_X: u32 = 300;
-pub const SIGNAL_START_Y: u32 = 50;
-pub const SIGNAL_INTERVAL_X: u32 = 600;
-pub const SIGNAL_INTERVAL_Y: u32 = 80;
-pub const CHANNEL_IMG0_WIDTH: u32 = 77;
-pub const CHANNEL_IMG0_HEIGHT: u32 = 77;
-pub const CHANNEL_IMG0_START_X: u32 = 300;
-pub const CHANNEL_IMG0_START_Y: u32 = 50;
-pub const CHANNEL_LABEL_START_X: u32 = 377;
-pub const CHANNEL_LABEL_START_Y: u32 = 75;
-pub const CHANNEL_IMG1_WIDTH: u32 = 164;
-pub const CHANNEL_IMG1_HEIGHT: u32 = 78;
-pub const CHANNEL_IMG1_START_X: u32 = 437;
-pub const CHANNEL_IMG1_START_Y: u32 = 40;
-pub const PAGE_SOURCE_WIDTH: u32 = 1634;
-pub const PAGE_SOURCE_HEIGHT: u32 = 904;
-pub const CONT_SOURCE_WIDTH: u32 = 1634;
-pub const CONT_SOURCE_HEIGHT: u32 = 904;
-pub const PAGE_IMAGESETTINGS_WIDTH: u32 = 1634;
-pub const PAGE_IMAGESETTINGS_HEIGHT: u32 = 904;
-pub const CONT_IMAGESETTINGS_WIDTH: u32 = 1634;
-pub const CONT_IMAGESETTINGS_HEIGHT: u32 = 904;
-pub const PAGE_POWER_WIDTH: u32 = 1634;
-pub const PAGE_POWER_HEIGHT: u32 = 904;
-pub const CONT_POWER_WIDTH: u32 = 1634;
-pub const CONT_POWER_HEIGHT: u32 = 904;
-pub const PAGE_FANS_WIDTH: u32 = 1634;
-pub const PAGE_FANS_HEIGHT: u32 = 904;
-pub const CONT_FANS_WIDTH: u32 = 1634;
-pub const CONT_FANS_HEIGHT: u32 = 904;
-pub const PAGE_RECORD_WIDTH: u32 = 1634;
-pub const PAGE_RECORD_HEIGHT: u32 = 904;
-pub const CONT_RECORD_WIDTH: u32 = 1634;
-pub const CONT_RECORD_HEIGHT: u32 = 904;
-pub const PAGE_AUTOSCAN_WIDTH: u32 = 1634;
-pub const PAGE_AUTOSCAN_HEIGHT: u32 = 904;
-pub const CONT_AUTOSCAN_WIDTH: u32 = 1634;
-pub const CONT_AUTOSCAN_HEIGHT: u32 = 904;
-pub const PAGE_CONNECTIONS_WIDTH: u32 = 1634;
-pub const PAGE_CONNECTIONS_HEIGHT: u32 = 904;
-pub const CONT_CONNECTIONS_WIDTH: u32 = 1634;
-pub const CONT_CONNECTIONS_HEIGHT: u32 = 904;
-pub const PAGE_HEADTRACKER_WIDTH: u32 = 1634;
-pub const PAGE_HEADTRACKER_HEIGHT: u32 = 904;
-pub const CONT_HEADTRACKER_WIDTH: u32 = 1634;
-pub const CONT_HEADTRACKER_HEIGHT: u32 = 904;
-pub const PAGE_PLAYBACK_WIDTH: u32 = 1634;
-pub const PAGE_PLAYBACK_HEIGHT: u32 = 904;
-pub const CONT_PLAYBACK_WIDTH: u32 = 1634;
-pub const CONT_PLAYBACK_HEIGHT: u32 = 904;
-pub const CONT_PLAYBACK_IMG_START_X: u32 = 150;
-pub const CONT_PLAYBACK_IMG_START_Y: u32 = 190;
-pub const PAGE_VERSION_WIDTH: u32 = 1634;
-pub const PAGE_VERSION_HEIGHT: u32 = 904;
-pub const CONT_VERSION_WIDTH: u32 = 1634;
-pub const CONT_VERSION_HEIGHT: u32 = 904;
-pub const IMS_CANVAS_WIDTH: u32 = 430;
-pub const IMS_CANVAS_HEIGHT: u32 = 190;
-pub const SLIDER_XSTART: u32 = 170;
-pub const SLIDER_XEND: u32 = 350;
-pub const SLIDER_WIDTH: u32 = 5;
-pub const IMS_ITEM_COUNT: u32 = 8;
-pub const MAX_STARS: u32 = 10;
 pub const DISP_OVERSCAN: u32 = 8;
 pub const DISP_HOR_RES_HD: u32 = 1280;
 pub const DISP_VER_RES_HD: u32 = 720;
+pub const DISP_HOR_RES_FHD: u32 = 1920;
+pub const DISP_VER_RES_FHD: u32 = 1080;
 pub const DRAW_HOR_RES_HD: u32 = 1288;
 pub const DRAW_VER_RES_HD: u32 = 728;
 pub const DRAW_HOR_RES_FHD: u32 = 1928;
@@ -16399,137 +16168,6 @@ impl Default for _source_info {
     }
 }
 pub type source_info_t = _source_info;
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct btn_with_arr_t {
-    pub container: *mut lv_obj_t,
-    pub arrow: *mut lv_obj_t,
-    pub btn: *mut lv_obj_t,
-    pub label: *mut lv_obj_t,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of btn_with_arr_t"][::core::mem::size_of::<btn_with_arr_t>() - 16usize];
-    ["Alignment of btn_with_arr_t"][::core::mem::align_of::<btn_with_arr_t>() - 4usize];
-    ["Offset of field: btn_with_arr_t::container"][::core::mem::offset_of!(btn_with_arr_t, container) - 0usize];
-    ["Offset of field: btn_with_arr_t::arrow"][::core::mem::offset_of!(btn_with_arr_t, arrow) - 4usize];
-    ["Offset of field: btn_with_arr_t::btn"][::core::mem::offset_of!(btn_with_arr_t, btn) - 8usize];
-    ["Offset of field: btn_with_arr_t::label"][::core::mem::offset_of!(btn_with_arr_t, label) - 12usize];
-};
-impl Default for btn_with_arr_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct btn_group_t {
-    pub btn_a: [btn_with_arr_t; 6usize],
-    pub valid: ::core::ffi::c_int,
-    pub current: ::core::ffi::c_int,
-    pub label: *mut lv_obj_t,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of btn_group_t"][::core::mem::size_of::<btn_group_t>() - 108usize];
-    ["Alignment of btn_group_t"][::core::mem::align_of::<btn_group_t>() - 4usize];
-    ["Offset of field: btn_group_t::btn_a"][::core::mem::offset_of!(btn_group_t, btn_a) - 0usize];
-    ["Offset of field: btn_group_t::valid"][::core::mem::offset_of!(btn_group_t, valid) - 96usize];
-    ["Offset of field: btn_group_t::current"][::core::mem::offset_of!(btn_group_t, current) - 100usize];
-    ["Offset of field: btn_group_t::label"][::core::mem::offset_of!(btn_group_t, label) - 104usize];
-};
-impl Default for btn_group_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct slider_group_t {
-    pub slider: *mut lv_obj_t,
-    pub name: *mut lv_obj_t,
-    pub label: *mut lv_obj_t,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of slider_group_t"][::core::mem::size_of::<slider_group_t>() - 12usize];
-    ["Alignment of slider_group_t"][::core::mem::align_of::<slider_group_t>() - 4usize];
-    ["Offset of field: slider_group_t::slider"][::core::mem::offset_of!(slider_group_t, slider) - 0usize];
-    ["Offset of field: slider_group_t::name"][::core::mem::offset_of!(slider_group_t, name) - 4usize];
-    ["Offset of field: slider_group_t::label"][::core::mem::offset_of!(slider_group_t, label) - 8usize];
-};
-impl Default for slider_group_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct panel_arr_t {
-    pub panel: [*mut lv_obj_t; 13usize],
-    pub cur: ::core::ffi::c_int,
-    pub max: ::core::ffi::c_int,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of panel_arr_t"][::core::mem::size_of::<panel_arr_t>() - 60usize];
-    ["Alignment of panel_arr_t"][::core::mem::align_of::<panel_arr_t>() - 4usize];
-    ["Offset of field: panel_arr_t::panel"][::core::mem::offset_of!(panel_arr_t, panel) - 0usize];
-    ["Offset of field: panel_arr_t::cur"][::core::mem::offset_of!(panel_arr_t, cur) - 52usize];
-    ["Offset of field: panel_arr_t::max"][::core::mem::offset_of!(panel_arr_t, max) - 56usize];
-};
-impl Default for panel_arr_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct menu_obj_s {
-    pub cont: *mut lv_obj_t,
-    pub icon: *mut lv_obj_t,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of menu_obj_s"][::core::mem::size_of::<menu_obj_s>() - 8usize];
-    ["Alignment of menu_obj_s"][::core::mem::align_of::<menu_obj_s>() - 4usize];
-    ["Offset of field: menu_obj_s::cont"][::core::mem::offset_of!(menu_obj_s, cont) - 0usize];
-    ["Offset of field: menu_obj_s::icon"][::core::mem::offset_of!(menu_obj_s, icon) - 4usize];
-};
-impl Default for menu_obj_s {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-pub const LV_MENU_ITEM_BUILDER_VARIANT_1: _bindgen_ty_52 = 0;
-pub const LV_MENU_ITEM_BUILDER_VARIANT_2: _bindgen_ty_52 = 1;
-pub type _bindgen_ty_52 = ::core::ffi::c_uint;
-pub type lv_menu_builder_variant_t = u8;
 unsafe extern "C" {
     pub static mut g_sdcard_enable: bool;
 }
@@ -16550,166 +16188,6 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub static mut g_source_info: source_info_t;
-}
-unsafe extern "C" {
-    pub fn create_text(
-        s: *mut menu_obj_s,
-        parent: *mut lv_obj_t,
-        is_icon: bool,
-        txt: *const ::core::ffi::c_char,
-        builder_variant: lv_menu_builder_variant_t,
-    ) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn create_slider_item(
-        slider_group: *mut slider_group_t,
-        parent: *mut lv_obj_t,
-        name: *const ::core::ffi::c_char,
-        range: ::core::ffi::c_int,
-        default_value: ::core::ffi::c_int,
-        row: ::core::ffi::c_int,
-    );
-}
-unsafe extern "C" {
-    pub fn create_slider_item_compact(
-        slider_group: *mut slider_group_t,
-        parent: *mut lv_obj_t,
-        name: *const ::core::ffi::c_char,
-        range: ::core::ffi::c_int,
-        default_value: ::core::ffi::c_int,
-        row: ::core::ffi::c_int,
-        font: *const lv_font_t,
-    );
-}
-unsafe extern "C" {
-    pub fn update_slider_item_with_value(slider_group: *mut slider_group_t, value: ::core::ffi::c_int);
-}
-unsafe extern "C" {
-    pub fn create_btn_item(
-        parent: *mut lv_obj_t,
-        name: *const ::core::ffi::c_char,
-        col: ::core::ffi::c_int,
-        row: ::core::ffi::c_int,
-    );
-}
-unsafe extern "C" {
-    pub fn create_dropdown_item(
-        parent: *mut lv_obj_t,
-        options: *const ::core::ffi::c_char,
-        col: ::core::ffi::c_int,
-        row: ::core::ffi::c_int,
-        width: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-        col_span: ::core::ffi::c_int,
-        pad_top: ::core::ffi::c_int,
-        column_align: lv_grid_align_t,
-        font: *const lv_font_t,
-    ) -> *mut lv_obj_t;
-}
-unsafe extern "C" {
-    pub fn create_label_item_compact(
-        parent: *mut lv_obj_t,
-        name: *const ::core::ffi::c_char,
-        col: ::core::ffi::c_int,
-        row: ::core::ffi::c_int,
-        cols: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-        text_align: lv_text_align_t,
-        col_align: lv_grid_align_t,
-        font: *const lv_font_t,
-    ) -> *mut lv_obj_t;
-}
-unsafe extern "C" {
-    pub fn create_msgbox_item(title: *const ::core::ffi::c_char, message: *const ::core::ffi::c_char) -> *mut lv_obj_t;
-}
-unsafe extern "C" {
-    pub fn create_label_item(
-        parent: *mut lv_obj_t,
-        name: *const ::core::ffi::c_char,
-        col: ::core::ffi::c_int,
-        row: ::core::ffi::c_int,
-        cols: ::core::ffi::c_int,
-    ) -> *mut lv_obj_t;
-}
-unsafe extern "C" {
-    pub fn create_info_item(
-        parent: *mut lv_obj_t,
-        name: *const ::core::ffi::c_char,
-        col: ::core::ffi::c_int,
-        row: ::core::ffi::c_int,
-        cols: ::core::ffi::c_int,
-    ) -> *mut lv_obj_t;
-}
-unsafe extern "C" {
-    pub fn create_btn_group_item_compact(
-        btn_group: *mut btn_group_t,
-        parent: *mut lv_obj_t,
-        count: ::core::ffi::c_int,
-        name: *const ::core::ffi::c_char,
-        name0: *const ::core::ffi::c_char,
-        name1: *const ::core::ffi::c_char,
-        name2: *const ::core::ffi::c_char,
-        name3: *const ::core::ffi::c_char,
-        row: ::core::ffi::c_int,
-        height: ::core::ffi::c_int,
-        arrow_scale_percent: ::core::ffi::c_int,
-        font: *const lv_font_t,
-    );
-}
-unsafe extern "C" {
-    pub fn create_btn_group_item(
-        btn_group: *mut btn_group_t,
-        parent: *mut lv_obj_t,
-        count: ::core::ffi::c_int,
-        name: *const ::core::ffi::c_char,
-        name0: *const ::core::ffi::c_char,
-        name1: *const ::core::ffi::c_char,
-        name2: *const ::core::ffi::c_char,
-        name3: *const ::core::ffi::c_char,
-        row: ::core::ffi::c_int,
-    );
-}
-unsafe extern "C" {
-    pub fn create_btn_group_item2(
-        btn_group: *mut btn_group_t,
-        parent: *mut lv_obj_t,
-        count: ::core::ffi::c_int,
-        name: *const ::core::ffi::c_char,
-        name0: *const ::core::ffi::c_char,
-        name1: *const ::core::ffi::c_char,
-        name2: *const ::core::ffi::c_char,
-        name3: *const ::core::ffi::c_char,
-        name4: *const ::core::ffi::c_char,
-        name5: *const ::core::ffi::c_char,
-        row: ::core::ffi::c_int,
-    );
-}
-unsafe extern "C" {
-    pub fn btn_group_set_sel(btn_group: *mut btn_group_t, sel: ::core::ffi::c_int);
-}
-unsafe extern "C" {
-    pub fn btn_group_get_sel(btn_group: *mut btn_group_t) -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn btn_group_toggle_sel(btn_group: *mut btn_group_t);
-}
-unsafe extern "C" {
-    pub fn create_select_item(arr: *mut panel_arr_t, parent: *mut lv_obj_t);
-}
-unsafe extern "C" {
-    pub fn set_select_item(arr: *const panel_arr_t, row: ::core::ffi::c_int);
-}
-unsafe extern "C" {
-    pub fn slider_show(slider_group: *mut slider_group_t, visible: bool);
-}
-unsafe extern "C" {
-    pub fn slider_enable(slider_group: *mut slider_group_t, enable: bool);
-}
-unsafe extern "C" {
-    pub fn btn_group_show(btn_group: *mut btn_group_t, visible: bool);
-}
-unsafe extern "C" {
-    pub fn btn_group_enable(btn_group: *mut btn_group_t, enable: bool);
 }
 pub const APP_STATE_MAINMENU: app_state_t = 0;
 pub const APP_STATE_SUBMENU: app_state_t = 1;
@@ -17834,10 +17312,10 @@ const _: () = {
     ["Offset of field: setting_clock_t::sec"][::core::mem::offset_of!(setting_clock_t, sec) - 20usize];
     ["Offset of field: setting_clock_t::format"][::core::mem::offset_of!(setting_clock_t, format) - 24usize];
 };
-pub const WIFI_MODE_AP: _bindgen_ty_53 = 0;
-pub const WIFI_MODE_STA: _bindgen_ty_53 = 1;
-pub const WIFI_MODE_COUNT: _bindgen_ty_53 = 2;
-pub type _bindgen_ty_53 = ::core::ffi::c_uint;
+pub const WIFI_MODE_AP: _bindgen_ty_52 = 0;
+pub const WIFI_MODE_STA: _bindgen_ty_52 = 1;
+pub const WIFI_MODE_COUNT: _bindgen_ty_52 = 2;
+pub type _bindgen_ty_52 = ::core::ffi::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct wifi_t {
@@ -20743,61 +20221,6 @@ unsafe extern "C" {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct page_pack_t {
-    pub name: *mut ::core::ffi::c_char,
-    pub p_arr: panel_arr_t,
-    pub page: *mut lv_obj_t,
-    pub icon: *mut lv_obj_t,
-    pub label: *mut lv_obj_t,
-    pub create:
-        ::core::option::Option<unsafe extern "C" fn(parent: *mut lv_obj_t, arr: *mut panel_arr_t) -> *mut lv_obj_t>,
-    pub enter: ::core::option::Option<unsafe extern "C" fn()>,
-    pub exit: ::core::option::Option<unsafe extern "C" fn()>,
-    pub on_created: ::core::option::Option<unsafe extern "C" fn()>,
-    pub on_update: ::core::option::Option<unsafe extern "C" fn(delta_ms: u32)>,
-    pub on_roller: ::core::option::Option<unsafe extern "C" fn(key: u8)>,
-    pub on_click: ::core::option::Option<unsafe extern "C" fn(key: u8, sel: ::core::ffi::c_int)>,
-    pub on_right_button: ::core::option::Option<unsafe extern "C" fn(is_short: bool)>,
-    pub on_back: ::core::option::Option<unsafe extern "C" fn() -> bool>,
-    pub post_bootup_run_priority: i32,
-    pub post_bootup_run_function:
-        ::core::option::Option<unsafe extern "C" fn(complete_callback: ::core::option::Option<unsafe extern "C" fn()>)>,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of page_pack_t"][::core::mem::size_of::<page_pack_t>() - 120usize];
-    ["Alignment of page_pack_t"][::core::mem::align_of::<page_pack_t>() - 4usize];
-    ["Offset of field: page_pack_t::name"][::core::mem::offset_of!(page_pack_t, name) - 0usize];
-    ["Offset of field: page_pack_t::p_arr"][::core::mem::offset_of!(page_pack_t, p_arr) - 4usize];
-    ["Offset of field: page_pack_t::page"][::core::mem::offset_of!(page_pack_t, page) - 64usize];
-    ["Offset of field: page_pack_t::icon"][::core::mem::offset_of!(page_pack_t, icon) - 68usize];
-    ["Offset of field: page_pack_t::label"][::core::mem::offset_of!(page_pack_t, label) - 72usize];
-    ["Offset of field: page_pack_t::create"][::core::mem::offset_of!(page_pack_t, create) - 76usize];
-    ["Offset of field: page_pack_t::enter"][::core::mem::offset_of!(page_pack_t, enter) - 80usize];
-    ["Offset of field: page_pack_t::exit"][::core::mem::offset_of!(page_pack_t, exit) - 84usize];
-    ["Offset of field: page_pack_t::on_created"][::core::mem::offset_of!(page_pack_t, on_created) - 88usize];
-    ["Offset of field: page_pack_t::on_update"][::core::mem::offset_of!(page_pack_t, on_update) - 92usize];
-    ["Offset of field: page_pack_t::on_roller"][::core::mem::offset_of!(page_pack_t, on_roller) - 96usize];
-    ["Offset of field: page_pack_t::on_click"][::core::mem::offset_of!(page_pack_t, on_click) - 100usize];
-    ["Offset of field: page_pack_t::on_right_button"][::core::mem::offset_of!(page_pack_t, on_right_button) - 104usize];
-    ["Offset of field: page_pack_t::on_back"][::core::mem::offset_of!(page_pack_t, on_back) - 108usize];
-    ["Offset of field: page_pack_t::post_bootup_run_priority"]
-        [::core::mem::offset_of!(page_pack_t, post_bootup_run_priority) - 112usize];
-    ["Offset of field: page_pack_t::post_bootup_run_function"]
-        [::core::mem::offset_of!(page_pack_t, post_bootup_run_function) - 116usize];
-};
-impl Default for page_pack_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
 pub struct progress_bar_t {
     pub bar: *mut lv_obj_t,
     pub start: ::core::ffi::c_int,
@@ -20866,24 +20289,6 @@ unsafe extern "C" {
     pub fn progress_bar_update();
 }
 unsafe extern "C" {
-    pub static mut pp_analog_rssi: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_audio: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_autoscan: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_clock: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_elrs: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_fans: page_pack_t;
-}
-unsafe extern "C" {
     pub fn step_topfan();
 }
 unsafe extern "C" {
@@ -20893,130 +20298,13 @@ unsafe extern "C" {
     pub fn change_topfan(key: u8);
 }
 unsafe extern "C" {
-    pub static mut pp_focus_chart: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_headtracker: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_imagesettings: page_pack_t;
-}
-unsafe extern "C" {
     pub fn set_slider_value();
-}
-unsafe extern "C" {
-    pub static mut pp_input: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_osd: page_pack_t;
 }
 unsafe extern "C" {
     pub fn page_osd_update_ui_elements();
 }
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct media_file_node_t {
-    pub filename: [::core::ffi::c_char; 64usize],
-    pub label: [::core::ffi::c_char; 64usize],
-    pub ext: [::core::ffi::c_char; 16usize],
-    pub size: ::core::ffi::c_int,
-    pub star: bool,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of media_file_node_t"][::core::mem::size_of::<media_file_node_t>() - 152usize];
-    ["Alignment of media_file_node_t"][::core::mem::align_of::<media_file_node_t>() - 4usize];
-    ["Offset of field: media_file_node_t::filename"][::core::mem::offset_of!(media_file_node_t, filename) - 0usize];
-    ["Offset of field: media_file_node_t::label"][::core::mem::offset_of!(media_file_node_t, label) - 64usize];
-    ["Offset of field: media_file_node_t::ext"][::core::mem::offset_of!(media_file_node_t, ext) - 128usize];
-    ["Offset of field: media_file_node_t::size"][::core::mem::offset_of!(media_file_node_t, size) - 144usize];
-    ["Offset of field: media_file_node_t::star"][::core::mem::offset_of!(media_file_node_t, star) - 148usize];
-};
-impl Default for media_file_node_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct media_db_t {
-    pub list: [media_file_node_t; 999usize],
-    pub count: ::core::ffi::c_int,
-    pub cur_sel: ::core::ffi::c_int,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of media_db_t"][::core::mem::size_of::<media_db_t>() - 151856usize];
-    ["Alignment of media_db_t"][::core::mem::align_of::<media_db_t>() - 4usize];
-    ["Offset of field: media_db_t::list"][::core::mem::offset_of!(media_db_t, list) - 0usize];
-    ["Offset of field: media_db_t::count"][::core::mem::offset_of!(media_db_t, count) - 151848usize];
-    ["Offset of field: media_db_t::cur_sel"][::core::mem::offset_of!(media_db_t, cur_sel) - 151852usize];
-};
-impl Default for media_db_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct pb_ui_item_t {
-    pub _img: *mut lv_obj_t,
-    pub _label: *mut lv_obj_t,
-    pub _arrow: *mut lv_obj_t,
-    pub _star: *mut lv_obj_t,
-    pub x: u16,
-    pub y: u16,
-    pub state: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of pb_ui_item_t"][::core::mem::size_of::<pb_ui_item_t>() - 24usize];
-    ["Alignment of pb_ui_item_t"][::core::mem::align_of::<pb_ui_item_t>() - 4usize];
-    ["Offset of field: pb_ui_item_t::_img"][::core::mem::offset_of!(pb_ui_item_t, _img) - 0usize];
-    ["Offset of field: pb_ui_item_t::_label"][::core::mem::offset_of!(pb_ui_item_t, _label) - 4usize];
-    ["Offset of field: pb_ui_item_t::_arrow"][::core::mem::offset_of!(pb_ui_item_t, _arrow) - 8usize];
-    ["Offset of field: pb_ui_item_t::_star"][::core::mem::offset_of!(pb_ui_item_t, _star) - 12usize];
-    ["Offset of field: pb_ui_item_t::x"][::core::mem::offset_of!(pb_ui_item_t, x) - 16usize];
-    ["Offset of field: pb_ui_item_t::y"][::core::mem::offset_of!(pb_ui_item_t, y) - 18usize];
-    ["Offset of field: pb_ui_item_t::state"][::core::mem::offset_of!(pb_ui_item_t, state) - 20usize];
-};
-impl Default for pb_ui_item_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
-unsafe extern "C" {
-    pub static mut pp_playback: page_pack_t;
-}
 unsafe extern "C" {
     pub fn pb_key(key: u8);
-}
-unsafe extern "C" {
-    pub fn get_videofile_cnt() -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn clear_videofile_cnt();
-}
-unsafe extern "C" {
-    pub static mut pp_power: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_record: page_pack_t;
 }
 pub const RACE_BAND: band_t = 0;
 pub const LOW_BAND: band_t = 1;
@@ -21028,28 +20316,10 @@ unsafe extern "C" {
     pub static mut user_select_index: ::core::ffi::c_int;
 }
 unsafe extern "C" {
-    pub fn scan() -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
-    pub fn scan_reinit() -> ::core::ffi::c_int;
-}
-unsafe extern "C" {
     pub fn autoscan_exit();
 }
 unsafe extern "C" {
-    pub fn page_scannow_set_channel_label();
-}
-unsafe extern "C" {
     pub fn page_scannow_set_boot_scan_mode(mode: ::core::ffi::c_int);
-}
-unsafe extern "C" {
-    pub static mut pp_scannow: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_sleep: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_source: page_pack_t;
 }
 unsafe extern "C" {
     pub fn source_status_timer();
@@ -21065,12 +20335,6 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn page_source_select_auto_detect();
-}
-unsafe extern "C" {
-    pub static mut pp_spectrum: page_pack_t;
-}
-unsafe extern "C" {
-    pub static mut pp_storage: page_pack_t;
 }
 unsafe extern "C" {
     pub fn page_storage_was_sd_repair_invoked() -> bool;
@@ -21120,31 +20384,10 @@ impl Default for sys_version_t {
     }
 }
 unsafe extern "C" {
-    pub static mut pp_version: page_pack_t;
-}
-unsafe extern "C" {
-    pub fn version_update(sel: ::core::ffi::c_int);
-}
-unsafe extern "C" {
-    pub fn process_bar_update(value0: ::core::ffi::c_int, value1: ::core::ffi::c_int);
-}
-unsafe extern "C" {
-    pub fn bar_update(sel: ::core::ffi::c_int, value: ::core::ffi::c_int);
-}
-unsafe extern "C" {
-    pub fn version_update_title();
-}
-unsafe extern "C" {
     pub fn generate_current_version(sys_ver: *mut sys_version_t) -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
     pub fn thread_version(ptr: *mut ::core::ffi::c_void) -> *mut ::core::ffi::c_void;
-}
-unsafe extern "C" {
-    pub static mut pp_wifi: page_pack_t;
-}
-unsafe extern "C" {
-    pub fn page_wifi_get_statusbar_text(buffer: *mut ::core::ffi::c_char, size: ::core::ffi::c_int);
 }
 pub const FW_NOTICE_KEY_UP: fw_notice_key_t = 0;
 pub const FW_NOTICE_KEY_DOWN: fw_notice_key_t = 1;
@@ -21160,44 +20403,6 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn fw_notice_handle_key(key: fw_notice_key_t) -> bool;
 }
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct ims_slider_t {
-    pub x: i16,
-    pub y: i16,
-    pub type_: u8,
-    pub title: [::core::ffi::c_char; 32usize],
-    pub range: [i16; 2usize],
-    pub value: i16,
-    pub state: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of ims_slider_t"][::core::mem::size_of::<ims_slider_t>() - 46usize];
-    ["Alignment of ims_slider_t"][::core::mem::align_of::<ims_slider_t>() - 2usize];
-    ["Offset of field: ims_slider_t::x"][::core::mem::offset_of!(ims_slider_t, x) - 0usize];
-    ["Offset of field: ims_slider_t::y"][::core::mem::offset_of!(ims_slider_t, y) - 2usize];
-    ["Offset of field: ims_slider_t::type_"][::core::mem::offset_of!(ims_slider_t, type_) - 4usize];
-    ["Offset of field: ims_slider_t::title"][::core::mem::offset_of!(ims_slider_t, title) - 5usize];
-    ["Offset of field: ims_slider_t::range"][::core::mem::offset_of!(ims_slider_t, range) - 38usize];
-    ["Offset of field: ims_slider_t::value"][::core::mem::offset_of!(ims_slider_t, value) - 42usize];
-    ["Offset of field: ims_slider_t::state"][::core::mem::offset_of!(ims_slider_t, state) - 44usize];
-};
-#[repr(C)]
-#[derive(Debug, Default, Copy, Clone)]
-pub struct ims_page_t {
-    pub items: [ims_slider_t; 8usize],
-    pub selection: u8,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of ims_page_t"][::core::mem::size_of::<ims_page_t>() - 370usize];
-    ["Alignment of ims_page_t"][::core::mem::align_of::<ims_page_t>() - 2usize];
-    ["Offset of field: ims_page_t::items"][::core::mem::offset_of!(ims_page_t, items) - 0usize];
-    ["Offset of field: ims_page_t::selection"][::core::mem::offset_of!(ims_page_t, selection) - 368usize];
-};
 unsafe extern "C" {
     pub static mut g_bShowIMS: bool;
 }
@@ -21214,46 +20419,10 @@ unsafe extern "C" {
     pub fn ims_save();
 }
 unsafe extern "C" {
-    pub fn ims_set_source(source: setting_image_source_t);
-}
-unsafe extern "C" {
-    pub fn ims_switch_source(source: setting_image_source_t);
-}
-unsafe extern "C" {
-    pub fn ims_get_source() -> setting_image_source_t;
-}
-unsafe extern "C" {
     pub fn image_settings_apply(source: setting_image_source_t);
 }
 unsafe extern "C" {
     pub fn change_oled_brightness(key: u8);
-}
-unsafe extern "C" {
-    pub fn keyboard_init();
-}
-unsafe extern "C" {
-    pub fn keyboard_active() -> bool;
-}
-unsafe extern "C" {
-    pub fn keyboard_open();
-}
-unsafe extern "C" {
-    pub fn keyboard_close();
-}
-unsafe extern "C" {
-    pub fn keyboard_scroll(key: u8);
-}
-unsafe extern "C" {
-    pub fn keyboard_press();
-}
-unsafe extern "C" {
-    pub fn keyboard_clear_text();
-}
-unsafe extern "C" {
-    pub fn keyboard_set_text(text: *const ::core::ffi::c_char);
-}
-unsafe extern "C" {
-    pub fn keyboard_get_text(buffer: *mut ::core::ffi::c_char, size: u32) -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
     pub fn ui_osd_element_pos_init();
@@ -21270,56 +20439,8 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn ui_osd_element_pos_handle_input(key: ::core::ffi::c_int) -> ::core::ffi::c_int;
 }
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct player_control_t {
-    pub _btn: *mut lv_obj_t,
-    pub _slider: *mut lv_obj_t,
-    pub _label: *mut lv_obj_t,
-    pub _stars: [*mut lv_obj_t; 10usize],
-    pub is_playing: bool,
-    pub value: i32,
-    pub range: i32,
-    pub enable: bool,
-    pub controls_visible: bool,
-    pub bg: *mut lv_obj_t,
-    pub bar: *mut lv_obj_t,
-}
-#[cfg(target_arch = "arm")]
-#[allow(clippy::unnecessary_operation, clippy::identity_op)]
-const _: () = {
-    ["Size of player_control_t"][::core::mem::size_of::<player_control_t>() - 76usize];
-    ["Alignment of player_control_t"][::core::mem::align_of::<player_control_t>() - 4usize];
-    ["Offset of field: player_control_t::_btn"][::core::mem::offset_of!(player_control_t, _btn) - 0usize];
-    ["Offset of field: player_control_t::_slider"][::core::mem::offset_of!(player_control_t, _slider) - 4usize];
-    ["Offset of field: player_control_t::_label"][::core::mem::offset_of!(player_control_t, _label) - 8usize];
-    ["Offset of field: player_control_t::_stars"][::core::mem::offset_of!(player_control_t, _stars) - 12usize];
-    ["Offset of field: player_control_t::is_playing"][::core::mem::offset_of!(player_control_t, is_playing) - 52usize];
-    ["Offset of field: player_control_t::value"][::core::mem::offset_of!(player_control_t, value) - 56usize];
-    ["Offset of field: player_control_t::range"][::core::mem::offset_of!(player_control_t, range) - 60usize];
-    ["Offset of field: player_control_t::enable"][::core::mem::offset_of!(player_control_t, enable) - 64usize];
-    ["Offset of field: player_control_t::controls_visible"]
-        [::core::mem::offset_of!(player_control_t, controls_visible) - 65usize];
-    ["Offset of field: player_control_t::bg"][::core::mem::offset_of!(player_control_t, bg) - 68usize];
-    ["Offset of field: player_control_t::bar"][::core::mem::offset_of!(player_control_t, bar) - 72usize];
-};
-impl Default for player_control_t {
-    fn default() -> Self {
-        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
-        unsafe {
-            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
-            s.assume_init()
-        }
-    }
-}
 unsafe extern "C" {
     pub fn mplayer_on_key(key: u8) -> u8;
-}
-unsafe extern "C" {
-    pub fn mplayer_set_time(now: u32, duration: u32);
-}
-unsafe extern "C" {
-    pub fn mplayer_file(fname: *mut ::core::ffi::c_char);
 }
 unsafe extern "C" {
     pub fn lvgl_init_porting() -> ::core::ffi::c_int;

@@ -14,7 +14,7 @@ typedef enum {
     APP_STATE_PLAYBACK = 2,
 
     // in this state, the menu pages' on_roller is called,
-    // but the selected submenu item selection (e.g. pp_osd.p_arr.cur)
+    // but the selected submenu item selection
     // is not automatically changed.
     APP_STATE_SUBMENU_ITEM_FOCUSED = 3,
 

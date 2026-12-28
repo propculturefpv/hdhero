@@ -90,7 +90,7 @@ static MENU: OnceLock<Menu> = OnceLock::new();
 static TO_START: Mutex<Vec<StartUp>> = Mutex::new(Vec::new());
 static IS_STARTING_ONE: AtomicBool = AtomicBool::new(false);
 
-/// The C side sets `start` when it waits for the video, and clears it when the
+/// The rest of the app sets `start` when it waits for the video, and clears it when the
 /// video is there. The menu makes room for the bar meanwhile.
 #[export_name = "progress_bar"]
 static PROGRESS: Shared<progress_bar_t> =

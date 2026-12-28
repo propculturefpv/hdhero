@@ -20,9 +20,7 @@ extern "C" {
     static img_arrow1: ffi::lv_img_dsc_t;
 }
 
-/// The bars that show which row the dial is on, and which row that is. The C
-/// side knows it as `panel_arr_t`.
-#[repr(C)]
+/// The bars that show which row the dial is on, and which row that is.
 pub struct Rows {
     bars: Shared<[Object; ffi::MAX_PANELS as usize]>,
     current: AtomicI32,
@@ -272,9 +270,7 @@ pub fn open(dropdown: Object) {
     }
 }
 
-/// A number that the dial changes: name, line and value. The C side knows it as
-/// `slider_group_t`.
-#[repr(C)]
+/// A number that the dial changes: name, line and value.
 pub struct Slider {
     slider: Shared<Object>,
     name: Shared<Object>,
@@ -409,7 +405,6 @@ impl Slider {
 
 /// One of a few options, with an arrow in front of it.
 #[derive(Clone, Copy)]
-#[repr(C)]
 struct ChoiceOption {
     container: Object,
     arrow: Object,
@@ -419,9 +414,7 @@ struct ChoiceOption {
 
 const MOST_OPTIONS: usize = 6;
 
-/// A setting with a few options next to each other. The C side knows it as
-/// `btn_group_t`.
-#[repr(C)]
+/// A setting with a few options next to each other.
 pub struct Choice {
     options: Shared<[ChoiceOption; MOST_OPTIONS]>,
     count: AtomicI32,

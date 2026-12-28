@@ -19,7 +19,7 @@ set -euo pipefail
 
 REPO_ROOT="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 # HDZ_TARGET selects which goggle the emulator impersonates. The targets differ in
-# panel geometry and per-target UI metrics (conf/ui.h), so previewing a G2-only
+# panel geometry and per-target UI metrics (rust/app/src/ui/look.rs), so previewing a G2-only
 # layout needs a G2 build. Each target gets its own build dir so they don't
 # clobber each other's CMake cache.
 HDZ_TARGET="${HDZ_TARGET:-goggle}"

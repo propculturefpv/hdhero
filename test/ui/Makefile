@@ -10,8 +10,6 @@ STORIES ?= 288
 IMAGES_HDZGOGGLE := goggle
 IMAGES_HDZBOXPRO := boxpro
 IMAGES_HDZGOGGLE2 := goggle2
-# The part of the menu that is still C.
-MENU ?= $(wildcard $(ROOT)/src/ui/*.c)
 MAKEFLAGS += -j$(shell nproc)
 
 .PHONY: run clean $(PRODUCTS)
@@ -26,7 +24,7 @@ $(OUT)/%.o: $(ROOT)/%.c
 	$(CC) $(CFLAGS) -DHDZGOGGLE2=1 $(INCLUDES) -c $< -o $@
 
 $(PRODUCTS): $(OUT)/lvgl.a
-	$(CC) $(CFLAGS) -D$@=1 $(INCLUDES) -rdynamic ui.c $(MENU) $(wildcard $(ROOT)/src/image/$(IMAGES_$@)/*.c) $(ROOT)/lib/minIni/src/minIni.c $(ROOT)/lib/log/src/log.c \
+	$(CC) $(CFLAGS) -D$@=1 $(INCLUDES) -rdynamic ui.c $(wildcard $(ROOT)/src/image/$(IMAGES_$@)/*.c) $(ROOT)/lib/minIni/src/minIni.c $(ROOT)/lib/log/src/log.c \
 	    $(call RUST_APP_FOR,$@) $(OUT)/lvgl.a -lm -ldl -o $(OUT)/ui_$@
 	./run.sh $(OUT)/ui_$@ $(STORIES) > $(OUT)/$@.txt
 	gzip -dc expected/$@.txt.gz | cmp - $(OUT)/$@.txt

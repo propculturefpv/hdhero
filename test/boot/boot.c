@@ -29,7 +29,6 @@
 #include "lang/language.h"
 #include "platform/paths.h"
 #include "ui/page_common.h"
-#include "ui/page_power.h"
 #include "ui/page_source.h"
 #include "ui/ui_osd_element_pos.h"
 #include "ui/ui_statusbar.h"

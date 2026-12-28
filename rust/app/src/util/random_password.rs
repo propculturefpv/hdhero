@@ -7,9 +7,13 @@ use std::io::{self, Read};
 /// 32 characters, so every random byte maps evenly. No i, l, o or 0.
 const ALPHABET: &[u8; 32] = b"abcdefghjkmnpqrstuvwxyz123456789";
 
+pub fn random_bytes(bytes: &mut [u8]) -> io::Result<()> {
+    File::open("/dev/urandom")?.read_exact(bytes)
+}
+
 fn random_text(length: usize) -> io::Result<Vec<u8>> {
     let mut text = vec![0; length];
-    File::open("/dev/urandom")?.read_exact(&mut text)?;
+    random_bytes(&mut text)?;
     text.iter_mut().for_each(|c| *c = ALPHABET[usize::from(*c % 32)]);
     Ok(text)
 }

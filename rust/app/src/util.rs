@@ -13,7 +13,7 @@ mod wav_info;
 
 pub use filesystem::{same_content, write_text};
 pub use quote::quote;
-pub use random_password::random_password;
+pub use random_password::{random_bytes, random_password};
 pub use system::execute;
 #[cfg(not(feature = "goggle"))]
 pub use system::shell;

@@ -19,6 +19,7 @@ use crate::language::tr;
 use crate::lvgl::{Grid, Object, Timer, LAST};
 use crate::settings;
 use crate::shared::Shared;
+use crate::util::random_bytes;
 
 pub static PAGE: Page = Page {
     enter,
@@ -600,12 +601,24 @@ fn start(done: extern "C" fn()) {
     done();
 }
 
-/// For the server that gives out the addresses.
+/// In hexadecimal. Servers tell their clients apart by it when they give out
+/// addresses.
 const CLIENT_ID_LENGTH: usize = ffi::WIFI_CLIENTID_MAX as usize - 1;
+/// Older versions made this one on every goggle, so two of them in one network got
+/// the same address.
+const SHARED_CLIENT_ID: &str = "067342ACC43FF5";
 
-fn new_client_id() -> String {
-    // SAFETY: only a number.
-    (0..CLIENT_ID_LENGTH).map(|_| format!("{:X}", unsafe { libc::rand() } % 16)).collect()
+fn new_client_id() -> Option<String> {
+    let mut bytes = [0; CLIENT_ID_LENGTH / 2];
+    random_bytes(&mut bytes).ok()?;
+    Some(bytes.iter().map(|byte| format!("{byte:02X}")).collect())
+}
+
+#[test]
+fn each_goggle_has_its_own_client_id() {
+    let (a, b) = (new_client_id().unwrap(), new_client_id().unwrap());
+    assert!(a != b && a != SHARED_CLIENT_ID);
+    assert!(a.len() == CLIENT_ID_LENGTH && a.bytes().all(|c| c.is_ascii_hexdigit()));
 }
 
 fn client_id() -> CString {
@@ -623,11 +636,16 @@ fn use_settings() {
     for item in [Ssid, Password, Address, Netmask, Gateway, Dns, RootPassword] {
         use_text(slot(item));
     }
-    if client_id().is_empty() {
-        let id = new_client_id();
+    let old_id = client_id();
+    if old_id.is_empty() || old_id.as_bytes() == SHARED_CLIENT_ID.as_bytes() {
+        let id = new_client_id().unwrap_or_else(|| SHARED_CLIENT_ID.into());
         // SAFETY: there is room for one more byte, which stays zero.
         unsafe {
-            std::ptr::copy_nonoverlapping(id.as_ptr().cast::<c_char>(), (&raw mut g_setting.wifi.clientid).cast(), id.len());
+            std::ptr::copy_nonoverlapping(
+                id.as_ptr().cast::<c_char>(),
+                (&raw mut g_setting.wifi.clientid).cast(),
+                id.len(),
+            );
         }
         settings::save_text(c"wifi", c"clientid", &client_id());
     }

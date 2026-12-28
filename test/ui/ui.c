@@ -1009,7 +1009,8 @@ int main(int argc, char **argv) {
     snprintf(command, sizeof(command),
              "a=$PWD/../../mkapp/app; cd %s && mkdir -p mnt/app/language mnt/app/resource/OSD/GOGGLE/FHD && cp $a/language/* mnt/app/language/ && "
              "cp $a/resource/OSD/GOGGLE/*.png $a/resource/OSD/GOGGLE/*.jpg mnt/app/resource/OSD/GOGGLE/ && "
-             "cp $a/resource/OSD/GOGGLE/FHD/*.png mnt/app/resource/OSD/GOGGLE/FHD/", root);
+             "cp $a/resource/OSD/GOGGLE/FHD/*.png mnt/app/resource/OSD/GOGGLE/FHD/ && "
+             "mkdir dev && printf 'known, not random' > dev/urandom", root);
     if (system(command)) return 1;
     int result = 0;
     for (int i = first; i <= last; i++) {

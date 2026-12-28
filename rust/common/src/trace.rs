@@ -214,9 +214,14 @@ mod tests {
         trace.start(path.clone());
         trace.start(path.clone()); // Once is enough.
         trace.set_enabled(true);
-        // The caller drops a record rather than wait for a busy lock.
-        while trace.queue.lock().unwrap().is_empty() {
+        // The caller drops a record rather than wait for a busy lock, so try until
+        // one is queued. Only one: the worker takes no other while it is stuck.
+        loop {
+            let dropped = trace.dropped.load(SeqCst);
             trace.write("app", format_args!("stale"));
+            if trace.dropped.load(SeqCst) == dropped {
+                break;
+            }
         }
         while !trace.queue.lock().unwrap().is_empty() {
             std::thread::sleep(Duration::from_millis(1));

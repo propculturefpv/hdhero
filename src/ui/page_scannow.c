@@ -31,40 +31,6 @@
 #include "ui/ui_main_menu.h"
 #include "ui/ui_style.h"
 
-LV_IMG_DECLARE(img_signal_status);
-LV_IMG_DECLARE(img_signal_status2);
-LV_IMG_DECLARE(img_signal_status3);
-LV_IMG_DECLARE(img_signal_level);
-LV_IMG_DECLARE(img_ant1);
-LV_IMG_DECLARE(img_ant2);
-LV_IMG_DECLARE(img_ant3);
-LV_IMG_DECLARE(img_ant4);
-LV_IMG_DECLARE(img_ant5);
-LV_IMG_DECLARE(img_ant6);
-LV_IMG_DECLARE(img_ant7);
-LV_IMG_DECLARE(img_ant8);
-LV_IMG_DECLARE(img_ant9);
-LV_IMG_DECLARE(img_ant10);
-LV_IMG_DECLARE(img_ant11);
-LV_IMG_DECLARE(img_ant12);
-LV_IMG_DECLARE(img_ant13);
-LV_IMG_DECLARE(img_ant14);
-
-typedef struct {
-    bool is_valid;
-    int gain;
-    int bw;
-} channel_status_t;
-
-typedef struct {
-    lv_obj_t *img0;
-    lv_obj_t *label;
-    lv_obj_t *img1;
-} channel_t;
-
-channel_t channel_tb[BASE_CH_NUM];
-channel_status_t channel_status_tb[BASE_CH_NUM];
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 int valid_channel_tb[BASE_CH_NUM];
 int user_select_index = 0;
@@ -76,8 +42,6 @@ static lv_obj_t *label;
 static lv_obj_t *label2; // wrapping hint/note under the scanner
 static lv_coord_t col_dsc1[] = {UI_SCANNOW_SCANNER_COLS};
 static lv_coord_t row_dsc1[] = {UI_SCANNOW_SCANNER_ROWS};
-static lv_coord_t col_dsc2[] = {UI_SCANNOW_SIGNAL_COLS};
-static lv_coord_t row_dsc2[] = {UI_SCANNOW_SIGNAL_ROWS};
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2) || defined(HDZGOGGLE)
 typedef enum {
     SCAN_MODE_HDZERO = 0,
@@ -178,111 +142,6 @@ static int auto_select_index = 0;
 static lv_obj_t *auto_list = NULL;
 static lv_obj_t *auto_focused_btn = NULL;
 #endif
-
-static void select_signal(channel_t *channel) {
-    for (int i = 0; i < BASE_CH_NUM; i++) {
-        if (channel_status_tb[i].is_valid) {
-            lv_img_set_src(channel_tb[i].img0, &img_signal_status2);
-        } else {
-            lv_img_set_src(channel_tb[i].img0, &img_signal_status);
-        }
-    }
-    lv_img_set_src(channel->img0, &img_signal_status3);
-}
-
-static void set_signal_bar(channel_t *channel, bool is_valid, int gain) {
-    if (!is_valid) {
-        lv_img_set_src(channel->img0, &img_signal_status);
-
-        if (gain < 5) {
-            lv_img_set_src(channel->img1, &img_ant1);
-        } else if (gain < 10) {
-            lv_img_set_src(channel->img1, &img_ant3);
-        } else if (gain < 15) {
-            lv_img_set_src(channel->img1, &img_ant4);
-        } else if (gain < 16) {
-            lv_img_set_src(channel->img1, &img_ant5);
-        } else if (gain < 20) {
-            lv_img_set_src(channel->img1, &img_ant6);
-        } else if (gain < 30) {
-            lv_img_set_src(channel->img1, &img_ant7);
-        } else if (gain <= 77) {
-            lv_img_set_src(channel->img1, &img_ant7);
-        } else {
-            lv_img_set_src(channel->img1, &img_ant1);
-        }
-
-    } else {
-        lv_img_set_src(channel->img0, &img_signal_status2);
-        if (gain < 5) {
-            lv_img_set_src(channel->img1, &img_ant8);
-        } else if (gain < 10) {
-            lv_img_set_src(channel->img1, &img_ant10);
-        } else if (gain < 15) {
-            lv_img_set_src(channel->img1, &img_ant11);
-        } else if (gain < 16) {
-            lv_img_set_src(channel->img1, &img_ant12);
-        } else if (gain < 20) {
-            lv_img_set_src(channel->img1, &img_ant13);
-        } else if (gain < 30) {
-            lv_img_set_src(channel->img1, &img_ant14);
-        } else if (gain <= 77) {
-            lv_img_set_src(channel->img1, &img_ant14);
-        } else {
-            lv_img_set_src(channel->img1, &img_ant8);
-        }
-    }
-}
-// gain, 0-60
-static void create_channel_switch(lv_obj_t *parent, int col, int row, channel_t *channel) {
-
-    channel->img0 = lv_img_create(parent);
-    lv_img_set_src(channel->img0, &img_signal_status);
-    lv_obj_set_size(channel->img0, img_signal_status.header.w, img_signal_status.header.h);
-    lv_obj_set_grid_cell(channel->img0, LV_GRID_ALIGN_START, col, 1,
-                         LV_GRID_ALIGN_CENTER, row, 1);
-
-    channel->label = lv_label_create(parent);
-    lv_obj_set_style_text_font(channel->label, UI_SCANNOW_CHAN_FONT, 0);
-    lv_obj_set_style_text_align(channel->label, LV_TEXT_ALIGN_LEFT, 0);
-    lv_obj_set_style_text_color(channel->label, lv_color_hex(TEXT_COLOR_DEFAULT), 0);
-    lv_obj_set_style_pad_top(channel->label, UI_SCANNOW_CHAN_PAD, 0);
-    lv_label_set_long_mode(channel->label, LV_LABEL_LONG_SCROLL_CIRCULAR);
-    lv_obj_set_grid_cell(channel->label, LV_GRID_ALIGN_START, col + 1, 1,
-                         LV_GRID_ALIGN_CENTER, row, 1);
-
-    channel->img1 = lv_img_create(parent);
-    lv_img_set_src(channel->img1, &img_ant1);
-    lv_obj_set_size(channel->img1, img_ant1.header.w, img_ant1.header.h);
-    lv_obj_set_grid_cell(channel->img1, LV_GRID_ALIGN_START, col + 2, 1,
-                         LV_GRID_ALIGN_CENTER, row, 1);
-}
-
-void page_scannow_set_channel_label(void) {
-    static const char *race_band_channel_str[] = {"R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "E1", "F1", "F2", "F4"};
-    static const char *low_band_channel_str[]  = {"L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"};
-    uint8_t i;
-
-    if (g_setting.source.hdzero_band == RACE_BAND) {
-        for (i = 0; i < BASE_CH_NUM; i++) {
-            lv_label_set_text(channel_tb[i].label, race_band_channel_str[i]);
-        }
-        for (i = 8; i < BASE_CH_NUM; i++) {
-            lv_obj_clear_flag(channel_tb[i].img0, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_clear_flag(channel_tb[i].label, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_clear_flag(channel_tb[i].img1, LV_OBJ_FLAG_HIDDEN);
-        }
-    } else {
-        for (i = 0; i < 8; i++) {
-            lv_label_set_text(channel_tb[i].label, low_band_channel_str[i]);
-        }
-        for (i = 8; i < BASE_CH_NUM; i++) {
-            lv_obj_add_flag(channel_tb[i].img0, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(channel_tb[i].label, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(channel_tb[i].img1, LV_OBJ_FLAG_HIDDEN);
-        }
-    }
-}
 
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2) || defined(HDZGOGGLE)
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2)
@@ -432,7 +291,7 @@ static void analog_scan_commit_internal(void) {
 
 static void set_results_widget_visibility(void) {
     // All three modes (HDZero, Analog, Auto/Both) now render into auto_list,
-    // so the legacy signal-bar grid stays hidden. The list stays on screen
+    // The list stays on screen
     // whenever a previous scan left results -- including the IDLE picker, so
     // the channel list is visible while choosing a mode / Rescan / "Choose
     // from Last Scan". Only an empty history hides it.
@@ -444,13 +303,6 @@ static void set_results_widget_visibility(void) {
         } else {
             lv_obj_add_flag(auto_list, LV_OBJ_FLAG_HIDDEN);
         }
-    }
-
-    // Grid cells are unused on BoxPro now; keep them hidden always.
-    for (int i = 0; i < BASE_CH_NUM; i++) {
-        if (channel_tb[i].img0)  lv_obj_add_flag(channel_tb[i].img0,  LV_OBJ_FLAG_HIDDEN);
-        if (channel_tb[i].label) lv_obj_add_flag(channel_tb[i].label, LV_OBJ_FLAG_HIDDEN);
-        if (channel_tb[i].img1)  lv_obj_add_flag(channel_tb[i].img1,  LV_OBJ_FLAG_HIDDEN);
     }
 
     // "Choose from Last Scan" is offered only when a previous scan left results.
@@ -647,31 +499,13 @@ static lv_obj_t *page_scannow_create(lv_obj_t *parent, panel_arr_t *arr) {
 
     lv_obj_t *cont2 = lv_obj_create(page);
     lv_obj_set_size(cont2, UI_SCANNOW_FREQ_SIZE);
-    lv_obj_set_layout(cont2, LV_LAYOUT_GRID);
     lv_obj_clear_flag(cont2, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_style(cont2, &style_scan, LV_PART_MAIN);
     lv_obj_set_style_bg_opa(cont2, 0, 0);
-    lv_obj_set_style_grid_column_dsc_array(cont2, col_dsc2, 0);
-    lv_obj_set_style_grid_row_dsc_array(cont2, row_dsc2, 0);
-
-    // create channel
-    uint8_t col_offset = 1;
-    uint8_t row_offset = 0;
-
-    for (int i = 0; i < 8; i++) {
-        create_channel_switch(cont2, ((i >> 2) << 2) + col_offset, i & 0x03, &channel_tb[i]);
-    }
-
-    row_offset = 4;
-    for (int i = 0; i < 4; i++) {
-        create_channel_switch(cont2, ((i >> 1) << 2) + col_offset, row_offset + (i & 0x01), &channel_tb[8 + i]);
-    }
-    page_scannow_set_channel_label();
 
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2) || defined(HDZGOGGLE)
     // Scrollable results list. Hidden by default. Created in cont2 with absolute
-    // positioning so it covers the full container regardless of the grid
-    // template used by the (now hidden) legacy channel cells.
+    // positioning so it covers the full container.
     auto_list = lv_list_create(cont2);
     lv_obj_set_pos(auto_list, 0, 0);
     lv_obj_set_size(auto_list, lv_pct(100), lv_pct(100));
@@ -703,75 +537,6 @@ static lv_obj_t *page_scannow_create(lv_obj_t *parent, panel_arr_t *arr) {
 #endif
 
     return page;
-}
-
-static void user_select_signal(void) {
-    if (valid_channel_tb[0] == -1)
-        return;
-
-    user_select_index = 0;
-    select_signal(&channel_tb[valid_channel_tb[0] & 0x7F]);
-}
-
-static void user_clear_signal(void) {
-    user_select_index = 0;
-    for (int i = 0; i < BASE_CH_NUM; i++) {
-        lv_img_set_src(channel_tb[i].img0, &img_signal_status);
-        lv_img_set_src(channel_tb[i].img1, &img_ant1);
-    }
-}
-
-
-static int8_t scan_now_hdzero(void) {
-    uint8_t ch, gain;
-    bool valid;
-    uint8_t valid_index;
-    char buf[128];
-
-    snprintf(buf, sizeof(buf), "%s...", _lang("Scanning"));
-    lv_label_set_text(label, buf);
-    lv_bar_set_value(progressbar, 0, LV_ANIM_OFF);
-    lv_timer_handler();
-    lv_bar_set_value(progressbar, 2, LV_ANIM_OFF);
-    lv_timer_handler();
-
-    // clear
-    for (ch = 0; ch < BASE_CH_NUM; ch++) {
-        valid_channel_tb[ch] = -1;
-        channel_status_tb[ch].is_valid = 0;
-    }
-
-    HDZero_open(g_setting.source.hdzero_bw);
-    lv_bar_set_value(progressbar, 4, LV_ANIM_OFF);
-    lv_timer_handler();
-
-    for (ch = 0; ch < HDZERO_CHANNEL_NUM; ch++) {
-        scan_probe_hdzero(g_setting.source.hdzero_band, ch, &gain, &valid);
-        if (valid) {
-            channel_status_tb[ch].is_valid = 1;
-            channel_status_tb[ch].gain = gain;
-            set_signal_bar(&channel_tb[ch], channel_status_tb[ch].is_valid, channel_status_tb[ch].gain);
-        }
-        lv_bar_set_value(progressbar, ch + 5, LV_ANIM_OFF);
-        lv_timer_handler();
-    }
-    lv_bar_set_value(progressbar, 14, LV_ANIM_OFF);
-
-    valid_index = 0;
-    for (ch = 0; ch < HDZERO_CHANNEL_NUM; ch++) {
-        if (channel_status_tb[ch].is_valid) {
-            valid_channel_tb[valid_index++] = ch;
-        }
-
-        lv_timer_handler();
-    }
-
-    user_select_signal();
-    lv_label_set_text(label, _lang("Scanning done"));
-    if (!valid_index)
-        return -1;
-    else
-        return valid_index;
 }
 
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2) || defined(HDZGOGGLE)
@@ -1090,7 +855,7 @@ static int8_t scan_now_dispatch(void) {
 int scan_reinit(void) {
     lv_label_set_text(label, _lang("Scanning ready"));
     lv_bar_set_value(progressbar, 0, LV_ANIM_OFF);
-    user_clear_signal();
+    user_select_index = 0;
 #if defined(HDZBOXPRO) || defined(HDZGOGGLE2) || defined(HDZGOGGLE)
     // Called when the menu reopens from video with Scan Now as the current
     // page (after selecting a scan result into video). Drop the focused-green
@@ -1362,17 +1127,6 @@ static void page_scannow_on_roller(uint8_t key) {
         return;
     }
 #endif
-    if (valid_channel_tb[0] == -1)
-        return;
-
-    if (key == DIAL_KEY_UP) {
-        if (valid_channel_tb[user_select_index + 1] != -1)
-            user_select_index++;
-    } else if (key == DIAL_KEY_DOWN) {
-        if (user_select_index > 0)
-            user_select_index--;
-    }
-    select_signal(&channel_tb[valid_channel_tb[user_select_index] & 0x07F]);
 }
 
 static void page_scannow_on_click(uint8_t key, int sel) {

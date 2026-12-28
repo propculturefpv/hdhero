@@ -1,7 +1,7 @@
 //! What the pages ask the rest of the app. All of it needs LVGL's mutex, which
 //! whoever calls a page has.
 
-use std::ffi::{c_int, CStr};
+use std::ffi::{c_char, c_int, CStr, CString};
 
 use crate::ffi::{self, app_state_t};
 use crate::settings;
@@ -30,6 +30,28 @@ functions! {
 pub fn draw() {
     // SAFETY: as above.
     unsafe { ffi::lv_timer_handler() };
+}
+
+/// Let the rest of the app draw while this waits for something. The caller has
+/// LVGL's mutex, and has it again afterwards.
+pub fn without_lock<T>(wait: impl FnOnce() -> T) -> T {
+    // SAFETY: this thread holds it.
+    unsafe { libc::pthread_mutex_unlock((&raw mut ffi::lvgl_mutex).cast()) };
+    let result = wait();
+    // SAFETY: as above, and now it does not.
+    unsafe { libc::pthread_mutex_lock((&raw mut ffi::lvgl_mutex).cast()) };
+    result
+}
+
+/// Run a shell command, and wait for it.
+pub fn execute(command: &str) {
+    if let Ok(command) = CString::new(command) {
+        extern "C" {
+            fn system_exec(command: *const c_char) -> c_int;
+        }
+        // SAFETY: a C string. Any thread may call it.
+        unsafe { system_exec(command.as_ptr()) };
+    }
 }
 
 pub fn state() -> app_state_t {

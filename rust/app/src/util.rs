@@ -17,6 +17,7 @@ pub use system::execute;
 #[cfg(not(feature = "goggle"))]
 pub use system::shell;
 pub use time::{time_ms, time_s};
+pub use wav_info::wav_duration_ms;
 
 /// The whole number that a text starts with, like C's `atoi`: 0 if there is none.
 pub fn leading_number(text: &str) -> i32 {

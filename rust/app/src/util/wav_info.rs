@@ -48,8 +48,12 @@ fn duration_ms(path: &Path) -> io::Result<Option<u32>> {
 }
 
 /// 0 if the file is missing or is no PCM WAV.
+pub fn wav_duration_ms(path: &Path) -> u32 {
+    duration_ms(path).ok().flatten().unwrap_or(0)
+}
+
 #[no_mangle]
 unsafe extern "C" fn wav_info_duration_ms(path: *const c_char) -> u32 {
     // SAFETY: the caller passes a C string.
-    duration_ms(&unsafe { c::path(path) }).ok().flatten().unwrap_or(0)
+    wav_duration_ms(&unsafe { c::path(path) })
 }

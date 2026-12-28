@@ -9,7 +9,7 @@ use super::look::{self, Font};
 use super::style;
 use crate::ffi;
 use crate::language::tr;
-use crate::lvgl::{Cells, Grid, Object, Text, CENTER, DISABLED, END, INDICATOR, KNOB, LAST, PRESSED, SELECTABLE};
+use crate::lvgl::{rgb, Cells, Grid, Object, Text, CENTER, DISABLED, END, INDICATOR, KNOB, LAST, PRESSED, SELECTABLE};
 use crate::lvgl::{MAIN, START, STRETCH};
 use crate::shared::Shared;
 
@@ -274,6 +274,19 @@ pub fn dropdown(parent: Object, options: impl Text, look: &Dropdown) -> Object {
     dropdown
 }
 
+/// Let the pilot choose one of the options.
+pub fn open(dropdown: Object) {
+    dropdown.open();
+    let list = dropdown.option_list();
+    list.add_style(&style::DROPDOWN, MAIN);
+    let selected = ffi::LV_PART_SELECTED | ffi::LV_STATE_CHECKED;
+    list.set_text_color_of(rgb(0, 0, 0), selected);
+    if look::IS_SMALL {
+        list.set_background_of(look::TEXT, selected);
+        list.set_background_of(rgb(0, 0, 0), ffi::LV_PART_SCROLLBAR);
+    }
+}
+
 /// A number that the dial changes: name, line and value. The C side knows it as
 /// `slider_group_t`.
 #[repr(C)]
@@ -354,6 +367,14 @@ impl Slider {
         slider.set_background_of(look::TEXT_DISABLED, KNOB | DISABLED);
         slider.add_style(&style::SLIDER_PRESSED, KNOB | PRESSED);
         slider
+    }
+
+    /// With a longer line, for the pages with narrow columns.
+    pub fn move_to_column(&self, column: u32, row: u32) {
+        let rows = Cells(row, 1);
+        self.name.get().place((START, CENTER), Cells(column, 1), rows);
+        self.slider.get().place((STRETCH, CENTER), Cells(column + 1, 3), rows);
+        self.value.get().place((START, CENTER), Cells(column + 4, 1), rows);
     }
 
     /// Both the line and the number.

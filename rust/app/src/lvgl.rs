@@ -85,6 +85,19 @@ impl Timer {
         timer
     }
 
+    /// So many times, unless `run` deletes it before.
+    pub fn repeat(milliseconds: u32, times: i32, run: fn(Self)) {
+        unsafe extern "C" fn call(timer: *mut ffi::lv_timer_t) {
+            // SAFETY: the function that `repeat` has put there.
+            unsafe { std::mem::transmute::<*mut c_void, fn(Timer)>((*timer).user_data)(Timer(timer)) }
+        }
+        // SAFETY: the caller has LVGL's mutex.
+        unsafe {
+            let timer = ffi::lv_timer_create(Some(call), milliseconds, run as *mut c_void);
+            ffi::lv_timer_set_repeat_count(timer, times);
+        }
+    }
+
     /// Nobody may use it any more.
     pub fn delete(self) {
         // SAFETY: as above, and the timer exists.

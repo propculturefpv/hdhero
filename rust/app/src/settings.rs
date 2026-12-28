@@ -235,7 +235,7 @@ pub fn save_bool(section: &CStr, key: &CStr, value: bool) -> c_int {
     save_text(section, key, if value { c"true" } else { c"false" })
 }
 
-fn read_number(section: &CStr, key: &CStr, default: c_long) -> c_long {
+pub fn read_number(section: &CStr, key: &CStr, default: c_long) -> c_long {
     // SAFETY: C strings. The library only reads.
     unsafe { ini_getl(section.as_ptr(), key.as_ptr(), default, INI.as_ptr()) }
 }

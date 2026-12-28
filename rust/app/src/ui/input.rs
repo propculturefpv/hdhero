@@ -7,7 +7,7 @@ use super::style;
 use super::widgets::{self, Dropdown, Rows};
 use crate::ffi;
 use crate::language::tr;
-use crate::lvgl::{rgb, Cells, Grid, Object, LAST, MAIN, START};
+use crate::lvgl::{Cells, Grid, Object, LAST, MAIN, START};
 use crate::shared::Shared;
 
 const DIAL_ROW: usize = 0;
@@ -192,15 +192,7 @@ fn click(row: usize) {
         accept(row);
     } else if row < BACK_ROW {
         let dropdown = DROPDOWNS.get()[row];
-        dropdown.open();
-        let list = dropdown.option_list();
-        list.add_style(&style::DROPDOWN, MAIN);
-        let selected = ffi::LV_PART_SELECTED | ffi::LV_STATE_CHECKED;
-        list.set_text_color_of(rgb(0, 0, 0), selected);
-        if look::IS_SMALL {
-            list.set_background_of(look::TEXT, selected);
-            list.set_background_of(rgb(0, 0, 0), ffi::LV_PART_SCROLLBAR);
-        }
+        widgets::open(dropdown);
         OPEN.set(Some((row, dropdown.selected_option())));
         app::change_value();
     }

@@ -4,6 +4,7 @@ use std::ffi::CStr;
 
 use super::{Object, Text, MAIN};
 use crate::ffi;
+use crate::shared::Shared;
 
 /// The part of an object, or the state it is in, that a style is for.
 pub type Part = u32;
@@ -84,6 +85,9 @@ calls! {
     set_border_sides(sides: u32) => lv_obj_set_style_border_side(sides as _, MAIN);
     set_shadow_width(width: i32) => lv_obj_set_style_shadow_width(width as _, MAIN);
 
+    /// Also of what is in it.
+    clip_corners(clip: bool) => lv_obj_set_style_clip_corner(clip, MAIN);
+
     set_padding_top(padding: i32) => lv_obj_set_style_pad_top(padding as _, MAIN);
     set_padding_bottom(padding: i32) => lv_obj_set_style_pad_bottom(padding as _, MAIN);
     set_padding_left(padding: i32) => lv_obj_set_style_pad_left(padding as _, MAIN);
@@ -103,6 +107,10 @@ calls! {
     set_bar_range(from: i32, to: i32) => lv_bar_set_range(from, to);
     set_slider_range(from: i32, to: i32) => lv_bar_set_range(from, to);
 
+    set_line_color(color: ffi::lv_color_t) => lv_obj_set_style_line_color(color, MAIN);
+    set_point_count(count: u16) => lv_chart_set_point_count(count);
+    /// After a change of its points.
+    redraw_chart() => lv_chart_refresh();
 }
 
 #[allow(clippy::undocumented_unsafe_blocks)] // See `Object`.
@@ -233,6 +241,35 @@ impl Object {
     pub fn set_slider_value(self, value: i32) {
         if self.exists() {
             unsafe { ffi::lv_bar_set_value(self.0, value, ffi::LV_ANIM_OFF) };
+        }
+    }
+
+    pub fn chart(self) -> Self {
+        unsafe { Self(ffi::lv_chart_create(self.0)) }
+    }
+
+    /// Values from 0 to `most`, over a grid.
+    pub fn set_chart(self, most: i16, rows: u8, columns: u8) {
+        unsafe {
+            ffi::lv_chart_set_type(self.0, ffi::LV_CHART_TYPE_LINE as _);
+            ffi::lv_chart_set_range(self.0, ffi::LV_CHART_AXIS_PRIMARY_Y as _, 0, most);
+            ffi::lv_chart_set_div_line_count(self.0, rows, columns);
+        }
+    }
+
+    /// Of the dots of a chart.
+    pub fn set_point_size(self, size: i32, part: Part) {
+        unsafe {
+            ffi::lv_obj_set_style_width(self.0, size as _, part);
+            ffi::lv_obj_set_style_height(self.0, size as _, part);
+        }
+    }
+
+    /// The chart always shows what is in `points` when it is drawn.
+    pub fn add_line<const COUNT: usize>(self, color: ffi::lv_color_t, points: &'static Shared<[i16; COUNT]>) {
+        unsafe {
+            let line = ffi::lv_chart_add_series(self.0, color, ffi::LV_CHART_AXIS_PRIMARY_Y as _);
+            ffi::lv_chart_set_ext_y_array(self.0, line, points.as_ptr().cast());
         }
     }
 

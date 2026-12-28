@@ -6,6 +6,9 @@
 #[cfg(not(feature = "goggle"))]
 mod analog_rssi;
 mod app;
+mod audio;
+mod clock;
+mod elrs;
 mod exports;
 mod fans;
 mod focus_chart;
@@ -21,7 +24,10 @@ pub mod osd;
 mod power;
 mod record;
 mod sleep;
+#[cfg(not(feature = "goggle"))]
+mod spectrum;
 mod startup_scan;
+mod storage;
 pub mod style;
 #[allow(dead_code)] // As above.
 pub mod widgets;

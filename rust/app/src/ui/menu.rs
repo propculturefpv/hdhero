@@ -5,11 +5,12 @@ use std::ffi::c_int;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
 
-#[cfg(not(feature = "goggle"))]
-use super::analog_rssi;
 use super::widgets::Rows;
+#[cfg(not(feature = "goggle"))]
+use super::{analog_rssi, spectrum};
 use super::{
-    fans, focus_chart, head_tracker, image_settings, input, look, osd, power, record, sleep, startup_scan, style,
+    audio, clock, elrs, fans, focus_chart, head_tracker, image_settings, input, look, osd, power, record, sleep,
+    startup_scan, storage, style,
 };
 use crate::ffi::{self, page_pack_t, progress_bar_t};
 use crate::language::tr;
@@ -215,15 +216,9 @@ extern "C" {
 
     static pp_scannow: Shared<page_pack_t>;
     static pp_source: Shared<page_pack_t>;
-    static pp_audio: Shared<page_pack_t>;
-    static pp_elrs: Shared<page_pack_t>;
     static pp_wifi: Shared<page_pack_t>;
     static pp_playback: Shared<page_pack_t>;
-    static pp_storage: Shared<page_pack_t>;
     static pp_version: Shared<page_pack_t>;
-    static pp_clock: Shared<page_pack_t>;
-    #[cfg(not(feature = "goggle"))]
-    static pp_spectrum: Shared<page_pack_t>;
 }
 
 /// In the order of the list.
@@ -240,23 +235,23 @@ fn pages() -> Vec<Source> {
             Source::Rust(&power::PAGE),
             Source::Rust(&fans::PAGE),
             Source::Rust(&record::PAGE),
-            Source::C(&pp_audio),
+            Source::Rust(&audio::PAGE),
             Source::Rust(&startup_scan::PAGE),
         ];
         if has_all_features {
-            pages.extend([Source::C(&pp_elrs), Source::C(&pp_wifi)]);
+            pages.extend([Source::Rust(&elrs::PAGE), Source::C(&pp_wifi)]);
         }
         pages.extend([
             Source::Rust(&head_tracker::PAGE),
             Source::C(&pp_playback),
-            Source::C(&pp_storage),
+            Source::Rust(&storage::PAGE),
             Source::C(&pp_version),
             Source::Rust(&focus_chart::PAGE),
-            Source::C(&pp_clock),
+            Source::Rust(&clock::PAGE),
             Source::Rust(&input::PAGE),
         ]);
         #[cfg(not(feature = "goggle"))]
-        pages.extend([Source::Rust(&analog_rssi::PAGE), Source::C(&pp_spectrum)]);
+        pages.extend([Source::Rust(&analog_rssi::PAGE), Source::Rust(&spectrum::PAGE)]);
         pages.push(Source::Rust(&sleep::PAGE));
         pages
     }

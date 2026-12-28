@@ -801,6 +801,7 @@ static void vary_settings(void) {
     PICK(wifi.dhcp, 2);
     PICK(wifi.rf_channel, 14) + 1;
     PICK(wifi.ssh, 2);
+    strcpy(s->wifi.dns, "9.9.9.9"); // Not the same as the gateway.
     if (next(2)) strcpy(s->wifi.passwd[0], "it's a $ecret"), strcpy(s->wifi.passwd[1], "other \"one\""), strcpy(s->wifi.root_pw, "root'pw");
     PICK(osd.orbit, 3);
     PICK(osd.embedded_mode, 2);

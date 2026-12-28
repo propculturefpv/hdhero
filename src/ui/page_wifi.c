@@ -830,31 +830,47 @@ static void page_wifi_enter() {
 }
 
 /**
+ * Show the settings again, without the changes that were not applied.
+ */
+static void page_wifi_show_settings() {
+    page_wifi_sync_settings();
+
+    const int mode = g_setting.wifi.mode;
+    btn_group_set_sel(&page_wifi.page_1.enable.button, !g_setting.wifi.enable);
+    btn_group_set_sel(&page_wifi.page_1.mode.button, mode);
+    lv_label_set_text(page_wifi.page_1.ssid.input, page_wifi.page_1.ssid.text[mode]);
+    page_wifi_show_password(mode, page_wifi.page_1.passwd.text[mode]);
+
+    btn_group_set_sel(&page_wifi.page_2.dhcp.button, !g_setting.wifi.dhcp);
+    network_t *const addresses[] = {&page_wifi.page_2.ip_addr, &page_wifi.page_2.netmask, &page_wifi.page_2.gateway, &page_wifi.page_2.dns};
+    for (size_t i = 0; i < ARRAY_SIZE(addresses); i++) {
+        lv_label_set_text(addresses[i]->input, addresses[i]->text);
+        lv_label_set_text(addresses[i]->status, "");
+    }
+    char buf[12];
+    snprintf(buf, sizeof(buf), "%d", g_setting.wifi.rf_channel);
+    lv_label_set_text(page_wifi.page_2.rf_channel.input.label, buf);
+    lv_slider_set_value(page_wifi.page_2.rf_channel.input.slider, g_setting.wifi.rf_channel - 1, LV_ANIM_OFF);
+
+    lv_label_set_text(page_wifi.page_3.root_pw.input, page_wifi.page_3.root_pw.text);
+    lv_label_set_text(page_wifi.page_3.root_pw.status, "");
+    btn_group_set_sel(&page_wifi.page_3.ssh.button, !g_setting.wifi.ssh);
+}
+
+/**
  * Main exit routine for this page.
  */
 static void page_wifi_exit() {
+    page_wifi.page_2.rf_channel.active = false;
+
+    // Drop what was not applied. If the pilot has just confirmed it, the timer still needs it.
+    if (page_wifi.confirm_settings != 2) {
+        page_wifi_show_settings();
+        page_wifi_dirty_flag_reset();
+        page_wifi_apply_settings_reset();
+    }
     btn_group_set_sel(&page_wifi.page_select.button, 0);
     page_wifi_update_current_page(0);
-
-    if (page_wifi.page_1.enable.dirty) {
-        btn_group_toggle_sel(&page_wifi.page_1.enable.button);
-    }
-
-    if (page_wifi.page_1.mode.dirty) {
-        btn_group_toggle_sel(&page_wifi.page_1.mode.button);
-    }
-
-    int mode = btn_group_get_sel(&page_wifi.page_1.mode.button);
-    snprintf(page_wifi.page_1.ssid.text[mode], WIFI_SSID_MAX, "%s", g_setting.wifi.ssid[mode]);
-    lv_label_set_text(page_wifi.page_1.ssid.input, page_wifi.page_1.ssid.text[mode]);
-    snprintf(page_wifi.page_1.passwd.text[mode], WIFI_PASSWD_MAX, "%s", g_setting.wifi.passwd[mode]);
-    page_wifi_show_password(mode, page_wifi.page_1.passwd.text[mode]);
-    snprintf(page_wifi.page_3.root_pw.text, WIFI_PASSWD_MAX, "%s", g_setting.wifi.root_pw);
-    lv_label_set_text(page_wifi.page_3.root_pw.input, page_wifi.page_3.root_pw.text);
-    lv_label_set_text(page_wifi.page_3.root_pw.status, "");
-
-    page_wifi_dirty_flag_reset();
-    page_wifi_apply_settings_reset();
 
     keyboard_close();
     page_wifi.item_select = 0;

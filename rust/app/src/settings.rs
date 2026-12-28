@@ -231,7 +231,7 @@ fn save_text(section: &CStr, key: &CStr, value: &CStr) -> c_int {
     unsafe { ini_puts(section.as_ptr(), key.as_ptr(), value.as_ptr(), INI.as_ptr()) }
 }
 
-fn save_bool(section: &CStr, key: &CStr, value: bool) -> c_int {
+pub fn save_bool(section: &CStr, key: &CStr, value: bool) -> c_int {
     save_text(section, key, if value { c"true" } else { c"false" })
 }
 
@@ -755,6 +755,10 @@ extern "C" fn settings_image_video_defaults(source: setting_image_source_t) -> *
         SETTING_IMAGE_SOURCE_ANALOG => &g_setting_defaults.image.analog,
         _ => &g_setting_defaults.image.hdzero,
     }
+}
+
+pub fn read_bool(section: &CStr, key: &CStr, default: bool) -> bool {
+    default.read(section, key)
 }
 
 /// # Safety

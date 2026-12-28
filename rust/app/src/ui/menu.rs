@@ -5,8 +5,12 @@ use std::ffi::c_int;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
 
+#[cfg(not(feature = "goggle"))]
+use super::analog_rssi;
 use super::widgets::Rows;
-use super::{look, style};
+use super::{
+    fans, focus_chart, head_tracker, image_settings, input, look, osd, power, record, sleep, startup_scan, style,
+};
 use crate::ffi::{self, page_pack_t, progress_bar_t};
 use crate::language::tr;
 use crate::log::info;
@@ -67,7 +71,6 @@ impl Page {
 /// A page, wherever it is written.
 #[derive(Clone, Copy)]
 enum Source {
-    #[allow(dead_code)] // Until the first page is Rust.
     Rust(&'static Page),
     C(&'static Shared<page_pack_t>),
 }
@@ -212,27 +215,15 @@ extern "C" {
 
     static pp_scannow: Shared<page_pack_t>;
     static pp_source: Shared<page_pack_t>;
-    static pp_imagesettings: Shared<page_pack_t>;
-    static pp_osd: Shared<page_pack_t>;
-    static pp_power: Shared<page_pack_t>;
-    static pp_fans: Shared<page_pack_t>;
-    static pp_record: Shared<page_pack_t>;
     static pp_audio: Shared<page_pack_t>;
-    static pp_autoscan: Shared<page_pack_t>;
     static pp_elrs: Shared<page_pack_t>;
     static pp_wifi: Shared<page_pack_t>;
-    static pp_headtracker: Shared<page_pack_t>;
     static pp_playback: Shared<page_pack_t>;
     static pp_storage: Shared<page_pack_t>;
     static pp_version: Shared<page_pack_t>;
-    static pp_focus_chart: Shared<page_pack_t>;
     static pp_clock: Shared<page_pack_t>;
-    static pp_input: Shared<page_pack_t>;
-    #[cfg(not(feature = "goggle"))]
-    static pp_analog_rssi: Shared<page_pack_t>;
     #[cfg(not(feature = "goggle"))]
     static pp_spectrum: Shared<page_pack_t>;
-    static pp_sleep: Shared<page_pack_t>;
 }
 
 /// In the order of the list.
@@ -244,29 +235,29 @@ fn pages() -> Vec<Source> {
         let mut pages = vec![
             Source::C(&pp_scannow),
             Source::C(&pp_source),
-            Source::C(&pp_imagesettings),
-            Source::C(&pp_osd),
-            Source::C(&pp_power),
-            Source::C(&pp_fans),
-            Source::C(&pp_record),
+            Source::Rust(&image_settings::PAGE),
+            Source::Rust(&osd::PAGE),
+            Source::Rust(&power::PAGE),
+            Source::Rust(&fans::PAGE),
+            Source::Rust(&record::PAGE),
             Source::C(&pp_audio),
-            Source::C(&pp_autoscan),
+            Source::Rust(&startup_scan::PAGE),
         ];
         if has_all_features {
             pages.extend([Source::C(&pp_elrs), Source::C(&pp_wifi)]);
         }
         pages.extend([
-            Source::C(&pp_headtracker),
+            Source::Rust(&head_tracker::PAGE),
             Source::C(&pp_playback),
             Source::C(&pp_storage),
             Source::C(&pp_version),
-            Source::C(&pp_focus_chart),
+            Source::Rust(&focus_chart::PAGE),
             Source::C(&pp_clock),
-            Source::C(&pp_input),
+            Source::Rust(&input::PAGE),
         ]);
         #[cfg(not(feature = "goggle"))]
-        pages.extend([Source::C(&pp_analog_rssi), Source::C(&pp_spectrum)]);
-        pages.push(Source::C(&pp_sleep));
+        pages.extend([Source::Rust(&analog_rssi::PAGE), Source::C(&pp_spectrum)]);
+        pages.push(Source::Rust(&sleep::PAGE));
         pages
     }
 }

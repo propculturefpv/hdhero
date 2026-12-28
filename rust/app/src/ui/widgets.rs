@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicI32, Ordering::Relaxed};
 use super::look::{self, Font};
 use super::style;
 use crate::ffi;
+use crate::language::tr;
 use crate::lvgl::{Cells, Grid, Object, Text, CENTER, DISABLED, END, INDICATOR, KNOB, LAST, PRESSED, SELECTABLE};
 use crate::lvgl::{MAIN, START, STRETCH};
 use crate::shared::Shared;
@@ -144,6 +145,61 @@ fn text_colors(object: Object) {
     object.set_text_color_of(look::TEXT_DISABLED, DISABLED);
 }
 
+/// An empty page with its title, and the part of it for the content.
+pub fn page(menu: Object, name: &str) -> (Object, Object) {
+    let (width, height) = look::PAGE;
+    let page = menu.menu_page(None);
+    page.never_scroll();
+    page.set_size(width, height);
+    page.add_style(&style::PAGE, MAIN);
+
+    let section = page.menu_section();
+    section.add_style(&style::SECTION, MAIN);
+    section.set_size(width, height);
+    title(section, tr(&format!("{name}:")));
+    (page, section)
+}
+
+/// The grid of a page, with the bars that mark its rows.
+pub fn content(section: Object, grid: &'static Grid, rows: &Rows) -> Object {
+    let content = section.panel();
+    content.set_size(look::PAGE.0, look::PAGE.1);
+    content.set_position(0, 0);
+    content.never_scroll();
+    content.add_style(&style::CONTENT, MAIN);
+    content.set_grid(grid);
+    rows.create(content);
+    content
+}
+
+/// What a page without a grid has to say.
+pub fn description(section: Object, text: impl Text) {
+    let label = section.menu_entry().label();
+    label.set_text(text);
+    label.set_font(look::text_font());
+    label.set_text_color(look::TEXT);
+    label.set_padding_top(look::TEXT_PADDING);
+    label.set_long_mode(ffi::LV_LABEL_LONG_WRAP);
+}
+
+/// The last row of a page that can be selected.
+pub fn back(content: Object, row: usize) -> Object {
+    label(content, &format!("< {}", tr("Back")), 1, row as _, 1)
+}
+
+/// A small text under the rows.
+pub fn note(content: Object, text: impl Text, row: usize) -> Object {
+    let note = content.label();
+    note.set_text(text);
+    note.set_font(look::note_font());
+    note.align_text(ffi::LV_TEXT_ALIGN_LEFT);
+    note.set_text_color(look::TEXT);
+    note.set_padding_top(look::TEXT_PADDING);
+    note.set_long_mode(ffi::LV_LABEL_LONG_WRAP);
+    note.place((START, START), Cells(1, 4), Cells(row as _, 2));
+    note
+}
+
 /// The first line of a page, above the grid.
 pub fn title(section: Object, text: &str) -> Object {
     let entry = section.menu_entry();
@@ -220,17 +276,20 @@ pub fn dropdown(parent: Object, options: impl Text, look: &Dropdown) -> Object {
 
 /// A number that the dial changes: name, line and value. The C side knows it as
 /// `slider_group_t`.
-#[derive(Clone, Copy)]
 #[repr(C)]
 pub struct Slider {
-    slider: Object,
-    name: Object,
-    value: Object,
+    slider: Shared<Object>,
+    name: Shared<Object>,
+    value: Shared<Object>,
 }
 
 impl Slider {
+    pub const fn new() -> Self {
+        Self { slider: Shared::new(Object::NONE), name: Shared::new(Object::NONE), value: Shared::new(Object::NONE) }
+    }
+
     /// For values from 0 to `most`.
-    pub fn new(parent: Object, name: impl Text, most: i32, value: i32, row: u32) -> Self {
+    pub fn create(&self, parent: Object, name: impl Text, most: i32, value: i32, row: u32) {
         let font = look::text_font();
         let title = plain_label(parent, name, font);
         title.set_padding_top(look::TEXT_PADDING);
@@ -251,10 +310,12 @@ impl Slider {
         number.set_size(look::SLIDER_VALUE.0, look::SLIDER_VALUE.1);
         number.place((START, CENTER), Cells(5, 1), Cells(row, 1));
         text_colors(number);
-        Self { slider, name: title, value: number }
+        self.slider.set(slider);
+        self.name.set(title);
+        self.value.set(number);
     }
 
-    pub fn compact(parent: Object, name: impl Text, most: i32, value: i32, row: u32, font: Font) -> Self {
+    pub fn create_compact(&self, parent: Object, name: impl Text, most: i32, value: i32, row: u32, font: Font) {
         let padding = i32::from(font.line_height) >> 1;
         let title = plain_label(parent, name, font);
         title.set_padding_top(padding);
@@ -276,7 +337,9 @@ impl Slider {
         number.set_size(look::COMPACT_SLIDER_VALUE.0, look::COMPACT_SLIDER_VALUE.1);
         number.place((START, CENTER), Cells(4, 1), Cells(row, 1));
         number.set_text_color_of(look::TEXT_DISABLED, DISABLED);
-        Self { slider, name: title, value: number }
+        self.slider.set(slider);
+        self.name.set(title);
+        self.value.set(number);
     }
 
     fn line(parent: Object, make_knob: impl FnOnce(Object)) -> Object {
@@ -295,12 +358,34 @@ impl Slider {
 
     /// Both the line and the number.
     pub fn set(&self, value: i32) {
-        self.slider.set_slider_value(value);
-        self.value.set_text(&value.to_string());
+        self.slider.get().set_slider_value(value);
+        self.set_text(&value.to_string());
+    }
+
+    /// Something else than the number.
+    pub fn set_text(&self, text: impl Text) {
+        self.value.get().set_text(text);
+    }
+
+    pub fn value(&self) -> i32 {
+        self.slider.get().slider_value()
+    }
+
+    pub fn set_range(&self, least: i32, most: i32) {
+        self.slider.get().set_slider_range(least, most);
+    }
+
+    /// Whether the dial changes it now.
+    pub fn set_active(&self, active: bool) {
+        if active {
+            self.slider.get().add_style(&style::SLIDER_ACTIVE, MAIN);
+        } else {
+            self.slider.get().remove_style(&style::SLIDER_ACTIVE, MAIN);
+        }
     }
 
     fn parts(&self) -> [Object; 3] {
-        [self.slider, self.name, self.value]
+        [self.slider.get(), self.name.get(), self.value.get()]
     }
 
     pub fn show(&self, visible: bool) {
@@ -475,6 +560,20 @@ impl Choice {
         self.options.set(all);
         self.count.store(count, Relaxed);
         self.select(0);
+    }
+
+    /// Not next to the name but from this column on, all in one row.
+    pub fn move_to_column(&self, column: u32, row: u32) {
+        for (i, option) in self.all() {
+            option.container.place((START, CENTER), Cells(column + i as u32, 1), Cells(row, 1));
+        }
+    }
+
+    /// Some room after a long name.
+    pub fn move_right(&self, distance: i32) {
+        for (_, option) in self.all() {
+            option.container.move_x(distance);
+        }
     }
 
     fn all(&self) -> impl Iterator<Item = (i32, ChoiceOption)> {

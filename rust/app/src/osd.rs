@@ -101,7 +101,7 @@ fn roots() -> [PathBuf; 2] {
 }
 
 /// A file with a picture, for LVGL. One on the card goes first.
-fn picture(name: &str, large: bool) -> CString {
+pub fn picture(name: &str, large: bool) -> CString {
     let name = format!("resource/OSD/GOGGLE/{}{name}", if large { "FHD/" } else { "" });
     let [card, app] = roots().map(|root| root.join(&name));
     let file = if card.exists() { card } else { app };

@@ -1,6 +1,6 @@
 //! The mutex that everyone holds who calls LVGL or switches the video source.
 
-use std::ffi::{c_char, CStr, CString};
+use std::ffi::{c_char, c_void, CStr, CString};
 
 #[allow(dead_code)] // Until the last page is Rust.
 mod more;
@@ -59,6 +59,38 @@ pub struct Object(*mut ffi::lv_obj_t);
 // SAFETY: LVGL does not care which thread it is, only that there is one at a time.
 unsafe impl Send for Object {}
 unsafe impl Sync for Object {}
+
+/// The size that the content needs.
+pub const FIT: i32 = percent(2001);
+
+/// Something that LVGL does again and again, with its mutex held.
+#[derive(Clone, Copy)]
+pub struct Timer(*mut ffi::lv_timer_t);
+
+impl Timer {
+    pub fn new(milliseconds: u32, run: fn()) -> Self {
+        unsafe extern "C" fn call(timer: *mut ffi::lv_timer_t) {
+            // SAFETY: the function that `new` has put there.
+            unsafe { std::mem::transmute::<*mut c_void, fn()>((*timer).user_data)() }
+        }
+        // SAFETY: the caller has LVGL's mutex.
+        Self(unsafe { ffi::lv_timer_create(Some(call), milliseconds, run as *mut c_void) })
+    }
+
+    /// Only once. LVGL deletes it afterwards.
+    pub fn once(milliseconds: u32, run: fn()) -> Self {
+        let timer = Self::new(milliseconds, run);
+        // SAFETY: as above.
+        unsafe { ffi::lv_timer_set_repeat_count(timer.0, 1) };
+        timer
+    }
+
+    /// Nobody may use it any more.
+    pub fn delete(self) {
+        // SAFETY: as above, and the timer exists.
+        unsafe { ffi::lv_timer_del(self.0) };
+    }
+}
 
 /// What LVGL takes as a text. It makes a copy.
 pub trait Text {

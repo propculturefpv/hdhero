@@ -95,20 +95,13 @@ extern "C" fn create_dropdown_item(
 }
 
 #[no_mangle]
-extern "C" fn create_slider_item(
-    slider: &mut Slider,
-    parent: Object,
-    name: CText,
-    most: c_int,
-    value: c_int,
-    row: c_int,
-) {
-    *slider = Slider::new(parent, name, most, value, row as _);
+extern "C" fn create_slider_item(slider: &Slider, parent: Object, name: CText, most: c_int, value: c_int, row: c_int) {
+    slider.create(parent, name, most, value, row as _);
 }
 
 #[no_mangle]
 extern "C" fn create_slider_item_compact(
-    slider: &mut Slider,
+    slider: &Slider,
     parent: Object,
     name: CText,
     most: c_int,
@@ -116,7 +109,7 @@ extern "C" fn create_slider_item_compact(
     row: c_int,
     font: &'static lv_font_t,
 ) {
-    *slider = Slider::compact(parent, name, most, value, row as _, font);
+    slider.create_compact(parent, name, most, value, row as _, font);
 }
 
 #[no_mangle]

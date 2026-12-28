@@ -184,6 +184,13 @@ impl Object {
         self.exists() && unsafe { ffi::lv_obj_has_flag(self.0, flag as _) }
     }
 
+    /// It scrolls, but does not say so.
+    pub fn hide_scrollbar(self) {
+        if self.exists() {
+            unsafe { ffi::lv_obj_set_scrollbar_mode(self.0, ffi::LV_SCROLLBAR_MODE_OFF as _) };
+        }
+    }
+
     pub fn is_shown(self) -> bool {
         !self.has_flag(ffi::LV_OBJ_FLAG_HIDDEN)
     }
@@ -226,6 +233,28 @@ impl Object {
     pub fn set_slider_value(self, value: i32) {
         if self.exists() {
             unsafe { ffi::lv_bar_set_value(self.0, value, ffi::LV_ANIM_OFF) };
+        }
+    }
+
+    /// Open the list of a dropdown.
+    pub fn open(self) {
+        unsafe { ffi::lv_dropdown_open(self.0) };
+    }
+
+    pub fn close(self) {
+        unsafe { ffi::lv_dropdown_close(self.0) };
+    }
+
+    /// Of a dropdown that is open.
+    pub fn option_list(self) -> Self {
+        unsafe { Self(ffi::lv_dropdown_get_list(self.0)) }
+    }
+
+    /// `LV_KEY_*`
+    pub fn send_key(self, key: u32) {
+        let mut key = key;
+        if self.exists() {
+            unsafe { ffi::lv_event_send(self.0, ffi::LV_EVENT_KEY, (&raw mut key).cast()) };
         }
     }
 

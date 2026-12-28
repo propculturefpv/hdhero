@@ -487,12 +487,16 @@ static void page_wifi_update_current_page(int which) {
     btn_group_show(&page_wifi.page_2.dhcp.button, false);
     lv_obj_add_flag(page_wifi.page_2.ip_addr.label, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(page_wifi.page_2.ip_addr.input, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(page_wifi.page_2.ip_addr.status, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(page_wifi.page_2.netmask.label, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(page_wifi.page_2.gateway.label, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(page_wifi.page_2.gateway.input, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(page_wifi.page_2.gateway.status, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(page_wifi.page_2.netmask.input, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(page_wifi.page_2.netmask.status, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(page_wifi.page_2.dns.label, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(page_wifi.page_2.dns.input, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(page_wifi.page_2.dns.status, LV_OBJ_FLAG_HIDDEN);
     slider_show(&page_wifi.page_2.rf_channel.input, false);
     lv_obj_add_flag(page_wifi.page_2.apply_settings, LV_OBJ_FLAG_HIDDEN);
 
@@ -529,10 +533,13 @@ static void page_wifi_update_current_page(int which) {
 
         lv_obj_clear_flag(page_wifi.page_2.ip_addr.label, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(page_wifi.page_2.ip_addr.input, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_clear_flag(page_wifi.page_2.ip_addr.status, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(page_wifi.page_2.netmask.label, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(page_wifi.page_2.netmask.input, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_clear_flag(page_wifi.page_2.netmask.status, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(page_wifi.page_2.gateway.label, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(page_wifi.page_2.gateway.input, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_clear_flag(page_wifi.page_2.gateway.status, LV_OBJ_FLAG_HIDDEN);
 
         if (page_wifi.page_1.mode.button.current == WIFI_MODE_AP ||
             (page_wifi.page_1.mode.button.current == WIFI_MODE_STA &&
@@ -552,6 +559,7 @@ static void page_wifi_update_current_page(int which) {
 
         lv_obj_clear_flag(page_wifi.page_2.dns.label, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(page_wifi.page_2.dns.input, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_clear_flag(page_wifi.page_2.dns.status, LV_OBJ_FLAG_HIDDEN);
 
         if (page_wifi.page_1.mode.button.current == WIFI_MODE_STA &&
             page_wifi.page_2.dhcp.button.current == 1) {

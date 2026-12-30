@@ -76,3 +76,10 @@ builds. The closed libraries, FFmpeg and LVGL stay C behind bindings.
   - Stays C, because it is not ours: LVGL, FFmpeg, the closed libraries,
     `lib/esp-loader`, `lib/minIni`, and Bosch's driver in `src/bmi270`
 - [x] Nix build: firmware for all three products, and the host tests. `host-tested`, `needs-hardware`
+
+## Menu redesign (branch `menu-redesign`)
+
+- [x] One design for all 21 pages. `host-tested`, `emulator-tested`, `needs-hardware`
+- [x] Spectrum tells which channels are in use. `host-tested`, `emulator-tested`
+- [ ] Measure its thresholds on goggles, see `MENU.md`
+- [ ] Translate the new texts

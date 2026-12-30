@@ -244,3 +244,33 @@ Newest last. Each can be reversed on its own.
     `nix/rust.nix`. The nixpkgs in `flake.lock` is older than Rust 1.100.1, and
     its Rust cannot build for the goggles' processor without building the
     compiler too. `flake.lock` stays as it is.
+
+## Menu redesign (branch `menu-redesign`)
+
+`MENU.md` has the overview. All of this is `host-tested`, `emulator-tested` and
+`needs-hardware`.
+
+1. **The conversion is one large commit.** All pages share the frame, rows and
+   styles, and no page may be half old and half new.
+2. **What each key does is compared with recordings from before the redesign.**
+   They were made at `a35189b` and are never made again. 34,560 keys on each
+   goggle, 0 stories differ. `test/ui/behavior.py` names the changes on purpose:
+   the short right click, questions in place of "click again", holding the dial
+   cancels a change on Input, and the test pattern of Source ends when the menu
+   opens again.
+3. **The right button does nothing while OSD elements are being moved.** It would
+   throw the changes away.
+4. **Firmware rows are in the order of the mockup**, not the old one. The ESP32
+   update now asks first too.
+5. **A clip stops when the radio changes the source.** It covered video and menu.
+6. **"Update" no longer waits for itself.** The first version of the new question
+   held the list of files while it asked for it again. Never released.
+7. **The logo of the startup screen stays amber.** The rule against amber logos is
+   for the menu, where amber shows the dial.
+8. **The length of a clip is not shown.** Reading it would slow the page down.
+9. **Two signals 6 MHz apart are told apart only if the sweep measures both
+   peaks.** Between two bins, one of them is "Near". It is never "Clear".
+10. **New texts are English only**, such as "Right button: back". The rows of Input
+    have new names, and keep their translations.
+11. **The test data of the screenshots is only in the emulator**:
+    `rust/app/src/emulator/world.rs`. The firmware does not contain it.

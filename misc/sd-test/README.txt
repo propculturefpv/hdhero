@@ -2,7 +2,8 @@ HD Hero: try it from the SD card, without flashing
 
 1. The app shares its settings with the installed firmware. Write down any setting
    you care about first.
-2. Use a FAT32 card. Copy develop.sh and HDZGOGGLE to its root.
+2. Use a FAT32 card. Copy develop.sh, HDZGOGGLE and the folder resource to its
+   root. The folder has the logo of the startup screen.
    There must be no HDZERO_*.bin file on the card.
 3. Put the card in and switch the goggles on.
 4. Open Firmware in the menu. The row "Installed" must say "HD Hero", with the

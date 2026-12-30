@@ -180,6 +180,11 @@ dist() {
     mkdir -p "$out/sd-test" "$out/emulator/linux-x86_64" &&
     cp "${bin[0]}" "$out/" &&
     cp "$REPO_ROOT"/misc/sd-test/* "$REPO_ROOT/build_goggle2/out/HDZGOGGLE" "$out/sd-test/" &&
+    # The installed firmware does not have our logo. The app looks on the card first.
+    local pictures=resource/OSD/GOGGLE &&
+    mkdir -p "$out/sd-test/$pictures/FHD" &&
+    cp "$REPO_ROOT/mkapp/app/$pictures/startup.png" "$out/sd-test/$pictures/" &&
+    cp "$REPO_ROOT/mkapp/app/$pictures/FHD/startup.png" "$out/sd-test/$pictures/FHD/" &&
     cp "$REPO_ROOT/build_emu_linux_g2/HDZGOGGLE" "$out/emulator/linux-x86_64/" &&
     if [ -x "$REPO_ROOT/build_emu_mac/HDZGOGGLE" ]; then
         # Optional: cmake -S . -B build_emu_mac -DEMULATOR_BUILD=ON -DHDZ_GOGGLE2=ON -DHDZ_GOGGLE=OFF

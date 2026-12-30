@@ -1,37 +1,29 @@
-HD Hero: try it from the SD card, without flashing
+HD Hero beta for the HDZero Goggles 2, from the SD card
 
-1. The app shares its settings with the installed firmware. Write down any setting
+Nothing is flashed. The guide is at https://hdhero.propculturefpv.com/guide/
+
+1. HD Hero shares its settings with the installed firmware. Write down any setting
    you care about first.
-2. Use a FAT32 card. Copy develop.sh, HDZGOGGLE, record, run_record.sh and the
-   folder resource to its root. The folder has the logo of the startup screen.
-   There must be no HDZERO_*.bin file on the card.
+2. Use a FAT32 card. Copy everything here to its root, not into a folder. There
+   must be no HDZERO_*.bin file on the card.
 3. Put the card in and switch the goggles on.
 4. Open Firmware in the menu. The row "Installed" must say "HD Hero", with the
    version of the installed firmware in brackets. If not, the card was not used.
 
 To go back: switch off, take the card out, switch on.
 
-What this tests: the app and the recorder. That is the menus, OSD, source switching, tuning,
-battery and sleep warnings, subtitles, spectrum page, the recorder and its restart
-logic, and the logo that moves at startup.
+While it runs from the card:
+- Do NOT use Update Goggle, Update VTX or Update ESP32. They belong to the
+  installed firmware.
+- Leave the card in until the goggles are off.
+- On the Storage page only Logging can be used. The rest needs the card, which
+  HD Hero runs from.
+- HD Hero goes with RX 77 and VA 198. The Firmware page shows yours. With others,
+  the video can have faults.
+- If Wi-Fi still has the password that all goggles come with, it gets one of its
+  own. The Wi-Fi page shows it.
+- The recorder from the card starts some seconds after the goggles do.
 
-What still comes from the installed firmware: RX and VA (FPGA) firmware, kernel
-modules, the rtspLive program (live stream), OSD pictures and fonts, the Wi-Fi and
-SSH tools, and all scripts, including the one that updates the goggles.
-
-So:
-- Do NOT use Update Goggle, Update VTX or Update ESP32 while running from the
-  card. The new app would be driving the old scripts.
-- The recorder from the card takes the place of the installed one some seconds
-  after the start. If "NOT RECORDING: the recorder does not answer" stays,
-  hdhero-console.log says why.
-- The live stream has not been tried with an older firmware.
-- On the Storage page only Logging can be used. The rest needs the card, which the
-  app runs from.
-- RX, VA and app are a matched set. If the Firmware page does not show
-  "RX 77, VA 198", expect video faults that say nothing about HD Hero.
-- Settings are shared with the installed firmware. The app stores new settings
-  and replaces the default Wi-Fi password while Wi-Fi is off. The Wi-Fi page
-  shows the new one.
-
-hdhero-console.log on the card holds the app's output.
+HDZGOGGLE.log (with Logging on) and hdhero-console.log on the card help to find a
+fault. Feedback is welcome in the Prop Culture Discord:
+https://discord.gg/tNTTPzkrra

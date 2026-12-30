@@ -13,4 +13,4 @@ npx wrangler deploy   # from this folder, with the personal login
   goggles.
 - `public/download/` has the SD card test only: `sd-test/` from `build.sh dist`,
   with the licenses. The guide names its size, checksum and commit, so change those
-  with it. Never put a package to flash there that nobody has flashed.
+  with it.

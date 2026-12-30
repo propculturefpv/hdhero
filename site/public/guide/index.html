@@ -18,7 +18,7 @@
   <h1>Try It from Your SD Card</h1>
   <p class="lead">Your goggles look for a certain file on the card when they start. If it's there, they run HD Hero. If it isn't, they run what you've always had.</p>
   <p>That means nothing gets flashed, and the firmware on your goggles stays just as it is. Give yourself ten minutes on the bench before you take it to the field.</p>
-  <p class="ways"><a class="go" href="/download/hdhero-0.1.0-rc1-goggles2-sd-card.zip">Download for Goggles 2</a> <span>Version 0.1.0-rc1, 1.7 MB</span></p>
+  <p class="ways"><a class="go" href="/download/hdhero-0.1.0-rc1-goggles2-sd-card.zip">Download for Goggles 2</a> <span>Beta, version 0.1.0-rc1, 1.7 MB</span></p>
 
   <h2>Before You Start</h2>
   <ul>
@@ -44,21 +44,21 @@
   </ul>
 
   <h2>Leave These Alone</h2>
-  <p>While you're running from the card, <b>don't use Update Goggle, Update VTX or Update ESP32</b>. They'd be running a new app on top of your old firmware's scripts, and nobody has tested that. Storage only lets you use Logging for now, because the goggles are running from the card you'd be formatting.</p>
+  <p>While you're running from the card, <b>don't use Update Goggle, Update VTX or Update ESP32</b>. Those belong to the firmware that's already on your goggles, so go back to it first if you need one. Storage only lets you use Logging for now, because the goggles are running from the card you'd be formatting.</p>
   <p>Leave the card in until you've powered off, too.</p>
 
   <h2>Go Back</h2>
   <p>Power off, take the card out, and power on. That's it, you're on your old firmware. To use the card for something else, delete <code>develop.sh</code> from it.</p>
 
   <h2>When Something's Weird</h2>
-  <p>Go to Storage and turn on Logging, then make it happen again. You'll find <code>HDZGOGGLE.log</code> and <code>hdhero-console.log</code> on the card. Read through them before you share them, then <a href="https://github.com/propculturefpv/hdhero/issues">open an issue</a> with what you were doing, what you saw, and the numbers from your Firmware page.</p>
-  <p>Even "it worked, and here's my setup" helps. Every pair of goggles that checks out is one less thing to guess at before there's a version you can flash.</p>
+  <p>Go to Storage and turn on Logging, then make it happen again. You'll find <code>HDZGOGGLE.log</code> and <code>hdhero-console.log</code> on the card. Read through them before you share them, then bring them to the <a href="https://discord.gg/tNTTPzkrra">Prop Culture Discord</a> with what you were doing, what you saw, and the numbers from your Firmware page.</p>
+  <p>And if nothing's weird, come say hi anyway. "It worked, and here's my setup" is some of the best feedback there is.</p>
 
   <h2>For the Careful Ones</h2>
-  <p>The download's SHA-256 is <code class="sum">8616b6e11ccf1cc1d4526bef2003190034be106fb03b389065c62851e8fcec3c</code>. It's built from <a href="https://github.com/propculturefpv/hdhero/commit/867eed8b555e079a5deb1a36a75b5f58b2d4e50c">commit 867eed8</a>, and the same commit always builds the same files, so you can make your own and compare. You use it at your own risk; it comes with no warranty, and <a href="https://github.com/propculturefpv/hdhero/blob/main/NOTICE.md">these are the licenses</a> for the parts inside.</p>
+  <p>The download's SHA-256 is <code class="sum">2d3eb0f575b3f45214418bcd52154fb14ae632362b1013813e61d5264f9084d3</code>. The programs in it are built from <a href="https://github.com/propculturefpv/hdhero/commit/867eed8b555e079a5deb1a36a75b5f58b2d4e50c">commit 867eed8</a>, and the same commit always builds the same files, so you can make your own and compare. You use it at your own risk; it comes with no warranty, and <a href="https://github.com/propculturefpv/hdhero/blob/main/NOTICE.md">these are the licenses</a> for the parts inside.</p>
 </main>
 <footer>
-  <p>© 2026 Fictive Flame</p>
+  <p>© 2026 Nicholas Young, Prop Culture FPV</p>
   <p>HD Hero is unofficial. It isn't made, endorsed or supported by HDZero, Divimath or Ripples. The screens come from an emulator, with simulated signals and clips.</p>
 </footer>
 </body>

@@ -6,9 +6,8 @@ Open firmware for the HDZero Goggles 2, based on
 
 **Unofficial. Not made, endorsed or supported by HDZero, Divimath or Ripples.**
 
-> **Test build.** The new menu has run on real Goggles 2 from an SD card. Nobody
-> has flashed HD Hero yet. Try it from the card first, which changes nothing in the
-> firmware on the goggles. You use it at your own risk.
+> **HD Hero is in beta.** It runs from an SD card, so nothing gets flashed. Feedback
+> is welcome in the [Prop Culture Discord](https://discord.gg/tNTTPzkrra).
 
 **[Download and guide](https://hdhero.propculturefpv.com/guide/)** ·
 **[Website](https://hdhero.propculturefpv.com)**
@@ -31,8 +30,7 @@ Open firmware for the HDZero Goggles 2, based on
 - **Spectrum page**: a sweep of the 5.8 GHz band with the analog receiver. See
   [docs/spectrum-analyzer.md](docs/spectrum-analyzer.md).
 
-Only the Goggles 2 is built and tested here. The code for the first goggles and
-the BoxPro is still present but has not been checked.
+HD Hero is for the Goggles 2.
 
 ## Try it from the SD card
 
@@ -42,11 +40,10 @@ The [guide](https://hdhero.propculturefpv.com/guide/) goes through it step by st
 To use your own build, copy everything in `dist/sd-test/` to the root of a FAT32
 card without any `HDZERO_*.bin` on it. To go back, take the card out and restart.
 
-`dist/sd-test/README.txt` says which parts this does and does not test.
-
 ## Flash it
 
-There is no package to download, as nobody has flashed one yet. If you build your own:
+The beta is the SD card version. The build also makes a package to flash, at your own
+risk:
 
 1. Have the package of your current firmware ready, so that you can go back.
 2. Copy one `HDZERO_GOGGLE2-*.bin` to the root of the card. Only one.

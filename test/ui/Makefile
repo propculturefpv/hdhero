@@ -27,6 +27,7 @@ $(PRODUCTS): $(OUT)/lvgl.a
 	$(CC) $(CFLAGS) -D$@=1 $(INCLUDES) -rdynamic ui.c $(wildcard $(ROOT)/src/image/$(IMAGES_$@)/*.c) $(ROOT)/lib/minIni/src/minIni.c $(ROOT)/lib/log/src/log.c \
 	    $(call RUST_APP_FOR,$@) $(OUT)/lvgl.a -lm -ldl -o $(OUT)/ui_$@
 	./run.sh $(OUT)/ui_$@ $(STORIES) > $(OUT)/$@.txt
+	python3 behavior.py compare expected/behavior-$@.txt.gz $(OUT)/$@.txt
 	gzip -dc expected/$@.txt.gz | cmp - $(OUT)/$@.txt
 	@echo "$@: the menu is as recorded"
 

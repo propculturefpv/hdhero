@@ -274,3 +274,19 @@ Newest last. Each can be reversed on its own.
     have new names, and keep their translations.
 11. **The test data of the screenshots is only in the emulator**:
     `rust/app/src/emulator/world.rs`. The firmware does not contain it.
+12. **Logging can be used while the app runs from the card.** Ripples locks all of
+    the Storage page then. A log on the card does no harm, so only Format, Repair
+    and Clear stay locked. `host-tested`, `needs-hardware`.
+13. **The SD card test brings its own recorder.** Only Ripples 1.2.3 and later
+    answer our app (commit `e41a0c9`, Justin Ripley). On older firmware the app
+    said that the recorder does not answer. `develop.sh` asks the installed one to
+    quit first, and leaves it alone if it does not. `host-tested` with stand-ins
+    for the programs, `needs-hardware`.
+14. **The startup logo can move**, in the time that the startup screen has anyway.
+    Its parts are only in the SD card test, not in the firmware. Without them, or
+    with another `startup.png` from the pilot, the logo stands still. The log says
+    how many pictures were drawn. `emulator-tested`, `needs-hardware`.
+15. **The pilot has run the menu on Goggles 2 from the card** (2026-12-30): it
+    started, and the menu worked. Recording did not, see 13. Not flashed.
+16. **HD Hero has a website**, <https://hdhero.propculturefpv.com>, in `site/`. No
+    download on it, and hidden from search engines. The app still has no web page.

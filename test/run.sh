@@ -20,6 +20,7 @@ done
 for script in test/safety/*.py test/update/*.py; do
     start "$script" python3 "$script"
 done
+start "characters of the menu fonts" python3 utilities/font/menu_fonts.py --check
 failed=()
 for i in "${!names[@]}"; do
     wait "${pids[$i]}" || failed+=("${names[$i]}")

@@ -58,7 +58,7 @@ LVGL are those of the projects themselves. The files here do not state them.
 
 | Part | Where | Terms |
 |---|---|---|
-| Montserrat | `utilities/font`, menu fonts | SIL Open Font License |
+| Montserrat (Medium, and Bold 7.222) | `utilities/font`, menu fonts | SIL Open Font License |
 | Noto Sans CJK | `utilities/font`, menu fonts | SIL Open Font License |
 | Font Awesome 5 Free | `utilities/font`, menu fonts | SIL Open Font License |
 | Roboto Mono | `src/fonts` | Apache 2.0 or SIL OFL, depending on the release |

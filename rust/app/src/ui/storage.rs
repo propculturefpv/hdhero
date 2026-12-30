@@ -9,12 +9,13 @@ use std::time::Duration;
 
 use super::app::{self, save_setting, setting};
 use super::look;
-use super::menu::{Page, StartUp};
+use super::menu::{self, Page, StartUp};
+use super::question::Question;
 use super::widgets::{self, Choice, Rows};
 use crate::ffi;
 use crate::language::tr;
 use crate::log::info;
-use crate::lvgl::{Grid, Lock, Object, Timer, LAST};
+use crate::lvgl::{Lock, Object, Timer};
 use crate::shared::Shared;
 
 const LOGGING_ROW: usize = 0;
@@ -22,11 +23,12 @@ const FORMAT_ROW: usize = 1;
 const REPAIR_ROW: usize = 2;
 const CLEAR_ROW: usize = 3;
 const BACK_ROW: usize = 4;
-const NOTE_ROW: usize = 5;
 
 pub static PAGE: Page = Page {
+    hint,
+    fact: super::status_bar::free_space,
     enter: cancel,
-    leave,
+    leave: cancel,
     turn,
     click,
     start_up: Some(StartUp { order: 50, run: repair_at_start }),
@@ -34,38 +36,28 @@ pub static PAGE: Page = Page {
 };
 static ROWS: Rows = Rows::new(BACK_ROW as i32 + 1);
 
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 106, 106, 106, 106, 106, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 26, LAST] }
-} else {
-    Grid { columns: &[160, 160, 160, 160, 160, 160, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 40, LAST] }
-};
-
 /// The rows that do something to the card.
 const ACTIONS: [(usize, &str); 3] =
     [(FORMAT_ROW, "Format SD Card"), (REPAIR_ROW, "Repair SD Card"), (CLEAR_ROW, "Clear DVR Folder")];
 
-/// How far one of them is. The pilot has to confirm each.
+/// How far one of them is.
 #[derive(Clone, Copy, PartialEq)]
 enum Step {
     Idle,
-    Asked,
     Running,
     Done,
 }
 
 #[derive(Clone, Copy)]
 struct Labels {
-    /// In the order of `ACTIONS`.
+    /// What they do now, in the order of `ACTIONS`.
     actions: [Object; 3],
     note: Object,
-    result: Object,
 }
 
 static LOGGING: Choice = Choice::new();
-static LABELS: Shared<Labels> =
-    Shared::new(Labels { actions: [Object::NONE; 3], note: Object::NONE, result: Object::NONE });
+static LABELS: Shared<Labels> = Shared::new(Labels { actions: [Object::NONE; 3], note: Object::NONE });
 static STEPS: Shared<[Step; 3]> = Shared::new([Step::Idle; 3]);
-static IS_RESULT_SHOWN: AtomicBool = AtomicBool::new(false);
 /// Someone else uses the card.
 static IS_LOCKED: AtomicBool = AtomicBool::new(false);
 static IS_REPAIRING: AtomicBool = AtomicBool::new(false);
@@ -74,17 +66,24 @@ static IS_FORMATTING: AtomicBool = AtomicBool::new(false);
 static WAS_CHECKED: AtomicBool = AtomicBool::new(false);
 static IS_THREAD_REPAIRING: AtomicBool = AtomicBool::new(false);
 
+/// Nothing works while the card is busy.
+fn hint() -> &'static str {
+    if STEPS.get().contains(&Step::Running) {
+        ""
+    } else {
+        "Right button: back"
+    }
+}
+
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Storage"));
-    let content = widgets::content(section, &GRID, &ROWS);
-    LOGGING.create(content, tr("Logging"), &[tr("On"), tr("Off")], LOGGING_ROW as _);
+    let (page, content) = widgets::page(menu, tr("Storage"));
+    ROWS.create(content, BACK_ROW + 1, 0);
+    LOGGING.create(&ROWS, tr("Logging"), &[tr("On"), tr("Off")], LOGGING_ROW);
     LOGGING.select(i32::from(!setting!(storage.logging)));
-    let actions = ACTIONS.map(|(row, name)| widgets::label(content, tr(name), 1, row as _, 3));
-    widgets::back(content, BACK_ROW);
-    let note = widgets::note(content, "", NOTE_ROW);
-    let result = widgets::message_box(tr("Status"), tr("None"));
-    result.show(false);
-    LABELS.set(Labels { actions, note, result });
+    let actions = ACTIONS.map(|(row, name)| ROWS.text_with_value(row, tr(name), ""));
+    ROWS.back(BACK_ROW);
+    let note = widgets::note(content, "");
+    LABELS.set(Labels { actions, note });
     update_rows();
     page
 }
@@ -92,11 +91,7 @@ fn create(menu: Object) -> Object {
 fn lock_rows(locked: bool) {
     IS_LOCKED.store(locked, Relaxed);
     for row in LOGGING_ROW..BACK_ROW {
-        ROWS.allow(row, !locked);
-    }
-    LOGGING.enable(!locked);
-    for action in LABELS.get().actions {
-        action.enable(!locked);
+        ROWS.enable(row, !locked);
     }
 }
 
@@ -124,41 +119,24 @@ fn text(text: &'static [u8]) -> &'static str {
 
 fn cancel() {
     STEPS.set([Step::Idle; 3]);
-    for (label, (_, name)) in LABELS.get().actions.into_iter().zip(ACTIONS) {
-        label.set_text(tr(name));
+    for state in LABELS.get().actions {
+        state.set_text("");
     }
 }
 
-fn show_result(title: &str, message: &str, exit: &str) {
-    let result = LABELS.get().result;
-    result.message_title().set_text(tr(title));
-    result.message_text().set_text(&format!("{}.\n{}.", tr(message), tr(exit)));
-    result.show(true);
-    IS_RESULT_SHOWN.store(true, Relaxed);
-    ROWS.set_count(0);
-}
-
-fn close_result() {
-    LABELS.get().result.show(false);
-    IS_RESULT_SHOWN.store(false, Relaxed);
-    ROWS.set_count(BACK_ROW + 1);
-}
-
-fn leave() {
-    close_result();
-    cancel();
+fn show_result(title: &str, message: &str) {
+    let title = tr(title).to_owned();
+    menu::ask(&PAGE, Question { title, facts: Vec::new(), text: format!("{}.", tr(message)), yes: None });
 }
 
 fn turn(_: u8) {
-    if !STEPS.get().contains(&Step::Running) && !IS_RESULT_SHOWN.load(Relaxed) {
+    if !STEPS.get().contains(&Step::Running) {
         cancel();
     }
 }
 
 fn click(row: usize) {
-    if IS_RESULT_SHOWN.load(Relaxed) {
-        close_result();
-    } else if row >= BACK_ROW {
+    if row >= BACK_ROW {
         cancel();
     } else if IS_LOCKED.load(Relaxed) {
         // Nothing can be changed.
@@ -174,43 +152,58 @@ fn click(row: usize) {
             unsafe { ffi::log_file_close() };
         }
     } else {
-        click_action(row - FORMAT_ROW);
+        ask(row - FORMAT_ROW);
     }
 }
 
-fn click_action(action: usize) {
-    let (row, name) = ACTIONS[action];
-    let label = LABELS.get().actions[action];
-    let show = |color: &str, text: &str| label.set_text(&format!("{} #{color} {}#", tr(name), text));
+/// Each of them loses something, or takes long.
+fn ask(action: usize) {
+    let free = super::status_bar::free_space();
+    let text = match ACTIONS[action].0 {
+        FORMAT_ROW => "Everything on the SD card is deleted",
+        CLEAR_ROW => "All recordings are deleted",
+        _ => "This can take a minute",
+    };
+    let run: [fn(); 3] = [|| start(0), || start(1), || start(2)];
+    let question = Question {
+        title: format!("{}?", tr(ACTIONS[action].1)),
+        facts: Some((tr("SD Card").to_owned(), free, look::WHITE))
+            .into_iter()
+            .filter(|(_, free, _)| !free.is_empty())
+            .collect(),
+        text: format!("{}.", tr(text)),
+        yes: Some((tr("Yes").to_owned(), run[action])),
+    };
+    menu::ask(&PAGE, question);
+}
+
+fn start(action: usize) {
+    let row = ACTIONS[action].0;
+    let show = |text: &str| LABELS.get().actions[action].set_text(text);
     let set_step = |step| STEPS.update(|steps| steps[action] = step);
-    if STEPS.get()[action] == Step::Idle {
-        set_step(Step::Asked);
-        let color = if row == CLEAR_ROW { "FF0000" } else { "FFFF00" };
-        show(color, &format!("{}...", tr("Click to confirm or Scroll to cancel")));
-        return;
-    }
     set_step(Step::Running);
+    menu::show_frame();
     match row {
         FORMAT_ROW => {
             Timer::once(1000, || {
-                show_result("SD Card Format Status", format_card(), "Press click to exit");
+                show_result("SD Card Format Status", format_card());
                 cancel();
             });
-            show("FF0000", &format!("{}...", tr("Formatting")));
+            show(&format!("{}...", tr("Formatting")));
         }
         REPAIR_ROW => {
             Timer::once(1000, || {
-                show_result("SD Card Repair Status", repair_card(), "Press click to exit.");
+                show_result("SD Card Repair Status", repair_card());
                 cancel();
             });
-            show("FF0000", &format!("{}...", tr("Repairing")));
+            show(&format!("{}...", tr("Repairing")));
         }
         _ => {
-            show("FF0000", &format!("{}...", tr("Removing")));
+            show(&format!("{}...", tr("Removing")));
             app::draw();
             info!("Clear dvr folder");
             app::execute(&format!("rm -rf {}{}/*", text(ffi::REC_diskPATH), text(ffi::REC_packPATH)));
-            show("FFFF00", tr("Done"));
+            show(tr("Done"));
             info!("Clear done");
             set_step(Step::Done);
             // SAFETY: a plain flag.

@@ -1,6 +1,8 @@
 //! Sweeps the analog receiver over all frequencies and shows how strong the
 //! signal is on each.
 
+pub mod detect;
+
 use std::ffi::{c_char, c_int, c_uint};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Mutex;

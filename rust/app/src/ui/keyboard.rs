@@ -3,29 +3,30 @@
 use std::ffi::{c_char, CStr, CString};
 use std::sync::atomic::{AtomicU16, Ordering::Relaxed};
 
-use super::{look, style};
+use super::look::{self, px};
+use super::{style, widgets};
 use crate::ffi;
-use crate::language::tr;
 use crate::lvgl::{Object, Text, MAIN};
-use crate::osd;
 use crate::shared::Shared;
 
-const TEXT_SIZE: (i32, i32) = if look::IS_SMALL { (980, 40) } else { (1416, 60) };
-const TEXT_BOTTOM: i32 = if look::IS_SMALL { -250 } else { -372 };
-const KEYS_SIZE: (i32, i32) = if look::IS_SMALL { (980, 250) } else { (1416, 374) };
+const TEXT_SIZE: (i32, i32) = (look::WIDTH, px(88));
+const KEYS_SIZE: (i32, i32) = (look::WIDTH, px(560));
 
 const CHECKED: u32 = ffi::LV_BTNMATRIX_CTRL_CHECKED as u32;
 
 /// The key that the dial is on.
 static KEY: AtomicU16 = AtomicU16::new(0);
-static PARTS: Shared<Parts> = Shared::new(Parts { keys: Object::NONE, text: Object::NONE, help: [Object::NONE; 6] });
+static PARTS: Shared<Parts> =
+    Shared::new(Parts { keys: Object::NONE, text: Object::NONE, shade: Object::NONE, name: Object::NONE });
 
 #[derive(Clone, Copy)]
 struct Parts {
     keys: Object,
     text: Object,
-    /// Pictures and texts that say what the buttons do.
-    help: [Object; 6],
+    /// Black, over the page. All others are on it.
+    shade: Object,
+    /// What the text is for.
+    name: Object,
 }
 
 /// The keys of three rows, how wide those of each row are, and the key that goes
@@ -67,11 +68,22 @@ pub fn create() {
     if PARTS.get().keys.exists() {
         return;
     }
-    let screen = Object::screen();
-    let (keys, text) = (screen.keyboard(), screen.text_field());
+    let shade = Object::screen().area();
+    shade.set_position(0, look::CONTENT_Y);
+    shade.set_size(look::SCREEN.0, look::SCREEN.1 - look::CONTENT_Y);
+    shade.set_background(look::BLACK);
+    shade.set_background_opacity(255);
+    let name = widgets::text(shade, "", look::row(), look::LIGHT);
+    name.set_position(look::MARGIN, 0);
+    let (keys, text) = (shade.keyboard(), shade.text_field());
     // SAFETY: both exist until the end.
     unsafe { ffi::lv_keyboard_set_textarea(keys.as_ptr(), text.as_ptr()) };
-    text.align(ffi::LV_ALIGN_BOTTOM_MID as _, 0, TEXT_BOTTOM);
+    // First: where they are and how large is a style of LVGL too.
+    for part in [keys, text] {
+        part.remove_all_styles();
+    }
+    text.align(ffi::LV_ALIGN_TOP_LEFT as _, look::MARGIN, px(56));
+    keys.align(ffi::LV_ALIGN_TOP_LEFT as _, look::MARGIN, px(180));
     keys.set_size(KEYS_SIZE.0, KEYS_SIZE.1);
     text.set_size(TEXT_SIZE.0, TEXT_SIZE.1);
     text.set_one_line(true);
@@ -79,52 +91,21 @@ pub fn create() {
         add_layout(keys, layout);
     }
 
-    let [whole, key, field, cursor] = &style::KEYBOARD;
+    let [whole, key, dial, field, cursor] = &style::KEYBOARD;
     keys.add_style(whole, MAIN);
-    keys.add_style(key, ffi::LV_PART_ITEMS | ffi::LV_STATE_CHECKED);
+    keys.add_style(key, ffi::LV_PART_ITEMS);
+    keys.add_style(dial, ffi::LV_PART_ITEMS | ffi::LV_STATE_CHECKED);
+    keys.set_column_gap(px(12));
+    keys.set_row_gap(px(12));
     text.add_style(field, MAIN);
     text.add_style(cursor, ffi::LV_PART_CURSOR | ffi::LV_STATE_FOCUSED);
-    let key_color = if look::IS_SMALL { look::BUTTON } else { look::TEXT };
-    keys.set_background_of(key_color, ffi::LV_PART_ITEMS);
-
-    let press = format!("{}: {}\n{}: {}", tr("Click"), tr("Close Keyboard"), tr("Hold"), tr("Erase Text"));
-    let (y, text_y, button_y) = if look::IS_SMALL { (64, 96, 85) } else { (100, 130, 116) };
-    let x = if look::IS_SMALL { [346, 450, 612, 710, 822, 905] } else { [520, 620, 920, 1020, 1270, 1360] };
-    let picture = |file, x| {
-        let picture = screen.image();
-        picture.add_flag(ffi::LV_OBJ_FLAG_FLOATING);
-        picture.never_scroll();
-        picture.set_position(x, y);
-        picture.set_image_file(&osd::picture(file, false));
-        picture
-    };
-    let label = |text: &str, x, y, has_colors| {
-        let label = screen.label();
-        label.add_style(&style::PAGE_LIST, MAIN);
-        label.set_text(text);
-        label.set_font(look::menu_font());
-        label.align_text(ffi::LV_TEXT_ALIGN_LEFT);
-        label.set_position(x, y);
-        label.allow_colors(has_colors);
-        label
-    };
-    let help = [
-        picture("dial_scroll.png", x[0]),
-        label(tr("Highlight Key"), x[1], text_y, false),
-        picture("dial_click.png", x[2]),
-        label(tr("Select Key"), x[3], text_y, true),
-        picture("right_button.png", x[4]),
-        label(&press, x[5], button_y, true),
-    ];
-    PARTS.set(Parts { keys, text, help });
+    PARTS.set(Parts { keys, text, shade, name });
     close();
 }
 
 fn show(visible: bool) {
-    let Parts { keys, text, help } = PARTS.get();
-    for part in [keys, text].into_iter().chain(help) {
-        part.show(visible);
-    }
+    let Parts { text, shade, .. } = PARTS.get();
+    shade.show(visible);
     if visible {
         text.add_state(ffi::LV_STATE_FOCUSED);
     } else {
@@ -133,10 +114,12 @@ fn show(visible: bool) {
 }
 
 pub fn is_open() -> bool {
-    PARTS.get().keys.is_shown()
+    PARTS.get().shade.is_shown()
 }
 
-pub fn open() {
+/// `name` tells what the text is for.
+pub fn open(name: &str) {
+    PARTS.get().name.set_text(name);
     show(true);
 }
 

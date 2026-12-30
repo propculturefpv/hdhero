@@ -227,6 +227,8 @@ const char *translate_string(const char *text, lang_e lang) {
 }
 
 const lv_font_t lv_font_montserrat_16 = {.line_height = 1}, lv_font_montserrat_26 = {.line_height = 2};
+// Those of the menu, for the large displays and for the BoxPro.
+const lv_font_t menu_small_bold_28 = {.line_height = 3}, menu_small_bold_19 = {.line_height = 4};
 static char display, active, top, label;
 #define NAME(o) ((void *)(o) == &active ? "screen" : (void *)(o) == &top ? "top" : (void *)(o) == &label ? "label" : "?")
 // The C version had none. It must not change anything else.
@@ -241,6 +243,8 @@ lv_theme_t *lv_theme_default_init(lv_disp_t *d, lv_color_t first, lv_color_t sec
     return (void *)&label;
 }
 void lv_disp_set_theme(lv_disp_t *d, lv_theme_t *theme) { call("theme set %d %d", (void *)d == &display, (void *)theme == &label); }
+void lv_obj_set_width(lv_obj_t *o, lv_coord_t width) { call("%s width %d", NAME(o), width); }
+void lv_obj_set_style_text_font(lv_obj_t *o, const lv_font_t *font, lv_style_selector_t part) { call("%s font %d %x", NAME(o), font->line_height, part); }
 lv_obj_t *lv_label_create(lv_obj_t *parent) { return call("label in %s", NAME(parent)), (void *)&label; }
 void lv_label_set_text(lv_obj_t *o, const char *text) { call("%s says %s", NAME(o), text); }
 void lv_obj_align(lv_obj_t *o, lv_align_t align, lv_coord_t x, lv_coord_t y) { call("%s align %d %d %d", NAME(o), align, x, y); }
@@ -248,6 +252,7 @@ void lv_obj_add_flag(lv_obj_t *o, lv_obj_flag_t flag) { call("%s flag %x", NAME(
 void lv_obj_clear_flag(lv_obj_t *o, lv_obj_flag_t flag) { call("%s no flag %x", NAME(o), flag); }
 #define STYLE(name, type, format, number) \
     void lv_obj_set_style_##name(lv_obj_t *o, type value, lv_style_selector_t part) { call("%s " #name " " format " %x", NAME(o), number, part); }
+STYLE(text_align, lv_text_align_t, "%d", value)
 STYLE(bg_color, lv_color_t, "%08x", value.full)
 STYLE(text_color, lv_color_t, "%08x", value.full)
 STYLE(bg_opa, lv_opa_t, "%d", value)
@@ -264,6 +269,8 @@ __attribute__((constructor)) static void stories(void) {
         pid_t child = fork();
         if (!child) {
             state = i * 7919;
+            // Every other one over the video, where the notice is a box and no strip.
+            if (i % 2) g_app_state = APP_STATE_VIDEO;
             tracing = false;
             freeze_time();
             sleeping = on_sleep;

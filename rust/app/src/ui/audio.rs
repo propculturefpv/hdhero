@@ -5,34 +5,26 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 use std::time::Duration;
 
 use super::app::{self, save_setting, setting, Save};
-use super::look;
+use super::look::px;
 use super::menu::Page;
+use super::style;
 use super::widgets::{self, Choice, Rows, Slider};
 use crate::ffi;
 use crate::language::tr;
-use crate::lvgl::{rgb, Cells, Grid, Object, CENTER, LAST, START};
+use crate::lvgl::{Object, DIAL, INDICATOR};
 use crate::shared::Shared;
 use crate::util::wav_duration_ms;
 
 const RECORD_ROW: usize = 0;
 const SOURCE_ROW: usize = 1;
-const VOLUME_TITLE_ROW: usize = 2;
-const FIRST_VOLUME_ROW: usize = 3;
-const TEST_ROW: usize = 7;
-const BACK_ROW: usize = 8;
-const NOTE_ROW: usize = 9;
+const FIRST_VOLUME_ROW: usize = 2;
+const TEST_ROW: usize = 6;
+const BACK_ROW: usize = 7;
 
-pub static PAGE: Page = Page { leave, update, turn, click, ..Page::new("Audio", &ROWS, create) };
+pub static PAGE: Page = Page { hint, fact, leave, update, turn, click, ..Page::new("Audio", &ROWS, create) };
 static ROWS: Rows = Rows::new(BACK_ROW as i32 + 1);
 
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 132, 132, 106, 80, 80, LAST], rows: &[36, 36, 36, 36, 36, 36, 36, 36, 36, 36, LAST] }
-} else {
-    Grid { columns: &[160, 200, 200, 160, 120, 120, LAST], rows: &[50, 50, 50, 50, 50, 50, 50, 50, 50, 50, LAST] }
-};
-const TEST_BUTTON: (i32, i32) = if look::IS_SMALL { (84, 28) } else { (122, 40) };
-const TEST_BUTTON_GAP: i32 = if look::IS_SMALL { 8 } else { 12 };
-const TEST_BUTTON_COLOR: ffi::lv_color_t = if look::IS_SMALL { rgb(0x64, 0x64, 0x64) } else { rgb(0x40, 0x40, 0x40) };
+const PROGRESS_SIZE: (i32, i32) = (px(200), px(16));
 
 static RECORD: Choice = Choice::new();
 static SOURCE: Choice = Choice::new();
@@ -127,15 +119,10 @@ const TESTS: [(Test, &str); 4] =
     [(Test::Dvr, "DVR"), (Test::Live, "Live"), (Test::Microphone, "Mic"), (Test::LineIn, "Line/AV")];
 const TEST_SECONDS: u32 = 5;
 
-#[derive(Clone, Copy)]
-struct TestButton {
-    button: Object,
-    /// Grows from left to right while the test runs.
-    filling: Object,
-    label: Object,
-}
-static BUTTONS: Shared<[TestButton; 4]> =
-    Shared::new([TestButton { button: Object::NONE, filling: Object::NONE, label: Object::NONE }; 4]);
+/// The test that was chosen last.
+static TEST: Choice = Choice::new();
+/// How far the running one is.
+static PROGRESS: Shared<Object> = Shared::new(Object::NONE);
 
 /// The dial chooses a test.
 static IS_CHOOSING_TEST: AtomicBool = AtomicBool::new(false);
@@ -154,40 +141,56 @@ enum Phase {
 type Running = Option<(usize, Phase, u32)>;
 static RUNNING: Shared<Running> = Shared::new(None);
 
-/// What the buttons show.
-#[derive(Clone, Copy)]
-struct Shown {
-    phase: Option<Phase>,
-    phase_ms: u32,
-    /// Decides whether a button that blinks is bright.
-    blink_ms: u32,
+/// The phase that is shown, and for how long already.
+static SHOWN: Shared<(Option<Phase>, u32)> = Shared::new((None, 0));
+
+fn hint() -> &'static str {
+    if IS_CHOOSING_TEST.load(Relaxed) {
+        "Turn: choose a test. Press: start"
+    } else {
+        "Right button: back"
+    }
 }
-static SHOWN: Shared<Shown> = Shared::new(Shown { phase: None, phase_ms: 0, blink_ms: 0 });
+
+/// What a running test does.
+fn fact() -> String {
+    RUNNING.get().map_or(String::new(), |(test, phase, _)| {
+        let phase = match phase {
+            Phase::Preparing => "Preparing",
+            Phase::Recording => "Recording",
+            Phase::Playing => "Playing",
+        };
+        format!("{}: {}", tr(TESTS[test].1), tr(phase))
+    })
+}
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Audio"));
-    let content = widgets::content(section, &GRID, &ROWS);
-    RECORD.create(content, tr("Record Audio"), &[tr("Yes"), tr("No")], RECORD_ROW as _);
-    SOURCE.create(content, tr("Audio Source"), &[tr("Mic"), tr("Line In"), tr("A/V In")], SOURCE_ROW as _);
-    widgets::label(content, &format!("{}:", tr("Volume Control")), 0, VOLUME_TITLE_ROW as _, 2);
-    widgets::label(content, tr("Run Test"), 1, TEST_ROW as _, 1);
-    create_test_buttons(content);
-    for (volume, row) in VOLUMES.iter().zip(FIRST_VOLUME_ROW as u32..) {
-        volume.slider.create(content, tr(volume.name), volume.most, volume.get(), row);
-        volume.slider.move_to_column(1, row);
-    }
-    widgets::back(content, BACK_ROW);
+    let (page, content) = widgets::page(menu, tr("Audio"));
     // On the G1, the menu disturbs the sound a little: about 130 clicks a second,
     // which recordings of a video do not have. No software can change that. On the
     // others, a video that is received works for the tests too, not only a cable.
+    let how = "Mic and Line/AV: record 5 s, then play it.";
     let note = if cfg!(feature = "goggle") {
-        tr("1. Mic: record 5s, auto playback.\n2. Line/AV: record 5s, auto playback.\n3. Test fill: pulsing = loading, red = recording, green = playback.\n4. Clicking or static during tests is normal in the menu, flight recordings are unaffected.")
+        "Clicks or static in a test are normal here. Flight recordings do not have them."
     } else {
-        tr("1. Mic: record 5s, auto playback.\n2. Line/AV: record 5s, auto playback.\n3. Test fill: pulsing = loading, red = recording, green = playback.\n4. Live & Line/AV need an active analog audio source.")
+        "Live and Line/AV need an active analog audio source."
     };
-    let note = widgets::note(content, note, NOTE_ROW);
-    note.set_padding_top(0);
-    note.place((START, START), Cells(1, 5), Cells(NOTE_ROW as _, 1));
+    let rest = widgets::space(widgets::note(content, &format!("{}\n{}", tr(how), tr(note))));
+
+    ROWS.create(content, BACK_ROW + 1, rest);
+    RECORD.create(&ROWS, tr("Record Audio"), &[tr("Yes"), tr("No")], RECORD_ROW);
+    SOURCE.create(&ROWS, tr("Audio Source"), &[tr("Mic"), tr("Line In"), tr("A/V In")], SOURCE_ROW);
+    for (volume, row) in VOLUMES.iter().zip(FIRST_VOLUME_ROW..) {
+        volume.slider.create(&ROWS, tr(volume.name), volume.most, volume.get(), row);
+    }
+    TEST.create(&ROWS, tr("Run Test"), &TESTS.map(|(_, name)| tr(name)), TEST_ROW);
+    let progress = widgets::progress_bar(ROWS.card(TEST_ROW), PROGRESS_SIZE);
+    progress.add_style(&style::LINE_DIAL, DIAL);
+    progress.add_style(&style::FILLING_DIAL, INDICATOR | DIAL);
+    progress.align(ffi::LV_ALIGN_RIGHT_MID as _, -px(28), 0);
+    progress.show(false);
+    PROGRESS.set(progress);
+    ROWS.back(BACK_ROW);
 
     RECORD.select(i32::from(!setting!(record.audio)));
     SOURCE.select(setting!(record.audio_source) as _);
@@ -196,96 +199,27 @@ fn create(menu: Object) -> Object {
 }
 
 fn update_rows() {
-    let is_recorded = RECORD.selected() == 0;
-    SOURCE.enable(is_recorded);
-    ROWS.allow(SOURCE_ROW, is_recorded);
-    ROWS.allow(VOLUME_TITLE_ROW, false);
-    ROWS.allow(NOTE_ROW, false);
+    ROWS.enable(SOURCE_ROW, RECORD.selected() == 0);
 }
 
-fn create_test_buttons(content: Object) {
-    let (width, height) = TEST_BUTTON;
-    let count = TESTS.len() as i32;
-    let container = content.panel();
-    container.set_size(count * width + (count - 1) * TEST_BUTTON_GAP, height);
-    container.never_scroll();
-    container.add_style(&super::style::CONTENT, crate::lvgl::MAIN);
-    container.set_background_opacity(0);
-    container.set_border_width(0);
-    container.set_padding(0);
-    container.place((START, CENTER), Cells(2, 4), Cells(TEST_ROW as _, 1));
-
-    let mut x = 0;
-    BUTTONS.set(TESTS.map(|(_, name)| {
-        let button = container.button();
-        button.set_size(width, height);
-        button.set_position(x, 0);
-        x += width + TEST_BUTTON_GAP;
-        button.set_background(TEST_BUTTON_COLOR);
-        button.set_background_opacity(255);
-        button.set_shadow_width(0);
-        button.set_border(0, rgb(0xff, 0xff, 0xff));
-        button.set_corner_radius(6);
-        // Also the filling gets round corners.
-        button.clip_corners(true);
-        button.set_padding(0);
-
-        let filling = button.panel();
-        filling.remove_all_styles();
-        filling.set_size(0, height);
-        filling.align(ffi::LV_ALIGN_LEFT_MID as _, 0, 0);
-        filling.set_background_opacity(0);
-        filling.never_scroll();
-
-        let label = button.label();
-        label.set_text(tr(name));
-        label.set_font(look::note_font());
-        label.set_text_color(look::TEXT);
-        label.center(0, 0);
-        TestButton { button, filling, label }
-    }));
-}
-
-/// Show the test that the dial is on, and how far a running one is.
+/// Show how far a running test is.
 fn update(milliseconds: u32) {
     let running = RUNNING.get();
     let phase = running.map(|(_, phase, _)| phase);
-    let mut shown = SHOWN.get();
-    shown.blink_ms = shown.blink_ms.wrapping_add(milliseconds);
-    if shown.phase == phase {
-        shown.phase_ms = shown.phase_ms.wrapping_add(milliseconds);
-    } else {
-        (shown.phase, shown.phase_ms) = (phase, 0);
+    let (shown, shown_ms) = SHOWN.get();
+    let passed = if shown == phase { shown_ms.wrapping_add(milliseconds) } else { 0 };
+    SHOWN.set((phase, passed));
+    let progress = PROGRESS.get();
+    if progress.is_shown() != phase.is_some() {
+        progress.show(phase.is_some());
     }
-    SHOWN.set(shown);
-
-    let chosen = IS_CHOOSING_TEST.load(Relaxed).then(|| CHOSEN_TEST.load(Relaxed));
-    let width = TEST_BUTTON.0;
-    for (i, TestButton { button, filling, label }) in BUTTONS.get().into_iter().enumerate() {
-        let is_chosen = chosen == Some(i);
-        label.set_text_color(rgb(0xff, 0xff, 0xff));
-        button.set_background(if is_chosen { rgb(0, 0xa0, 0) } else { TEST_BUTTON_COLOR });
-        button.set_border_width(if is_chosen { 2 } else { 0 });
-
-        let (color, opacity, filled) = match running.filter(|&(test, ..)| test == i) {
-            None => (TEST_BUTTON_COLOR, 0, 0),
-            // Blink, as setting up the sound can take a while.
-            Some((_, Phase::Preparing, _)) => {
-                let is_bright = shown.blink_ms / 250 % 2 == 0;
-                (rgb(0xff, 0xff, 0xff), if is_bright { ffi::LV_OPA_40 } else { ffi::LV_OPA_20 } as u8, width)
-            }
-            Some((_, phase, length)) => {
-                let color = if phase == Phase::Recording { rgb(0xff, 0x20, 0x20) } else { rgb(0, 0xc0, 0) };
-                let part = match length {
-                    0 => width,
-                    _ => (width as u64 * u64::from(shown.phase_ms.min(length)) / u64::from(length)) as i32,
-                };
-                (color, 255, part)
-            }
-        };
-        filling.set_width(filled);
-        filling.set_background(color);
-        filling.set_background_opacity(opacity);
+    match running {
+        // Nobody knows how long that takes.
+        Some((_, Phase::Preparing, _)) => progress.set_value(0),
+        Some((.., length)) if length > 0 => {
+            progress.set_value((u64::from(passed.min(length)) * 100 / u64::from(length)) as _);
+        }
+        _ => progress.set_value(100),
     }
 }
 
@@ -313,6 +247,7 @@ fn turn(key: u8) {
         let count = TESTS.len() as i32;
         let next = (CHOSEN_TEST.load(Relaxed) as i32 + app::step(key)).rem_euclid(count);
         CHOSEN_TEST.store(next as _, Relaxed);
+        TEST.select(next);
     } else if let Some((index, _)) = ACTIVE.get() {
         let volume = &VOLUMES[index];
         let value = (volume.slider.value() + app::step(key)).clamp(0, volume.most);
@@ -369,7 +304,6 @@ fn start_test() {
         return;
     }
     let index = CHOSEN_TEST.load(Relaxed);
-    SHOWN.update(|shown| shown.blink_ms = 0);
     RUNNING.set(Some((index, Phase::Preparing, 0)));
     let thread = std::thread::Builder::new().spawn(move || {
         run_test(index);

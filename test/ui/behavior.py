@@ -22,7 +22,7 @@ import sys
 DRAWN = re.compile(r" *(hidden|\w+ -?\d+,-?\d+ -?\d+x-?\d+ flags [0-9a-f]+ state .*)$")
 END = re.compile(r"\d+ lines, pixels [0-9a-f]{8}$")
 ON_PURPOSE = "changed on purpose"
-LEAST = 0.6
+LEAST = 0.98
 
 
 def behavior(path):

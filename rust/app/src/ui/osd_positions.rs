@@ -4,16 +4,16 @@
 use std::ffi::c_int;
 
 use super::app::{self, set_setting, setting};
-use super::widgets::{self, Choice, CompactChoice, Dropdown, Rows, Slider};
-use super::{look, style};
+use super::look::{self, px};
+use super::widgets::{Choice, Rows, Slider, Stepper};
 use crate::ffi::{self, setting_osd_goggle_element_t, setting_osd_t};
 use crate::language::tr;
-use crate::lvgl::{rgb, Cells, Grid, Object, Timer, CENTER, LAST, MAIN, STRETCH};
+use crate::lvgl::{Object, Timer};
 use crate::settings;
 use crate::shared::Shared;
 
-const WIDTH: i32 = 445;
-const HEIGHT: i32 = if HAS_ANALOG { 405 } else { 365 };
+const WIDTH: i32 = px(860);
+const EDGE: i32 = px(12);
 /// The largest position.
 const MOST: (i32, i32) = (1280, 720);
 /// The preview can show the elements for HDZero, or those for analog.
@@ -33,18 +33,10 @@ const ROW_COUNT: usize = RESET_ROW + 1;
 
 static ROWS: Rows = Rows::new(ROW_COUNT as _);
 
-static GRID: Grid = Grid {
-    columns: &[10, 95, 120, 120, 60, 30, LAST],
-    rows: if HAS_ANALOG {
-        &[40, 40, 40, 40, 40, 40, 30, 30, 30, 30, LAST]
-    } else {
-        &[40, 40, 40, 40, 40, 30, 30, 30, 30, LAST]
-    },
-};
-
 /// 4x3 or 16x9.
 static MODE: Choice = Choice::new();
 static PROTOCOL: Choice = Choice::new();
+static ELEMENT: Stepper = Stepper::new();
 static SHOW: Choice = Choice::new();
 static X_POSITION: Slider = Slider::new();
 static Y_POSITION: Slider = Slider::new();
@@ -52,18 +44,13 @@ static Y_POSITION: Slider = Slider::new();
 #[derive(Clone, Copy)]
 struct Parts {
     panel: Object,
-    elements: Object,
+    /// What the last three rows want to say.
     save: Object,
     cancel: Object,
     reset: Object,
 }
-static PARTS: Shared<Parts> = Shared::new(Parts {
-    panel: Object::NONE,
-    elements: Object::NONE,
-    save: Object::NONE,
-    cancel: Object::NONE,
-    reset: Object::NONE,
-});
+static PARTS: Shared<Parts> =
+    Shared::new(Parts { panel: Object::NONE, save: Object::NONE, cancel: Object::NONE, reset: Object::NONE });
 
 #[derive(Clone, Copy)]
 struct State {
@@ -115,22 +102,19 @@ const ELEMENTS: [&str; ffi::OSD_GOGGLE_NUM as usize] = [
 
 #[no_mangle]
 extern "C" fn ui_osd_element_pos_init() {
-    let panel = Object::screen().panel();
+    let panel = Object::screen().area();
     panel.show(false);
-    panel.set_size(WIDTH, HEIGHT);
-    panel.align(ffi::LV_ALIGN_BOTTOM_MID as _, 0, -50);
-    panel.never_scroll();
-    panel.add_style(&style::CONTENT, MAIN);
-    panel.set_grid(&GRID);
-    ROWS.create(panel);
+    panel.set_background(look::BLACK);
+    // The preview is behind it.
+    panel.set_background_opacity(ffi::LV_OPA_70 as _);
+    ROWS.create_small(panel, ROW_COUNT, EDGE, WIDTH);
+    panel.set_size(WIDTH, ROWS.end() + EDGE);
+    panel.align(ffi::LV_ALIGN_BOTTOM_MID as _, 0, -px(75));
 
-    let font = look::overlay_font();
-    let choice = CompactChoice { height: 40, arrow_percent: 80, font };
-    MODE.create_compact(panel, tr("Mode"), &["4x3", "16x9"], MODE_ROW as _, &choice);
+    MODE.create(&ROWS, tr("Mode"), &["4x3", "16x9"], MODE_ROW);
     if HAS_ANALOG {
-        PROTOCOL.create_compact(panel, tr("Protocol"), &["HDZero", tr("Analog")], PROTOCOL_ROW as _, &choice);
+        PROTOCOL.create(&ROWS, tr("Protocol"), &["HDZero", tr("Analog")], PROTOCOL_ROW);
     }
-    widgets::compact_label(panel, &format!("{}: ", tr("Element")), (Cells(1, 1), ELEMENT_ROW as _), 40, font);
     let last = if setting!(storage.selftest) {
         ffi::OSD_GOGGLE_TEMP_RIGHT
     } else if HAS_ANALOG {
@@ -138,34 +122,20 @@ extern "C" fn ui_osd_element_pos_init() {
     } else {
         ffi::OSD_GOGGLE_ANT3
     };
-    let names = ELEMENTS[..=last as usize].iter().map(|name| tr(name));
-    let look =
-        Dropdown { columns: Cells(2, 2), row: ELEMENT_ROW as _, size: (160, 30), padding_top: 2, align: STRETCH, font };
-    let elements = widgets::dropdown(panel, &names.collect::<Vec<_>>().join("\n"), &look);
-    SHOW.create_compact(panel, tr("Show"), &[tr("Yes"), tr("No")], SHOW_ROW as _, &choice);
-    X_POSITION.create_compact(panel, tr("Pos-X"), MOST.0, 0, X_ROW as _, font);
-    Y_POSITION.create_compact(panel, tr("Pos-Y"), MOST.1, 0, Y_ROW as _, font);
-
-    let button = |text, row: usize, height, font| {
-        let label = widgets::compact_label(panel, text, (Cells(0, 5), row as _), height, font);
-        label.align_text(ffi::LV_TEXT_ALIGN_CENTER);
-        label.place((CENTER, CENTER), Cells(0, 5), Cells(row as _, 1));
-        label
-    };
-    let save = button(tr(SAVE_TEXT), SAVE_ROW, 40, font);
-    let cancel = button(tr(CANCEL_TEXT), CANCEL_ROW, 40, font);
-    let reset = button(tr(RESET_TEXT), RESET_ROW, 30, look::note_font());
-    // The preview is behind it.
-    panel.set_background_opacity(ffi::LV_OPA_70 as _);
-    PARTS.set(Parts { panel, elements, save, cancel, reset });
+    let names = ELEMENTS[..=last as usize].iter().map(|name| tr(name).to_owned());
+    ELEMENT.create(&ROWS, tr("Element"), ELEMENT_ROW);
+    ELEMENT.set_options(names.collect());
+    SHOW.create(&ROWS, tr("Show"), &[tr("Yes"), tr("No")], SHOW_ROW);
+    X_POSITION.create(&ROWS, tr("Pos-X"), MOST.0, 0, X_ROW);
+    Y_POSITION.create(&ROWS, tr("Pos-Y"), MOST.1, 0, Y_ROW);
+    let [save, cancel, reset] = [(SAVE_ROW, "Save changes"), (CANCEL_ROW, "Cancel"), (RESET_ROW, "Reset all")]
+        .map(|(row, name)| ROWS.text_at_end(row, tr(name), ""));
+    ROWS.lay_out();
+    PARTS.set(Parts { panel, save, cancel, reset });
     update();
     STATE.update(|state| state.last_step = now());
     select(MODE_ROW);
 }
-
-const SAVE_TEXT: &str = "Save changes";
-const CANCEL_TEXT: &str = "Cancel";
-const RESET_TEXT: &str = "Reset all elements (both modes)";
 
 fn now() -> u32 {
     // SAFETY: a plain number.
@@ -179,7 +149,7 @@ fn select(row: usize) {
 
 /// The settings of the selected element.
 fn element() -> *mut setting_osd_goggle_element_t {
-    let element = PARTS.get().elements.selected_option() as usize;
+    let element = ELEMENT.selected();
     // SAFETY: only makes a pointer, to one that exists.
     unsafe { &raw mut (*(&raw mut ffi::g_setting)).osd.element[element] }
 }
@@ -213,22 +183,21 @@ fn update_preview() {
     unsafe { ffi::osd_update_element_positions() };
 }
 
-/// Which of the last three rows it is, its text, and the font of that.
-fn button(row: usize) -> Option<(Object, &'static str, look::Font)> {
+/// What one of the last three rows says next to its name.
+fn say(row: usize, text: &str, color: ffi::lv_color_t) {
     let Parts { save, cancel, reset, .. } = PARTS.get();
-    match row {
-        SAVE_ROW => Some((save, SAVE_TEXT, look::text_font())),
-        CANCEL_ROW => Some((cancel, CANCEL_TEXT, look::text_font())),
-        RESET_ROW => Some((reset, RESET_TEXT, look::note_font())),
-        _ => None,
-    }
+    let label = match row {
+        SAVE_ROW => save,
+        CANCEL_ROW => cancel,
+        RESET_ROW => reset,
+        _ => return,
+    };
+    label.set_text(text);
+    label.set_text_color(color);
 }
 
 fn show_usual_text(row: usize) {
-    if let Some((label, text, font)) = button(row) {
-        label.set_text(tr(text));
-        label.set_font(font);
-    }
+    say(row, "", look::LIGHT);
 }
 
 /// The first click only asks. True for the second one.
@@ -236,10 +205,7 @@ fn is_confirmed(row: usize) -> bool {
     if STATE.get().is_asking {
         return true;
     }
-    if let Some((label, ..)) = button(row) {
-        label.set_font(look::note_font());
-        label.set_text(&format!("#FFFF00 {}/{}#", tr("click to confirm"), tr("scroll to cancel")));
-    }
+    say(row, tr("Press again, or turn to cancel"), look::WHITE);
     STATE.update(|state| state.is_asking = true);
     false
 }
@@ -253,7 +219,7 @@ fn reset() {
     set_setting!(osd.element = elements);
     update();
     update_preview();
-    PARTS.get().reset.set_text(&format!("#00FF00 {}.#", tr("Elements reset")));
+    say(RESET_ROW, tr("Elements reset"), look::GOOD);
     STATE.update(|state| {
         state.is_asking = false;
         state.was_reset = true;
@@ -311,7 +277,7 @@ fn turn(step: i32) {
         return;
     }
     if row == ELEMENT_ROW {
-        PARTS.get().elements.send_key(if step < 0 { ffi::LV_KEY_DOWN } else { ffi::LV_KEY_UP } as _);
+        ELEMENT.select((ELEMENT.selected() as i32 - step).max(0) as _);
         update();
         return;
     }
@@ -325,15 +291,11 @@ fn turn(step: i32) {
 
 /// Start or stop changing the current row.
 fn set_changing(is_changing: bool) {
-    let elements = PARTS.get().elements;
     match ROWS.current() {
-        ELEMENT_ROW if is_changing => {
-            elements.open();
-            let list = elements.option_list();
-            list.add_style(&style::DROPDOWN, MAIN);
-            list.set_text_color_of(rgb(0, 0, 0), ffi::LV_PART_SELECTED | ffi::LV_STATE_CHECKED);
+        ELEMENT_ROW if is_changing => ELEMENT.open(),
+        ELEMENT_ROW => {
+            ELEMENT.accept();
         }
-        ELEMENT_ROW => elements.send(ffi::LV_EVENT_RELEASED),
         X_ROW => X_POSITION.set_active(is_changing),
         Y_ROW => Y_POSITION.set_active(is_changing),
         _ => {}
@@ -382,7 +344,7 @@ fn start_again() {
         set_changing(false);
     }
     select(MODE_ROW);
-    PARTS.get().elements.select_option(0);
+    ELEMENT.select(0);
     if HAS_ANALOG {
         let is_analog = app::source() == ffi::SOURCE_AV_MODULE;
         // SAFETY: a plain value.

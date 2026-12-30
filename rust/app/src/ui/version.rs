@@ -6,7 +6,7 @@
 use std::ffi::{c_char, c_int, c_void, CString};
 use std::io::Read;
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -14,87 +14,68 @@ use super::app;
 #[cfg(feature = "boxpro")]
 use super::app::setting;
 use super::look;
-use super::menu::Page;
-use super::style;
-use super::widgets::{self, Dropdown, Rows};
-use crate::ffi::{self, esp_loader_error_t, sys_version_t};
+use super::menu::{self, Page};
+use super::question::{self, Fact, Question};
+use super::widgets::{self, Rows, Stepper, Summary};
+use crate::ffi::{self, esp_loader_error_t, lv_color_t, sys_version_t};
 use crate::language::tr;
 use crate::log::{debug, error, info};
-use crate::lvgl::{rgb, Cells, Grid, Object, Timer, CENTER, LAST, MAIN, START};
+use crate::lvgl::{Object, Timer};
 use crate::shared::Shared;
 use crate::util::{still_incomplete, time_s, Progress, UpdateResult};
 
 const VERSION_ROW: usize = 0;
-const RESET_ROW: usize = 1;
 
-pub static PAGE: Page = Page { enter, leave, update, turn, click, ..Page::new("Firmware", &ROWS, create) };
+pub static PAGE: Page =
+    Page { summary, back: cancel, enter, leave, update, turn, click, ..Page::new("Firmware", &ROWS, create) };
 /// How many there are is known when the page is made.
 static ROWS: Rows = Rows::new(0);
-
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 130, 130, 130, 130, 130, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 26, LAST] }
-} else {
-    Grid { columns: &[160, 160, 160, 160, 160, 160, 160, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 60, 60, LAST] }
-};
 
 /// Where the rows are that not all goggles have.
 #[derive(Clone, Copy)]
 struct Layout {
-    vtx: Option<usize>,
     goggle: usize,
+    vtx: Option<usize>,
     esp: Option<usize>,
-    back: usize,
+    /// The last one is after it.
+    reset: usize,
 }
 
 #[cfg(not(feature = "boxpro"))]
 fn layout() -> Layout {
-    Layout { vtx: Some(2), goggle: 3, esp: Some(4), back: 5 }
+    Layout { goggle: 1, vtx: Some(2), esp: Some(3), reset: 4 }
 }
 
 /// The smaller model has no ESP32.
 #[cfg(feature = "boxpro")]
 fn layout() -> Layout {
     if setting!(has_all_features) {
-        Layout { vtx: None, goggle: 2, esp: Some(3), back: 4 }
+        Layout { goggle: 1, vtx: None, esp: Some(2), reset: 3 }
     } else {
-        Layout { vtx: None, goggle: 2, esp: None, back: 3 }
+        Layout { goggle: 1, vtx: None, esp: None, reset: 2 }
     }
 }
 
 #[derive(Clone, Copy)]
 struct Labels {
+    /// What is installed.
     version: Object,
-    reset: Object,
-    vtx: Object,
-    vtx_bar: Object,
-    goggle: Object,
-    goggle_bar: Object,
-    esp: Object,
-    esp_bar: Object,
     esp_version: Object,
-    update_done: Object,
-    reset_done: Object,
 }
-
-static LABELS: Shared<Labels> = Shared::new(Labels {
-    version: Object::NONE,
-    reset: Object::NONE,
-    vtx: Object::NONE,
-    vtx_bar: Object::NONE,
-    goggle: Object::NONE,
-    goggle_bar: Object::NONE,
-    esp: Object::NONE,
-    esp_bar: Object::NONE,
-    esp_version: Object::NONE,
-    update_done: Object::NONE,
-    reset_done: Object::NONE,
-});
+static LABELS: Shared<Labels> = Shared::new(Labels { version: Object::NONE, esp_version: Object::NONE });
 
 /// While the pilot is not on the page, look for files from time to time.
 static IS_LOOKING_FOR_FILES: AtomicBool = AtomicBool::new(true);
-static IS_RESET_ASKED: AtomicBool = AtomicBool::new(false);
-/// An update is going on, and `thread_version` moves the bars.
-static IS_UPDATING: AtomicBool = AtomicBool::new(false);
+/// The update that is going on. `thread_version` moves its bar, and holds this
+/// meanwhile.
+static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
+
+#[derive(Clone, Copy)]
+struct Running {
+    is_goggle: bool,
+    progress: question::Progress,
+}
+
 /// The goggles have new firmware and need a restart.
 static IS_UPDATED: AtomicBool = AtomicBool::new(false);
 /// Part of the flash holds the new firmware and part does not, so the goggles may
@@ -113,93 +94,32 @@ const GOGGLE_SCRIPT: &str = match (cfg!(feature = "goggle"), look::IS_SMALL) {
     _ => "/mnt/app/script/update_goggle2.sh",
 };
 
-/// The dialog that asks which file to use.
-struct Dialog {
+/// Something that is updated with a file from the card.
+struct Device {
     /// A part of the names of the files.
     files_with: &'static str,
     flash: fn(file: &str),
     files: Mutex<Vec<String>>,
-    selected: AtomicUsize,
-    /// The name of the selected one. LVGL does not make a copy.
-    shown: Shared<[u8; 256]>,
-    /// The list is open.
-    is_choosing: AtomicBool,
-    parts: Shared<DialogParts>,
-    /// While the dialog is open these are in `ROWS`, and those of the page here.
-    rows: Rows,
+    /// The file. The dial goes through them if there are several.
+    file: Stepper,
 }
 
-#[derive(Clone, Copy)]
-struct DialogParts {
-    message: Object,
-    content: Object,
-    dropdown: Object,
-}
+static GOGGLE: Device = Device::new(GOGGLE_FILES, flash_goggle);
+static VTX: Device = Device::new("HDZERO_TX", flash_vtx);
+/// The one whose file the dial changes.
+static OPEN: Shared<Option<&'static Device>> = Shared::new(None);
 
-static GOGGLE: Dialog = Dialog::new(GOGGLE_FILES, flash_goggle);
-static VTX: Dialog = Dialog::new("HDZERO_TX", flash_vtx);
-static OPEN: Shared<Option<&'static Dialog>> = Shared::new(None);
-
-const DIALOG_FILE_ROW: usize = 0;
-const DIALOG_UPDATE_ROW: usize = 1;
-const DIALOG_BACK_ROW: usize = 2;
-const DIALOG_ROWS: usize = 3;
-
-static DIALOG_GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[26, 106, 106, 106, 106, 106, 106, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 40, 40, 40, LAST] }
-} else {
-    Grid { columns: &[40, 160, 160, 160, 160, 160, 160, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 60, 60, LAST] }
-};
-
-impl Dialog {
+impl Device {
     const fn new(files_with: &'static str, flash: fn(&str)) -> Self {
-        let none = DialogParts { message: Object::NONE, content: Object::NONE, dropdown: Object::NONE };
-        Self {
-            files_with,
-            flash,
-            files: Mutex::new(Vec::new()),
-            selected: AtomicUsize::new(0),
-            shown: Shared::new([0; 256]),
-            is_choosing: AtomicBool::new(false),
-            parts: Shared::new(none),
-            rows: Rows::new(DIALOG_ROWS as i32),
-        }
+        Self { files_with, flash, files: Mutex::new(Vec::new()), file: Stepper::new() }
     }
 
-    fn create(&'static self, device: &str) {
-        let message = widgets::message_box(device, &format!("{}:", tr("Target")));
-        let content = message.panel();
-        content.set_position(0, 0);
-        content.set_grid(&DIALOG_GRID);
-        content.never_scroll();
-        content.add_style(&style::CONTENT, MAIN);
-        content.set_background(look::DARK_PANEL);
-        self.rows.create(content);
-        for row in 0..DIALOG_ROWS {
-            self.rows.bar(row).set_background(rgb(0x44, 0x44, 0x44));
+    fn name(&self) -> &'static str {
+        if std::ptr::eq(self, &GOGGLE) {
+            tr("Goggle")
+        } else {
+            "VTX"
         }
-
-        let look = Dropdown {
-            columns: Cells(1, 4),
-            row: DIALOG_FILE_ROW as _,
-            size: if look::IS_SMALL { (400, 26) } else { (600, 40) },
-            padding_top: 4,
-            align: START,
-            font: look::text_font(),
-        };
-        let dropdown = widgets::dropdown(content, "", &look);
-        dropdown.add_style(&style::DROPDOWN, MAIN);
-        let update = format!("{} {device}", tr("Update"));
-        for (text, row) in [(update, DIALOG_UPDATE_ROW), (format!("< {}", tr("Back")), DIALOG_BACK_ROW)] {
-            widgets::label(content, &text, 1, row as _, 4).add_style(&style::CONTENT, MAIN);
-        }
-        let list = dropdown.option_list();
-        list.add_style(&style::DROPDOWN, MAIN);
-        list.set_text_color_of(rgb(0, 0, 0), ffi::LV_PART_SELECTED | ffi::LV_STATE_CHECKED);
-
-        self.parts.set(DialogParts { message, content, dropdown });
-        self.show_files();
-        message.show(false);
     }
 
     fn find_files(&self) {
@@ -211,194 +131,122 @@ impl Dialog {
         let names = files.filter_map(|entry| entry.file_name().into_string().ok());
         let names: Vec<_> = names.filter(|name| is_visible(name) && name.contains(self.files_with)).collect();
         // The one that was selected before may be gone.
-        if self.selected.load(Relaxed) >= names.len() {
-            self.selected.store(0, Relaxed);
+        if self.file.selected() >= names.len() {
+            self.file.select(0);
         }
-        *self.files.lock().unwrap() = names;
+        names.clone_into(&mut self.files.lock().unwrap());
+        self.file.set_options(names);
     }
 
     fn file(&self) -> Option<String> {
-        self.files.lock().unwrap().get(self.selected.load(Relaxed)).cloned()
+        self.files.lock().unwrap().get(self.file.selected()).cloned()
     }
 
-    fn show_file(&'static self) {
-        let mut shown = [0; 256];
-        let name = self.file().unwrap_or_default();
-        // The last byte stays 0. No name on a card is longer.
-        for (to, from) in shown[..255].iter_mut().zip(name.bytes()) {
-            *to = from;
+    fn click(&'static self) {
+        if OPEN.get().is_some() {
+            self.file.accept();
+            OPEN.set(None);
+            app::select_row();
+            return self.ask();
         }
-        self.shown.set(shown);
-        self.parts.get().dropdown.set_dropdown_text(&self.shown);
-    }
-
-    /// In a dialog that is wide enough for their names.
-    fn show_files(&'static self) {
-        const MOST: i32 = if look::IS_SMALL { 550 } else { 825 };
-        const LEAST: i32 = 600;
-        let DialogParts { message, content, dropdown } = self.parts.get();
-        let files = self.files.lock().unwrap().clone();
-        if !files.is_empty() {
-            dropdown.set_options(&files.join("\n"));
-            dropdown.select_option(self.selected.load(Relaxed) as _);
-            self.show_file();
-        }
-        let longest = files.iter().map(String::len).max().unwrap_or(0) as i32;
-        let width = match longest / 10 * 175 + 200 {
-            width if width > MOST => MOST,
-            width if width < LEAST => LEAST,
-            width => width,
-        };
-        content.set_size(width - 50, if look::IS_SMALL { 160 } else { 200 });
-        message.set_width(width);
-        dropdown.set_width(width - if look::IS_SMALL { 100 } else { 150 });
-    }
-
-    fn open(&'static self, device: &str) {
         self.find_files();
-        let found = if self.files.lock().unwrap().is_empty() { "not found" } else { "SD Card" };
-        self.show_files();
-        let message = self.parts.get().message;
-        message.message_title().set_text(&format!("{device} {} {}", tr("Firmware"), tr(found)));
-        message.show(true);
-        ROWS.exchange(&self.rows);
-        OPEN.set(Some(self));
-    }
-
-    /// The page gets its own rows back.
-    fn close(&'static self) {
-        if self.is_choosing.load(Relaxed) {
-            self.end_choosing();
-        }
-        let DialogParts { message, dropdown, .. } = self.parts.get();
-        message.show(false);
-        ROWS.mark(None);
-        dropdown.add_style(&style::DROPDOWN, MAIN);
-        ROWS.set_current(DIALOG_FILE_ROW);
-        ROWS.exchange(&self.rows);
-        OPEN.set(None);
-    }
-
-    fn end_choosing(&'static self) {
-        self.is_choosing.store(false, Relaxed);
-        self.parts.get().dropdown.send(ffi::LV_EVENT_RELEASED);
-        self.show_file();
-        ROWS.set_count(DIALOG_ROWS);
-    }
-
-    fn turn(&self, key: u8) {
-        let dropdown = self.parts.get().dropdown;
-        let row = ROWS.current();
-        ROWS.mark(None);
-        dropdown.remove_style(&style::DROPDOWN, MAIN);
-        if self.is_choosing.load(Relaxed) {
-            let last = self.files.lock().unwrap().len().saturating_sub(1);
-            let selected = self.selected.load(Relaxed);
-            // The other way round than numbers, as the list goes down.
-            match u32::from(key) {
-                ffi::DIAL_KEY_UP => {
-                    self.selected.store((selected + 1).min(last), Relaxed);
-                    dropdown.send_key(ffi::LV_KEY_DOWN as _);
-                }
-                ffi::DIAL_KEY_DOWN => {
-                    self.selected.store(selected.saturating_sub(1), Relaxed);
-                    dropdown.send_key(ffi::LV_KEY_UP as _);
-                }
-                _ => {}
+        // Not in the `match`, which would keep it locked while `ask` needs it.
+        let count = self.files.lock().unwrap().len();
+        match count {
+            0 => tell(
+                &format!("{} {} {}", self.name(), tr("Firmware"), tr("not found")),
+                &format!("{} {}", tr("Copy this file to the SD card:"), self.files_with),
+            ),
+            1 => self.ask(),
+            _ => {
+                self.file.open();
+                OPEN.set(Some(self));
+                app::change_value();
             }
         }
-        if row == DIALOG_FILE_ROW {
-            dropdown.add_style(&style::DROPDOWN, MAIN);
-        } else {
-            ROWS.bar(row).show(true);
+    }
+
+    fn ask(&'static self) {
+        let Some(file) = self.file() else { return };
+        let mut facts = vec![(tr("New").to_owned(), file, look::WHITE)];
+        if std::ptr::eq(self, &GOGGLE) {
+            facts.insert(0, (tr("Now").to_owned(), installed_app(), look::WHITE));
+        }
+        facts.push(battery());
+        let run: fn() = if std::ptr::eq(self, &GOGGLE) { || GOGGLE.start() } else { || VTX.start() };
+        ask_for_update(self.name(), facts, run);
+    }
+
+    fn start(&self) {
+        if let Some(file) = self.file() {
+            (self.flash)(&file);
         }
     }
 
-    fn click(&'static self, row: usize) {
-        match row {
-            DIALOG_FILE_ROW => {
-                if self.is_choosing.load(Relaxed) {
-                    self.end_choosing();
-                } else if self.files.lock().unwrap().len() > 1 {
-                    self.is_choosing.store(true, Relaxed);
-                    self.parts.get().dropdown.open();
-                    // The dial goes through the list.
-                    ROWS.set_count(0);
-                }
-            }
-            DIALOG_UPDATE_ROW => {
-                if let Some(file) = self.file() {
-                    self.close();
-                    (self.flash)(&file);
-                }
-            }
-            DIALOG_BACK_ROW => self.close(),
-            _ => {}
-        }
+    /// Instead of the file, until something else is shown there.
+    fn show(&self, text: &str, color: lv_color_t) {
+        self.file.label().set_text(text);
+        self.file.label().set_text_color(color);
     }
+
+    fn show_file(&self) {
+        self.file.label().set_text_color(look::LIGHT);
+        self.file.select(self.file.selected());
+    }
+}
+
+/// The voltage, and whether it is below what the pilot wants to be warned about.
+fn battery() -> Fact {
+    // SAFETY: LVGL's mutex is held.
+    let (word, color) = if unsafe { ffi::battery_is_low() } { ("low", look::BAD) } else { ("OK", look::GOOD) };
+    (tr("Battery").to_owned(), format!("{}, {}", super::status_bar::voltage(), tr(word)), color)
+}
+
+fn ask_for_update(device: &str, facts: Vec<Fact>, run: fn()) {
+    let text = "Keep the goggles powered until they say the update is done.";
+    let question = Question {
+        title: format!("{}?", update_text(device)),
+        facts,
+        text: tr(text).to_owned(),
+        yes: Some((tr("Update").to_owned(), run)),
+    };
+    menu::ask(&PAGE, question);
+}
+
+fn tell(title: &str, text: &str) {
+    let (title, text) = (title.to_owned(), text.to_owned());
+    menu::ask(&PAGE, Question { title, facts: Vec::new(), text, yes: None });
 }
 
 fn create(menu: Object) -> Object {
     let layout = layout();
-    let (page, section) = widgets::page(menu, tr("Firmware"));
-    let content = widgets::content(section, &GRID, &ROWS);
-    let label = |text: &str, row: usize| widgets::label(content, text, 1, row as _, 2);
-    let bar = |row: usize| {
-        let bar = content.bar();
-        bar.set_size(look::MENU_PROGRESS_BAR.0, look::MENU_PROGRESS_BAR.1);
-        bar.place((CENTER, CENTER), Cells(3, 3), Cells(row as _, 1));
-        bar.show(false);
-        bar
-    };
-
-    let version = widgets::label(content, tr("Current Version"), 1, VERSION_ROW as _, 3);
-    let reset = label(tr("Reset all settings"), RESET_ROW);
-    let (mut vtx, mut vtx_bar) = (Object::NONE, Object::NONE);
-    if let Some(row) = layout.vtx {
-        (vtx, vtx_bar) = (label(&update_text("VTX"), row), bar(row));
-    }
-    let (goggle, goggle_bar) = (label(&update_text(tr("Goggle")), layout.goggle), bar(layout.goggle));
-    let (mut esp, mut esp_version, mut esp_bar) = (Object::NONE, Object::NONE, Object::NONE);
-    if let Some(row) = layout.esp {
-        esp = label(&update_text("ESP32"), row);
-        esp_version = widgets::label(content, "", 3, row as _, 2);
-        esp_bar = bar(row);
-    }
-    widgets::back(content, layout.back);
-
-    let note = content.label();
+    let (page, content) = widgets::page(menu, tr("Firmware"));
     let mut lines = vec![tr(product(ffi::PRODUCT_DISCLAIMER)), tr(product(ffi::PRODUCT_BASED_ON))];
     lines.extend(Some(product(ffi::PRODUCT_URL)).filter(|url| !url.is_empty()));
-    note.set_text(&lines.join("\n"));
-    note.set_font(look::note_font());
-    note.set_text_color(look::TEXT);
-    note.place((START, START), Cells(1, 5), Cells(layout.back as u32 + 1, 1));
+    let note = widgets::note(content, &lines.join("\n"));
+    ROWS.create(content, layout.reset + 2, widgets::space(note));
 
-    let done = |title: &str, text: &str| {
-        let text = format!("{}.\n{}.", tr(text), tr("Please repower goggle now"));
-        let message = widgets::message_box(tr(title), &text);
-        message.show(false);
-        message
-    };
-    LABELS.set(Labels {
-        version,
-        reset,
-        vtx,
-        vtx_bar,
-        goggle,
-        goggle_bar,
-        esp,
-        esp_bar,
-        esp_version,
-        update_done: done("Update complete", "Goggle update completed successfully"),
-        reset_done: done("Settings reset", "All settings have been reset"),
-    });
+    let version = ROWS.text_at_end(VERSION_ROW, tr("Installed"), "");
+    GOGGLE.file.create(&ROWS, &update_text(GOGGLE.name()), layout.goggle);
+    if let Some(row) = layout.vtx {
+        VTX.file.create(&ROWS, &update_text(VTX.name()), row);
+    }
+    let esp_version = layout.esp.map_or(Object::NONE, |row| ROWS.text_at_end(row, &update_text("ESP32"), ""));
+    ROWS.text(layout.reset, tr("Reset all settings"));
+    ROWS.back(layout.reset + 1);
+    LABELS.set(Labels { version, esp_version });
 
     find_files();
-    GOGGLE.create(tr("Goggle"));
-    VTX.create("VTX");
-    ROWS.set_count(layout.back + 1);
+    ROWS.set_count(layout.reset + 2);
     page
+}
+
+/// Without asking the chips, as the list shows it all the time.
+fn summary(_: &'static Rows) -> Summary {
+    let version = format!("{} {}", product(ffi::PRODUCT_NAME), product(ffi::PRODUCT_VERSION));
+    let mut all = vec![(tr("Installed").to_owned(), version)];
+    all.extend(GOGGLE.file().map(|file| (update_text(GOGGLE.name()), file)));
+    all
 }
 
 /// A text of the C side, without the zero at its end.
@@ -436,10 +284,17 @@ fn enter() {
 }
 
 fn leave() {
-    if let Some(dialog) = OPEN.get() {
-        dialog.close();
-    }
+    cancel();
     IS_LOOKING_FOR_FILES.store(true, Relaxed);
+}
+
+/// The dial does not go through the files any more.
+fn cancel() -> bool {
+    let Some(device) = OPEN.get() else { return false };
+    device.file.cancel();
+    OPEN.set(None);
+    app::select_row();
+    true
 }
 
 /// Nobody else may use the ESP32 for so many seconds.
@@ -473,73 +328,72 @@ fn ask_for_esp_version() {
 }
 
 fn turn(key: u8) {
-    if let Some(dialog) = OPEN.get() {
-        return dialog.turn(key);
-    }
-    show_texts();
-    if IS_RESET_ASKED.swap(false, Relaxed) {
-        LABELS.get().reset.set_text(tr("Reset all settings"));
+    match OPEN.get() {
+        Some(device) => device.file.turn(key),
+        None => show_texts(),
     }
 }
 
 fn click(row: usize) {
-    if let Some(dialog) = OPEN.get() {
-        return dialog.click(row);
+    if OPEN.get().is_none() {
+        show_texts();
     }
-    show_texts();
     let layout = layout();
     if row == VERSION_ROW {
         use_register_files();
-    } else if row == RESET_ROW {
-        click_reset();
+    } else if row == layout.reset {
+        ask_for_reset();
     } else if Some(row) == layout.vtx {
-        VTX.open("VTX");
+        VTX.click();
     } else if row == layout.goggle && !IS_UPDATED.load(Relaxed) {
-        GOGGLE.open(tr("Goggle"));
+        GOGGLE.click();
     } else if Some(row) == layout.esp {
-        update_esp();
+        click_esp();
     }
 }
 
-fn click_reset() {
-    let Labels { reset, reset_done, .. } = LABELS.get();
-    if IS_RESET_ASKED.load(Relaxed) {
-        // SAFETY: LVGL's mutex is held.
-        unsafe { ffi::settings_reset() };
-        reset.set_text(tr("Reset all settings"));
-        reset_done.show(true);
-        app::go_to(ffi::APP_STATE_USER_INPUT_DISABLED);
-    } else {
-        reset.set_text(&colored("FFFF00", tr("Click to confirm or Scroll to cancel")));
-        IS_RESET_ASKED.store(true, Relaxed);
-    }
+fn ask_for_reset() {
+    let question = Question {
+        title: format!("{}?", tr("Reset all settings")),
+        facts: Vec::new(),
+        text: tr("All settings go back to how they were when the goggles were new.").to_owned(),
+        yes: Some((tr("Reset").to_owned(), || {
+            // SAFETY: LVGL's mutex is held.
+            unsafe { ffi::settings_reset() };
+            tell_the_end("Settings reset", "All settings have been reset");
+        })),
+    };
+    menu::ask(&PAGE, question);
 }
 
-fn colored(color: &str, text: &str) -> String {
-    format!("#{color} {text}#")
+/// Nothing works any more until the next start.
+fn tell_the_end(title: &str, text: &str) {
+    question::tell(menu::root(), tr(title), &format!("{}.\n{}.", tr(text), tr("Please repower goggle now")));
+    app::go_to(ffi::APP_STATE_USER_INPUT_DISABLED);
+    menu::show_frame();
 }
 
 /// Forget how the last update went, unless that is still important.
 fn show_texts() {
     static HAS_VERSION: AtomicBool = AtomicBool::new(false);
-    let labels = LABELS.get();
     if !HAS_VERSION.swap(true, Relaxed) {
-        let version = read_version();
-        labels.version.set_text(&format!("{} {}", tr("Current Version"), version.text));
+        LABELS.get().version.set_text(&read_version().short);
     }
-    labels.vtx.set_text(&update_text("VTX"));
+    VTX.show_file();
     if IS_INCOMPLETE.load(Relaxed) {
         show_incomplete();
     } else if !IS_UPDATED.load(Relaxed) {
-        labels.goggle.set_text(&update_text(tr("Goggle")));
+        GOGGLE.show_file();
     }
-    labels.esp.set_text(&update_text("ESP32"));
+}
+
+fn incomplete_text() -> String {
+    format!("{}. {}! {}.", tr("FAILED"), tr("DO NOT POWER OFF"), tr("Try again"))
 }
 
 /// It stays there until an update succeeds.
 fn show_incomplete() {
-    let failed = format!("{}. {}!", tr("FAILED"), tr("DO NOT POWER OFF"));
-    LABELS.get().goggle.set_text(&format!("{} {}.", colored("FF0000", &failed), tr("Try again")));
+    GOGGLE.show(&incomplete_text(), look::BAD);
 }
 
 /// For developers: numbers in hexadecimal in the files `/tmp/wr_reg` and
@@ -582,7 +436,25 @@ fn quoted(text: &str) -> String {
 
 /// Copy or unpack `file` from the card into the empty `folder`, and run `script`
 /// with the name that it has there.
-fn flash(folder: &str, name: &str, file: &str, script: &str) -> UpdateResult {
+fn flash(is_goggle: bool, folder: &str, name: &str, file: &str, script: &str) -> UpdateResult {
+    // First, as copying takes long too.
+    let warning = tr("DO NOT POWER OFF");
+    let device = if is_goggle { GOGGLE.name() } else { VTX.name() };
+    let progress = question::Progress::show(menu::root(), &update_text(device), warning);
+    app::draw();
+    let result = copy_and_run(is_goggle, folder, name, file, script, progress);
+    progress.close();
+    result
+}
+
+fn copy_and_run(
+    is_goggle: bool,
+    folder: &str,
+    name: &str,
+    file: &str,
+    script: &str,
+    progress: question::Progress,
+) -> UpdateResult {
     extern "C" {
         fn update_monitor_run(command: *const c_char) -> UpdateResult;
     }
@@ -600,29 +472,28 @@ fn flash(folder: &str, name: &str, file: &str, script: &str) -> UpdateResult {
         return UpdateResult::Failed;
     }
     let Ok(command) = CString::new(format!("{script} {target}")) else { return UpdateResult::Failed };
-    IS_UPDATING.store(true, Relaxed);
+    *RUNNING.lock().unwrap() = Some(Running { is_goggle, progress });
     // SAFETY: a C string.
     let result = unsafe { update_monitor_run(command.as_ptr()) };
-    IS_UPDATING.store(false, Relaxed);
+    // After this, `thread_version` does not touch it any more.
+    *RUNNING.lock().unwrap() = None;
     result
 }
 
 fn flash_vtx(file: &str) {
-    let Labels { vtx, vtx_bar, .. } = LABELS.get();
-    vtx_bar.show(true);
-    vtx.set_text(&format!("{}...", tr("Flashing")));
-    app::draw();
-
-    let result = flash("/tmp/VTX", "HDZERO_TX.bin", file, "/mnt/app/script/update_vtx.sh");
+    let result = flash(false, "/tmp/VTX", "HDZERO_TX.bin", file, "/mnt/app/script/update_vtx.sh");
     let (written, read_back) = ("/tmp/HDZERO_TX.bin", "/tmp/HDZERO_TX_RB.bin");
-    vtx.set_text(&match result {
+    let sentence = |text| format!("{}.", tr(text));
+    let (text, color) = match result {
         UpdateResult::Done if crate::util::same_content(Path::new(written), Path::new(read_back)) => {
-            colored("00FF00", tr("SUCCESS"))
+            (tr("SUCCESS").to_owned(), look::GOOD)
         }
-        UpdateResult::Done => colored("FF0000", tr("Verification failed, try it again")),
-        UpdateResult::NotFound => colored("FFFF00", &format!("{}.", tr("No firmware found"))),
-        _ => colored("FF0000", &format!("{}...", tr("Failed, check connection"))),
-    });
+        UpdateResult::Done => (sentence("Verification failed, try it again"), look::BAD),
+        UpdateResult::NotFound => (sentence("No firmware found"), look::BAD),
+        _ => (sentence("Failed, check connection"), look::BAD),
+    };
+    VTX.show(&text, color);
+    tell(&update_text(VTX.name()), &text);
     app::draw();
     app::execute(&format!("rm {written}"));
     app::execute(&format!("rm {read_back}"));
@@ -630,22 +501,15 @@ fn flash_vtx(file: &str) {
     std::thread::sleep(Duration::from_secs(2));
     beep();
     std::thread::sleep(Duration::from_secs(2));
-    vtx_bar.show(false);
 }
 
 fn flash_goggle(file: &str) {
-    let Labels { goggle, goggle_bar, update_done, .. } = LABELS.get();
-    goggle_bar.show(true);
-    goggle.set_text(&format!("{}... {}... ", tr("WAIT"), tr("DO NOT POWER OFF")));
-    app::draw();
-
-    let result = flash("/tmp/GOGGLE", file, file, GOGGLE_SCRIPT);
+    let result = flash(true, "/tmp/GOGGLE", file, file, GOGGLE_SCRIPT);
     IS_INCOMPLETE.store(still_incomplete(IS_INCOMPLETE.load(Relaxed), result), Relaxed);
-    goggle_bar.show(false);
-    if result == UpdateResult::Done {
-        update_done.show(true);
+    let sentence = |text| format!("{}.", tr(text));
+    let text = if result == UpdateResult::Done {
+        tell_the_end("Update complete", "Goggle update completed successfully");
         app::draw();
-        app::go_to(ffi::APP_STATE_USER_INPUT_DISABLED);
         beep();
         for _ in 0..2 {
             std::thread::sleep(Duration::from_secs(1));
@@ -653,19 +517,20 @@ fn flash_goggle(file: &str) {
         }
         IS_UPDATED.store(true, Relaxed);
         app::draw();
+        return;
     } else if IS_INCOMPLETE.load(Relaxed) {
-        show_incomplete();
+        incomplete_text()
     } else {
-        let sentence = |text| format!("{}.", tr(text));
-        goggle.set_text(&match result {
-            UpdateResult::NotFound => colored("FFFF00", &sentence("No firmware found")),
+        match result {
+            UpdateResult::NotFound => sentence("No firmware found"),
             UpdateResult::Ambiguous => {
-                let found = sentence("Multiple versions been found");
-                colored("FFFF00", &format!("{found} {}", sentence("Keep only one")))
+                format!("{} {}", sentence("Multiple versions been found"), sentence("Keep only one"))
             }
-            _ => format!("{} {}", colored("FF0000", &sentence("FAILED")), sentence("Nothing was changed")),
-        });
-    }
+            _ => format!("{} {}", sentence("FAILED"), sentence("Nothing was changed")),
+        }
+    };
+    GOGGLE.show(&text, look::BAD);
+    tell(&update_text(GOGGLE.name()), &text);
 }
 
 /// Each file for the ESP32, and where it goes.
@@ -676,15 +541,16 @@ fn esp_path(file: &str) -> String {
     format!("{CARD}/ELRS/{file}")
 }
 
-fn update_esp() {
-    let Labels { esp, esp_bar, esp_version, .. } = LABELS.get();
-    if !ESP_FILES.iter().any(|(file, _)| Path::new(&esp_path(file)).exists()) {
-        esp.set_text(&colored("FFFF00", &format!("{}.", tr("No firmware found"))));
-        return;
+fn click_esp() {
+    if ESP_FILES.iter().any(|(file, _)| Path::new(&esp_path(file)).exists()) {
+        ask_for_update("ESP32", vec![battery()], update_esp);
+    } else {
+        tell(&update_text("ESP32"), &format!("{}.", tr("No firmware found")));
     }
-    esp_bar.show(true);
-    esp_version.show(false);
-    esp.set_text(&format!("{}...", tr("Flashing")));
+}
+
+fn update_esp() {
+    let progress = question::Progress::show(menu::root(), &update_text("ESP32"), tr("DO NOT POWER OFF"));
     app::draw();
 
     // Keep the watchdog from "recovering" a chip that is offline on purpose, or has
@@ -692,20 +558,15 @@ fn update_esp() {
     reserve_esp(120);
     // SAFETY, for all of these: LVGL's mutex is held.
     unsafe { ffi::disable_esp32() };
-    let result = flash_esp();
+    let result = flash_esp(progress);
     unsafe { ffi::loader_port_close() };
     if app::setting!(elrs.enable) {
         unsafe { ffi::enable_esp32() };
     }
 
-    esp_bar.show(false);
-    esp_version.show(true);
-    // It resets the texts, so the result comes after it.
+    progress.close();
     enter();
-    esp.set_text(&match result {
-        Ok(()) => colored("00FF00", tr("SUCCESS")),
-        Err(()) => colored("FF0000", tr("FAILED")),
-    });
+    tell(&update_text("ESP32"), tr(if result.is_ok() { "SUCCESS" } else { "FAILED" }));
 }
 
 extern "C" {
@@ -736,7 +597,7 @@ fn check(step: &str, result: esp_loader_error_t) -> Result<(), ()> {
     Err(())
 }
 
-fn flash_esp() -> Result<(), ()> {
+fn flash_esp(progress: question::Progress) -> Result<(), ()> {
     // SAFETY, for all of these: the chip is in its loader, and only this uses it.
     check("init", unsafe { ffi::loader_port_init() })?;
     let mut arguments = ConnectArguments { timeout: 100, trials: 10 };
@@ -745,21 +606,20 @@ fn flash_esp() -> Result<(), ()> {
         return check("get_target", ffi::ESP_LOADER_ERROR_UNSUPPORTED_CHIP);
     }
     for (file, offset) in ESP_FILES {
-        LABELS.get().esp_bar.set_value(0);
-        flash_esp_file(file, offset)?;
+        progress.set_percent(0);
+        flash_esp_file(progress, file, offset)?;
     }
     check("finish", unsafe { esp_loader_flash_finish(true) })
 }
 
 /// It is fine if there is no such file.
-fn flash_esp_file(name: &str, offset: u32) -> Result<(), ()> {
+fn flash_esp_file(progress: question::Progress, name: &str, offset: u32) -> Result<(), ()> {
     let path = esp_path(name);
     let Ok(mut file) = std::fs::File::open(&path) else {
         info!("Firmware file does not exist {path}");
         return Ok(());
     };
-    let Labels { esp, esp_bar, .. } = LABELS.get();
-    esp.set_text(name);
+    progress.set_note(name);
     app::draw();
 
     let size = file.metadata().map_or(0, |data| data.len());
@@ -778,7 +638,7 @@ fn flash_esp_file(name: &str, offset: u32) -> Result<(), ()> {
         check("write", unsafe { esp_loader_flash_write(block.as_mut_ptr().cast(), block.len() as _) })?;
         written += block.len() as u64;
         let percent = written * 100 / size.max(1);
-        esp_bar.set_value(percent as _);
+        progress.set_percent(percent as _);
         app::draw();
         debug!("{written} {size} {percent}");
     }
@@ -788,39 +648,52 @@ fn flash_esp_file(name: &str, offset: u32) -> Result<(), ()> {
 
 struct Version {
     text: String,
+    /// For the page.
+    short: String,
     app: [u8; 3],
     receivers: [u8; 2],
     va: u8,
 }
 
+/// It is not what is running when the app was started from the SD card, so only
+/// trust it for the commit if the versions agree.
+fn installed_version() -> String {
+    let version = product(ffi::PRODUCT_VERSION);
+    let installed = std::fs::read_to_string("/mnt/app/version").unwrap_or_default();
+    match installed.lines().next().unwrap_or_default().trim_end_matches('\r') {
+        "" => version.to_owned(),
+        installed if installed.starts_with(version) => installed.to_owned(),
+        installed => format!("{version} (installed: {installed})"),
+    }
+}
+
+fn installed_app() -> String {
+    format!("{} {}", product(ffi::PRODUCT_NAME), installed_version())
+}
+
 fn read_version() -> Version {
     const FPGA: u8 = 0x64;
-    let (name, version) = (product(ffi::PRODUCT_NAME), product(ffi::PRODUCT_VERSION));
+    let version = product(ffi::PRODUCT_VERSION);
     // SAFETY, for both: any thread may read.
     let va = unsafe { ffi::i2c_read(2, FPGA, 0xff) };
     let receivers = unsafe { (&raw const ffi::rx_status).read_volatile() }.map(|receiver| receiver.rx_ver);
 
-    // What is installed. It is not what is running when the app was started from
-    // the SD card, so only trust it for the commit if the versions agree.
-    let installed = std::fs::read_to_string("/mnt/app/version").unwrap_or_default();
-    let installed = match installed.lines().next().unwrap_or_default().trim_end_matches('\r') {
-        "" => version.to_owned(),
-        installed if installed.starts_with(version) => installed.to_owned(),
-        installed => format!("{version} (installed: {installed})"),
-    };
+    let installed = installed_app();
     let [rx0, rx1] = receivers;
-    let text = format!("{name} {installed}  rx0: {rx0}  rx1: {rx1}  va: {va}");
+    let text = format!("{installed}  rx0: {rx0}  rx1: {rx1}  va: {va}");
+    let rx = if rx0 == rx1 { rx0.to_string() } else { format!("{rx0} / {rx1}") };
+    let short = format!("{installed}, RX {rx}, VA {va}");
     info!("{text}");
 
     let mut numbers = version.split('.').map(|number| crate::util::leading_number(number) as u8);
     let app = std::array::from_fn(|_| numbers.next().unwrap_or(0));
-    Version { text, app, receivers, va }
+    Version { text, short, app, receivers, va }
 }
 
 /// Always 0. The backpack also asks for the version.
 #[no_mangle]
 unsafe extern "C" fn generate_current_version(to: *mut sys_version_t) -> c_int {
-    let Version { text, app, receivers, va } = read_version();
+    let Version { text, app, receivers, va, .. } = read_version();
     let mut version = sys_version_t {
         rx0: receivers[0],
         rx1: receivers[1],
@@ -873,26 +746,27 @@ impl Estimate {
     }
 }
 
-/// Moves the bars of an update, and the one that waits for the video.
+/// Moves the bar of an update, and the one that waits for the video.
 ///
-/// The bars of an update are moved without LVGL's mutex. That is fine only because
+/// The bar of an update is moved without LVGL's mutex. That is fine only because
 /// the main loop holds it all the time, and waits in `update_monitor_run`: so
 /// nobody else draws.
 #[no_mangle]
 extern "C" fn thread_version(_: *mut c_void) -> *mut c_void {
     let mut estimate = Estimate { percent: 0, starts: [None; 2] };
     for tenths in 0.. {
-        if IS_UPDATING.load(Relaxed) {
+        let running = RUNNING.lock().unwrap();
+        if let Some(Running { is_goggle, progress: shown }) = *running {
             // Not with a script: the partition with our scripts is erased meanwhile.
             let progress = Progress::read(Path::new("/tmp"));
-            let Labels { vtx_bar, goggle_bar, .. } = LABELS.get();
-            vtx_bar.set_value(progress.vtx);
-            goggle_bar.set_value(estimate.update(&progress, tenths / 10));
+            let percent = estimate.update(&progress, tenths / 10);
+            shown.set_percent(if is_goggle { percent } else { progress.vtx });
             app::draw();
         } else {
             // An update that failed never gets to 100. Start the next one from zero.
             estimate.starts = [None; 2];
         }
+        drop(running);
         // SAFETY: it only needs what the menu has made before.
         unsafe { ffi::progress_bar_update() };
         std::thread::sleep(Duration::from_millis(100));

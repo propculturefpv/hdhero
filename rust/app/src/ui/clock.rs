@@ -1,78 +1,60 @@
 //! Date and time.
-//!
-//! The dial goes through more than one thing in a row here, so this page does
-//! itself what the menu does for the others.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
+use std::sync::Mutex;
 
 use super::app::{self, save_setting, setting};
-use super::menu::Page;
-use super::widgets::{self, Choice, Dropdown, Rows};
-use super::{look, style};
+use super::look;
+use super::menu::{self, Page};
+use super::question::Question;
+use super::widgets::{self, Choice, Rows, Stepper};
 use crate::ffi::{self, rtc_date};
 use crate::language::tr;
-use crate::lvgl::{Cells, Grid, Object, Timer, LAST, MAIN, START};
+use crate::lvgl::{Object, Timer};
 use crate::shared::Shared;
 
-// What the dial can be on. First year, month, day, hour, minute and second.
-const FORMAT: usize = 6;
-const SET: usize = 7;
-const BACK: usize = 8;
-const COUNT: usize = 9;
+// The first rows are year, month, day, hour, minute and second.
+const FORMAT_ROW: usize = 6;
+const SET_ROW: usize = 7;
+const BACK_ROW: usize = 8;
 
-const FORMAT_ROW: usize = 2;
-const DATE_ROW: usize = 5;
-const BATTERY_ROW: usize = 6;
-
-pub static PAGE: Page = Page { enter, leave, update, turn, click, ..Page::new("Clock", &ROWS, create) };
-/// Without a count, the menu does not select any.
-static ROWS: Rows = Rows::new(0);
-
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 106, 106, 106, 106, 106, LAST], rows: &[40, 40, 40, 40, 40, 10, 6, 40, 40, 40, LAST] }
-} else {
-    Grid { columns: &[160, 160, 160, 160, 160, 160, LAST], rows: &[60, 60, 60, 60, 60, 15, 10, 60, 60, 60, LAST] }
+pub static PAGE: Page = Page {
+    fact: || NOW.lock().unwrap().clone(),
+    back: cancel,
+    enter,
+    leave,
+    update,
+    turn,
+    click,
+    ..Page::new("Clock", &ROWS, create)
 };
+static ROWS: Rows = Rows::new(BACK_ROW as i32 + 1);
 
-/// The first option of each dropdown.
+/// The first option of each part.
 const FIRST: [i32; 6] = [2023, 1, 1, 0, 0, 0];
 const YEARS: i32 = 300;
 
 const NO_DATE: rtc_date = rtc_date { year: 0, month: 0, day: 0, hour: 0, min: 0, sec: 0 };
 
-static DROPDOWNS: Shared<[Object; 6]> = Shared::new([Object::NONE; 6]);
+static PARTS: [Stepper; 6] = [const { Stepper::new() }; 6];
 static HOURS: Choice = Choice::new();
-static LABELS: Shared<Labels> =
-    Shared::new(Labels { set: Object::NONE, now: [Object::NONE; 3], battery: Object::NONE });
+/// Date, time, and AM or PM.
+static NOW: Mutex<String> = Mutex::new(String::new());
+static LABELS: Shared<Labels> = Shared::new(Labels { state: Object::NONE, battery: Object::NONE });
 
 #[derive(Clone, Copy)]
 struct Labels {
-    set: Object,
-    /// Date, time, and AM or PM.
-    now: [Object; 3],
+    /// What the pilot still has to do to set the clock.
+    state: Object,
     battery: Object,
 }
 
-/// What setting the clock waits for.
-#[derive(Clone, Copy, PartialEq)]
-enum Step {
-    Idle,
-    /// Another click.
-    Asked,
-    /// The pilot can read that it happens.
-    Running,
-}
-
-static SELECTED: AtomicUsize = AtomicUsize::new(0);
-/// The dropdown is open, and had this option before.
-static OPEN: Shared<Option<u32>> = Shared::new(None);
-static STEP: Shared<Step> = Shared::new(Step::Idle);
+/// The part that the dial changes.
+static OPEN: Shared<Option<usize>> = Shared::new(None);
+/// The pilot can read that the clock is being set.
+static IS_SETTING: AtomicBool = AtomicBool::new(false);
 /// The pilot has selected something, but not set the clock yet.
 static IS_CHANGED: AtomicBool = AtomicBool::new(false);
-/// Draws attention to that. Never ends.
-static GLOW: Shared<Option<Timer>> = Shared::new(None);
-/// How red it is, and how that changes.
-static RED: Shared<(i32, i32)> = Shared::new((150, 20));
 static DATE: Shared<rtc_date> = Shared::new(NO_DATE);
 static LAST_INPUT: AtomicU32 = AtomicU32::new(0);
 static LAST_UPDATE: AtomicU32 = AtomicU32::new(0);
@@ -100,102 +82,63 @@ fn has_battery() -> bool {
     unsafe { ffi::rtc_has_battery() == 0 }
 }
 
-/// The options of a dropdown, all with two digits or more.
-fn options(first: i32, count: i32) -> String {
-    (first..first + count).map(|number| format!("{number:02}")).collect::<Vec<_>>().join("\n")
+/// The options of a part, all with two digits or more.
+fn options(first: i32, count: i32) -> Vec<String> {
+    (first..first + count).map(|number| format!("{number:02}")).collect()
 }
 
-/// Fill the dropdowns and select this date. Its day may be too large for its
+/// Fill the rows and select this date. Its day may be too large for its
 /// month, then it is changed.
 fn fill(date: &mut rtc_date) {
     // SAFETY: only numbers.
     let days = unsafe { ffi::rtc_days_per_month(date.year as _, (date.month - 1) as _) };
     date.day = date.day.min(days);
     let counts = [YEARS, 12, days, 24, 60, 60];
-    for (i, dropdown) in DROPDOWNS.get().into_iter().enumerate() {
-        dropdown.set_options(&options(FIRST[i], counts[i]));
-        select(dropdown, i, date);
+    for (i, part) in PARTS.iter().enumerate() {
+        part.set_options(options(FIRST[i], counts[i]));
+        select(i, date);
     }
 }
 
 /// The last option if there is no such.
-fn select(dropdown: Object, part: usize, date: &rtc_date) {
-    dropdown.select_option((parts(date)[part] - FIRST[part]) as u16 as u32);
+fn select(part: usize, date: &rtc_date) {
+    PARTS[part].select((parts(date)[part] - FIRST[part]) as u16 as _);
 }
 
 fn selected_date() -> rtc_date {
-    let mut dropdowns = DROPDOWNS.get().into_iter().zip(FIRST);
-    let mut next = || dropdowns.next().map_or(0, |(dropdown, first)| first + dropdown.selected_option() as i32);
+    let mut parts = PARTS.iter().zip(FIRST);
+    let mut next = || parts.next().map_or(0, |(part, first)| first + part.selected() as i32);
     rtc_date { year: next(), month: next(), day: next(), hour: next(), min: next(), sec: next() }
 }
 
 fn create(menu: Object) -> Object {
     DATE.set(now());
-    let (page, section) = widgets::page(menu, tr("Clock"));
-    let content = widgets::content(section, &GRID, &ROWS);
+    let (page, content) = widgets::page(menu, tr("Clock"));
+    let battery = if has_battery() {
+        Object::NONE
+    } else {
+        widgets::note(content, &format!("{}.", tr("Battery not installed or clock not configured")))
+    };
+    let rest = if battery.exists() { widgets::space(battery) } else { 0 };
+    ROWS.create(content, BACK_ROW + 1, rest);
 
-    DROPDOWNS.set(std::array::from_fn(|i| {
-        let look = Dropdown {
-            columns: Cells(i as u32 % 3 + 1, 1),
-            row: i as u32 / 3,
-            size: if look::IS_SMALL { (106, 26) } else { (160, 40) },
-            padding_top: 4,
-            align: START,
-            font: look::text_font(),
-        };
-        widgets::dropdown(content, "", &look)
-    }));
+    for (row, (part, name)) in PARTS.iter().zip(["Year", "Month", "Day", "Hour", "Minute", "Second"]).enumerate() {
+        part.create(&ROWS, tr(name), row);
+    }
     let mut date = DATE.get();
     fill(&mut date);
     DATE.set(date);
     if date.year < FIRST[0] {
-        DROPDOWNS.get()[0].select_option(0);
+        PARTS[0].select(0);
     }
 
     let twelve = format!("{}/{}", tr("AM"), tr("PM"));
-    let formats = [twelve.as_str(), tr("24 Hour")];
-    HOURS.create(content, tr("Format"), &formats, FORMAT_ROW as _);
+    HOURS.create(&ROWS, tr("Format"), &[twelve.as_str(), tr("24 Hour")], FORMAT_ROW);
     HOURS.select(setting!(clock.format));
-    let set = widgets::label(content, tr("Set Clock"), 1, bar_of(SET) as _, 3);
-    widgets::back(content, bar_of(BACK));
-
-    let now = [0, 100, 170].map(|x| {
-        let label = widgets::note(content, "", DATE_ROW);
-        label.align_text(ffi::LV_TEXT_ALIGN_RIGHT);
-        label.set_padding_top(if look::IS_SMALL { 6 } else { 8 });
-        label.set_padding_left(x);
-        label
-    });
-    let battery = if has_battery() {
-        Object::NONE
-    } else {
-        let text = tr("Battery not installed or clock not configured");
-        widgets::note(content, &format!("*{text}."), BATTERY_ROW)
-    };
-    LABELS.set(Labels { set, now, battery });
+    let state = ROWS.text_with_value(SET_ROW, tr("Set Clock"), "");
+    ROWS.back(BACK_ROW);
+    LABELS.set(Labels { state, battery });
     page
-}
-
-/// The row of what is not a dropdown.
-fn bar_of(item: usize) -> usize {
-    item - FORMAT + FORMAT_ROW
-}
-
-/// Show what the dial is on, if on anything.
-fn mark(selected: Option<usize>) {
-    for item in FORMAT..COUNT {
-        ROWS.bar(bar_of(item)).show(selected == Some(item));
-    }
-    for (i, dropdown) in DROPDOWNS.get().into_iter().enumerate() {
-        let is_selected = selected == Some(i);
-        dropdown.remove_style(&style::DROPDOWN, MAIN);
-        if is_selected {
-            dropdown.add_style(&style::DROPDOWN, MAIN);
-        }
-        if look::IS_SMALL {
-            dropdown.set_border_color(if is_selected { look::ACCENT } else { look::DROPDOWN });
-        }
-    }
 }
 
 fn show_now() {
@@ -212,10 +155,9 @@ fn show_now() {
         12.. => tr("PM"),
         _ => tr("AM"),
     };
-    let [day, time, half_label] = LABELS.get().now;
-    day.set_text(&format!("{:04}/{:02}/{:02}", date.year, date.month, date.day));
-    time.set_text(&format!("{hour:02}:{:02}:{:02}", date.min, date.sec));
-    half_label.set_text(half);
+    let day = format!("{:04}/{:02}/{:02}", date.year, date.month, date.day);
+    let time = format!("{hour:02}:{:02}:{:02}", date.min, date.sec);
+    *NOW.lock().unwrap() = format!("{day}  {time} {half}").trim_end().to_owned();
 }
 
 /// Four times a second. The time is right also while the page is not entered.
@@ -230,7 +172,7 @@ fn update(_: u32) {
     }
 }
 
-/// Let the dropdowns show the time too, but never while the pilot uses them.
+/// Let the rows show the time too, but never while the pilot uses them.
 fn follow_clock() {
     let is_in_use = IS_CHANGED.load(Relaxed) || OPEN.get().is_some();
     if is_in_use || ticks().wrapping_sub(LAST_INPUT.load(Relaxed)) < 3000 {
@@ -241,32 +183,30 @@ fn follow_clock() {
     if (date.year, date.month) != (before.year, before.month) {
         fill(&mut date);
     } else {
-        for (i, dropdown) in DROPDOWNS.get().into_iter().enumerate() {
-            if dropdown.selected_option() as i32 != parts(&date)[i] - FIRST[i] {
-                select(dropdown, i, &date);
+        for (i, part) in PARTS.iter().enumerate() {
+            if part.selected() as i32 != parts(&date)[i] - FIRST[i] {
+                select(i, &date);
             }
         }
     }
     DATE.set(date);
 }
 
-fn end_setting() {
-    LABELS.get().set.set_text(tr("Set Clock"));
-    STEP.set(Step::Idle);
+fn show_state() {
+    let text = if IS_SETTING.load(Relaxed) {
+        format!("{} {}...", tr("Updating"), tr("Clock"))
+    } else if IS_CHANGED.load(Relaxed) {
+        tr("Not set yet").to_owned()
+    } else {
+        String::new()
+    };
+    LABELS.get().state.set_text(&text);
 }
 
-fn glow() {
-    if !IS_CHANGED.load(Relaxed) || STEP.get() != Step::Idle {
-        return;
-    }
-    let (red, change) = RED.get();
-    LABELS.get().set.set_text(&format!("#{red:02x}0000 {}#", tr("Set Clock")));
-    let change = match red {
-        250.. => -20,
-        ..=150 => 20,
-        _ => change,
-    };
-    RED.set((red.clamp(150, 250) + change, change));
+fn end_setting() {
+    IS_SETTING.store(false, Relaxed);
+    ROWS.freeze(false);
+    show_state();
 }
 
 fn set_clock() {
@@ -281,8 +221,8 @@ fn set_clock() {
     // SAFETY: LVGL's mutex is held.
     unsafe { ffi::rtc_set_clock(&date) };
     show_now();
-    end_setting();
     IS_CHANGED.store(false, Relaxed);
+    end_setting();
     if has_battery() {
         LABELS.get().battery.show(false);
     }
@@ -293,86 +233,76 @@ fn enter() {
     fill(&mut date);
     DATE.set(date);
     show_now();
-    mark(Some(0));
 }
 
 fn leave() {
-    end_setting();
-    mark(None);
-    for label in LABELS.get().now {
-        label.set_text("");
-    }
+    cancel();
     let mut date = DATE.get();
     fill(&mut date);
     DATE.set(date);
-    for dropdown in DROPDOWNS.get() {
-        dropdown.close();
-    }
     IS_CHANGED.store(false, Relaxed);
+    end_setting();
+}
+
+/// The part that the dial changes stays as it was.
+fn cancel() -> bool {
+    let Some(part) = OPEN.get() else { return false };
+    PARTS[part].cancel();
     OPEN.set(None);
-    SELECTED.store(0, Relaxed);
+    app::select_row();
+    true
 }
 
 fn turn(key: u8) {
     LAST_INPUT.store(ticks(), Relaxed);
-    if STEP.get() == Step::Running {
-        return;
+    if let Some(part) = OPEN.get() {
+        PARTS[part].turn(key);
     }
-    STEP.set(Step::Idle);
-    if !IS_CHANGED.load(Relaxed) {
-        end_setting();
-    }
-    let step = app::step(key);
-    let selected = SELECTED.load(Relaxed);
-    if OPEN.get().is_some() {
-        let key = if step == 1 { ffi::LV_KEY_UP } else { ffi::LV_KEY_DOWN };
-        DROPDOWNS.get()[selected].send_key(key as _);
-    } else {
-        // The other way round than in the rest of the menu.
-        SELECTED.store((selected as i32 - step).rem_euclid(COUNT as i32) as _, Relaxed);
-    }
-    mark(Some(SELECTED.load(Relaxed)));
 }
 
-fn click(_: usize) {
+fn click(row: usize) {
     LAST_INPUT.store(ticks(), Relaxed);
-    if STEP.get() == Step::Running {
+    if IS_SETTING.load(Relaxed) {
         return;
     }
-    match SELECTED.load(Relaxed) {
-        FORMAT => save_setting!(clock.format = HOURS.select_next()),
-        SET if STEP.get() == Step::Asked => {
-            LABELS.get().set.set_text(&format!("#FF0000 {} {}...#", tr("Updating"), tr("Clock")));
-            Timer::once(1000, set_clock);
-            STEP.set(Step::Running);
+    match row {
+        FORMAT_ROW => save_setting!(clock.format = HOURS.select_next()),
+        SET_ROW => ask(),
+        BACK_ROW => {}
+        part if OPEN.get().is_some() => accept(part),
+        part => {
+            OPEN.set(Some(part));
+            PARTS[part].open();
+            app::change_value();
         }
-        SET => {
-            LABELS.get().set.set_text(&format!("#FFFF00 {}...#", tr("Click to confirm or Scroll to cancel")));
-            STEP.set(Step::Asked);
-        }
-        BACK => app::leave_page(),
-        part => match OPEN.get() {
-            None => open(part),
-            Some(before) => accept(part, before),
-        },
     }
 }
 
-fn open(part: usize) {
-    let dropdown = DROPDOWNS.get()[part];
-    OPEN.set(Some(dropdown.selected_option()));
-    widgets::open(dropdown);
+fn ask() {
+    let rtc_date { year, month, day, hour, min, .. } = selected_date();
+    let text = format!("{year:04}/{month:02}/{day:02}  {hour:02}:{min:02}");
+    menu::ask(
+        &PAGE,
+        Question {
+            title: tr("Set Clock").to_owned(),
+            facts: vec![(tr("Clock").to_owned(), text, look::WHITE)],
+            text: String::new(),
+            yes: Some((tr("Set Clock").to_owned(), || {
+                IS_SETTING.store(true, Relaxed);
+                ROWS.freeze(true);
+                show_state();
+                Timer::once(1000, set_clock);
+            })),
+        },
+    );
 }
 
-fn accept(part: usize, before: u32) {
-    let dropdown = DROPDOWNS.get()[part];
-    dropdown.send(ffi::LV_EVENT_RELEASED);
+fn accept(part: usize) {
     OPEN.set(None);
-    if dropdown.selected_option() != before {
+    app::select_row();
+    if PARTS[part].accept() {
         IS_CHANGED.store(true, Relaxed);
-        if GLOW.get().is_none() {
-            GLOW.set(Some(Timer::new(50, glow)));
-        }
+        show_state();
     }
     // Another month can have fewer days.
     if part < 2 {

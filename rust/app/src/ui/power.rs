@@ -1,13 +1,13 @@
 //! The battery: how many cells it has, and when to warn.
 
 use super::app::{self, save_setting, set_setting, setting};
-use super::look;
 use super::menu::Page;
+use super::status_bar;
 use super::widgets::{self, Choice, Rows, Slider};
 use crate::ffi::{self, g_battery};
 use crate::language::tr;
 use crate::log::info;
-use crate::lvgl::{Grid, Object, LAST};
+use crate::lvgl::Object;
 use crate::shared::Shared;
 
 const BATTERY_ROW: usize = 0;
@@ -21,14 +21,8 @@ const GRADUAL_ROW: usize = 7;
 /// Only with `can_switch_analog`. If not, it is the last row, which goes back.
 const ANALOG_ROW: usize = 8;
 
-pub static PAGE: Page = Page { leave, turn, click, ..Page::new("Power", &ROWS, create) };
+pub static PAGE: Page = Page { fact: status_bar::voltage, leave, turn, click, ..Page::new("Power", &ROWS, create) };
 static ROWS: Rows = Rows::new(ANALOG_ROW as i32 + 1);
-
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 132, 106, 106, 80, 170, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 40, 40, 40, LAST] }
-} else {
-    Grid { columns: &[160, 160, 160, 160, 120, 210, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, LAST] }
-};
 
 /// In millivolts.
 const CELL_VOLTAGE: (i32, i32) = (2800, 4200);
@@ -61,31 +55,26 @@ fn volts(millivolts: i32) -> String {
 }
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Power"));
-    let content = widgets::content(section, &GRID, &ROWS);
+    let (page, content) = widgets::page(menu, tr("Power"));
+    let count = ANALOG_ROW + 1 + usize::from(can_switch_analog());
+    ROWS.set_count(count);
+    ROWS.create(content, count, 0);
     ROWS.allow(BATTERY_ROW, false);
 
-    widgets::label(content, tr("Battery"), 1, BATTERY_ROW as _, 1);
-    FOUND_CELLS.set(widgets::label(content, "-S", 2, BATTERY_ROW as _, 1));
-    CELL_MODE.create(content, tr("Cell Mode"), &[tr("Auto"), tr("Manual")], CELL_MODE_ROW as _);
-    CELLS.create(content, tr("Cell Count"), CELL_COUNT.1, 0, CELL_COUNT_ROW as _);
-    WARNING_VOLTAGE.create(content, tr("Warning Cell Voltage"), CELL_VOLTAGE.1, 0, WARNING_VOLTAGE_ROW as _);
-    CALIBRATION_OFFSET.create(content, tr("Voltage Calibration"), 0, 0, CALIBRATION_ROW as _);
-    DISPLAY_MODE.create(content, tr("Display Mode"), &[tr("Total"), tr("Cell Avg.")], DISPLAY_MODE_ROW as _);
+    FOUND_CELLS.set(ROWS.text_with_value(BATTERY_ROW, tr("Battery"), "-S"));
+    CELL_MODE.create(&ROWS, tr("Cell Mode"), &[tr("Auto"), tr("Manual")], CELL_MODE_ROW);
+    CELLS.create(&ROWS, tr("Cell Count"), CELL_COUNT.1, 0, CELL_COUNT_ROW);
+    WARNING_VOLTAGE.create(&ROWS, tr("Warning Cell Voltage"), CELL_VOLTAGE.1, 0, WARNING_VOLTAGE_ROW);
+    CALIBRATION_OFFSET.create(&ROWS, tr("Voltage Calibration"), 0, 0, CALIBRATION_ROW);
+    DISPLAY_MODE.create(&ROWS, tr("Display Mode"), &[tr("Total"), tr("Cell Avg.")], DISPLAY_MODE_ROW);
     let types = [tr("Beep"), tr("Visual"), tr("Both"), tr("Gradual")];
-    WARNING_TYPE.create(content, tr("Warning Type"), &types, WARNING_TYPE_ROW as _);
-    GRADUAL_VOLTAGE.create(content, tr("Gradual Start Voltage"), CELL_VOLTAGE.1, 0, GRADUAL_ROW as _);
-
-    let mut count = ANALOG_ROW + 1;
+    WARNING_TYPE.create(&ROWS, tr("Warning Type"), &types, WARNING_TYPE_ROW);
+    GRADUAL_VOLTAGE.create(&ROWS, tr("Gradual Start Voltage"), CELL_VOLTAGE.1, 0, GRADUAL_ROW);
     if can_switch_analog() {
-        ANALOG_POWER.create(content, tr("AnalogRX Power"), &[tr("On"), tr("Auto")], ANALOG_ROW as _);
-        // The text is wider than its column.
-        ANALOG_POWER.move_to_column(3, ANALOG_ROW as _);
+        ANALOG_POWER.create(&ROWS, tr("AnalogRX Power"), &[tr("On"), tr("Auto")], ANALOG_ROW);
         ANALOG_POWER.select(setting!(power.power_ana).into());
-        count += 1;
     }
-    ROWS.set_count(count);
-    widgets::back(content, count - 1);
+    ROWS.back(count - 1);
 
     CELLS.set_range(CELL_COUNT.0, CELL_COUNT.1);
     WARNING_VOLTAGE.set_range(CELL_VOLTAGE.0, CELL_VOLTAGE.1);
@@ -105,7 +94,7 @@ fn create(menu: Object) -> Object {
 
 fn show_voltage(slider: &Slider, millivolts: i32) {
     slider.set(millivolts);
-    slider.set_text(&volts(millivolts));
+    slider.set_text(&format!("{} V", volts(millivolts)));
 }
 
 /// Count the cells again, or take what the pilot says.
@@ -119,9 +108,7 @@ fn update_cells() {
     app::Save::save(count, c"power", c"cell_count");
     FOUND_CELLS.get().set_text(&format!("{count}S"));
     CELLS.set(count);
-    let is_manual = CELL_MODE.selected() != 0;
-    CELLS.enable(is_manual);
-    ROWS.allow(CELL_COUNT_ROW, is_manual);
+    ROWS.enable(CELL_COUNT_ROW, CELL_MODE.selected() != 0);
 }
 
 fn update_calibration() {
@@ -130,14 +117,13 @@ fn update_calibration() {
     unsafe { g_battery.offset = offset };
     save_setting!(power.calibration_offset as c"calibration_offset_mv" = offset);
     CALIBRATION_OFFSET.set(offset);
-    CALIBRATION_OFFSET.set_text(&format!("{}V", volts(offset)));
+    CALIBRATION_OFFSET.set_text(&format!("{} V", volts(offset)));
 }
 
 /// The start voltage matters only for a warning that grows.
 fn update_gradual() {
     let is_gradual = WARNING_TYPE.selected() == ffi::SETTING_POWER_WARNING_TYPE_GRADUAL as i32;
-    GRADUAL_VOLTAGE.enable(is_gradual);
-    ROWS.allow(GRADUAL_ROW, is_gradual);
+    ROWS.enable(GRADUAL_ROW, is_gradual);
 }
 
 fn slider(row: usize) -> Option<&'static Slider> {

@@ -1,22 +1,24 @@
 //! Wi-Fi: the goggles as an access point, or as a client of another network.
 //!
-//! What the pilot changes is only used after "Apply Settings". Until then this
-//! text glows red. Leaving the page drops the changes.
+//! What the pilot changes is only used after "Apply Settings". Leaving the page drops
+//! the changes.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{c_char, CStr, CString};
 use std::net::{Ipv4Addr, UdpSocket};
 use std::os::fd::AsRawFd;
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Mutex;
 
 use super::app::{self, save_setting, set_setting, setting};
-use super::menu::{Page, StartUp};
+use super::keyboard;
+use super::look::{self, px};
+use super::menu::{self, Page, RightButton, StartUp};
+use super::question::Question;
 use super::widgets::{self, Choice, Rows, Slider};
-use super::{keyboard, look};
 use crate::ffi::{self, g_setting};
 use crate::language::tr;
-use crate::lvgl::{Grid, Object, Timer, LAST};
+use crate::lvgl::{Object, Text, Timer};
 use crate::settings;
 use crate::shared::Shared;
 use crate::util::random_bytes;
@@ -26,20 +28,15 @@ pub static PAGE: Page = Page {
     leave,
     turn,
     click,
-    right_button,
+    hint,
+    right_button: RightButton::Own(right_button),
     start_up: Some(StartUp { order: 100, run: start }),
     ..Page::new("WiFi Module", &ROWS, create)
 };
 static ROWS: Rows = Rows::new(0);
 
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 106, 106, 120, 106, 106, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 26, LAST] }
-} else {
-    Grid { columns: &[160, 160, 160, 180, 160, 160, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 40, LAST] }
-};
-const NOTE_ROW: usize = 7;
-
 /// What a row is about.
+/// Each has a card with this number.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Item {
     Part,
@@ -65,9 +62,12 @@ const ADVANCED: usize = 1;
 /// The page has three parts, as it needs more rows than there is room for.
 const PARTS: [&[Item]; 3] = [
     &[Part, Enable, Mode, Ssid, Password, Apply, Back],
-    &[Part, Dhcp, Address, Netmask, Gateway, Dns, Channel, Apply],
-    &[Part, RootPassword, Ssh, Apply],
+    &[Part, Dhcp, Address, Netmask, Gateway, Dns, Channel, Apply, Back],
+    &[Part, RootPassword, Ssh, Apply, Back],
 ];
+const ITEM_COUNT: usize = Back as usize + 1;
+/// Of the part with the most.
+const MOST_ROWS: usize = 9;
 const ADDRESSES: [Item; 4] = [Address, Netmask, Gateway, Dns];
 
 static PART: Choice = Choice::new();
@@ -82,13 +82,12 @@ static IS_CHANGING_CHANNEL: AtomicBool = AtomicBool::new(false);
 /// What the keyboard is for.
 static TYPING: Shared<Item> = Shared::new(Part);
 
-/// A name, what it is, and what is wrong with it.
+/// A text, and what is wrong with it.
 #[derive(Clone, Copy)]
 struct Field {
     item: Item,
-    name: Object,
+    name: &'static str,
     value: Object,
-    /// Not for each.
     problem: Object,
 }
 
@@ -96,17 +95,50 @@ struct Field {
 struct Labels {
     /// Those of `ADDRESSES`, and then the other ones.
     fields: [Field; 7],
-    apply: [Object; PARTS.len()],
-    back: Object,
-    notes: [Object; 2],
+    /// Whether there is something to apply.
+    apply: Object,
+    note: Object,
 }
 
 static LABELS: Shared<Labels> = Shared::new(Labels {
-    fields: [Field { item: Part, name: Object::NONE, value: Object::NONE, problem: Object::NONE }; 7],
-    apply: [Object::NONE; PARTS.len()],
-    back: Object::NONE,
-    notes: [Object::NONE; 2],
+    fields: [Field { item: Part, name: "", value: Object::NONE, problem: Object::NONE }; 7],
+    apply: Object::NONE,
+    note: Object::NONE,
 });
+
+impl Field {
+    fn create(item: Item, name: &'static str) -> Self {
+        let value = ROWS.text_with_value(item as _, name, "");
+        value.set_long_mode(ffi::LV_LABEL_LONG_DOT);
+        let problem = widgets::card_text(ROWS.card(item as _), "", look::small_bold(), look::WHITE);
+        problem.align(ffi::LV_ALIGN_RIGHT_MID as _, -px(28), 0);
+        Self { item, name, value, problem }
+    }
+
+    fn show(self, text: impl Text) {
+        self.value.set_text(text);
+    }
+
+    /// The value ends before it.
+    fn show_problem(self, text: &str, color: ffi::lv_color_t) {
+        self.problem.set_text(text);
+        self.problem.set_text_color(color);
+        let width = match text {
+            "" => 0,
+            _ => crate::lvgl::text_width(text, look::small_bold()) + px(28),
+        };
+        // One line, so that it stays level with the name.
+        self.value.set_size(look::WIDTH - px(620) - width, i32::from(look::row_bold().line_height));
+    }
+}
+
+fn hint() -> &'static str {
+    if keyboard::is_open() {
+        "Press: type. Right button: done. Hold it: erase"
+    } else {
+        "Hold dial: back. Right button: close keyboard"
+    }
+}
 
 fn field(item: Item) -> Field {
     let fields = LABELS.get().fields;
@@ -206,51 +238,29 @@ fn typed(slot: Slot) -> Option<CString> {
 // --------------------------------------------------------------- how it looks
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("WiFi Module"));
-    let content = widgets::content(section, &GRID, &ROWS);
+    let (page, content) = widgets::page(menu, tr("WiFi Module"));
     let on_off = [tr("On"), tr("Off")];
-    let field = |item, name, row, has_problem| Field {
-        item,
-        name: widgets::label(content, name, 1, row, 1),
-        value: widgets::label(content, "", 2, row, 2),
-        problem: if has_problem { widgets::label(content, "", 4, row, 2) } else { Object::NONE },
-    };
-    let password = |name, item, row| {
-        let field = field(item, name, row, true);
-        field.value.allow_colors(false); // It may contain #.
-        field
-    };
-    let apply = |row| widgets::label(content, tr("Apply Settings"), 1, row, 3);
+    ROWS.create_some(content, ITEM_COUNT, MOST_ROWS, 0);
 
-    PART.create(content, tr("Page"), &[tr("Basic"), tr("Advanced"), tr("System")], 0);
+    PART.create(&ROWS, tr("Page"), &[tr("Basic"), tr("Advanced"), tr("System")], Part as _);
+    ENABLE.create(&ROWS, tr("Enable"), &on_off, Enable as _);
+    MODE.create(&ROWS, tr("Mode"), &[tr("Host"), tr("Client")], Mode as _);
+    let ssid = Field::create(Ssid, "SSID");
+    let password = Field::create(Password, tr("Password"));
+    DHCP.create(&ROWS, "DHCP", &on_off, Dhcp as _);
+    let address = Field::create(Address, tr("Address"));
+    let netmask = Field::create(Netmask, tr("Netmask"));
+    let gateway = Field::create(Gateway, tr("Gateway"));
+    let dns = Field::create(Dns, "DNS");
+    CHANNEL.create(&ROWS, tr("RF Channel"), ffi::WIFI_RF_CHANNELS as i32 - 1, 0, Channel as _);
+    let root_password = Field::create(RootPassword, tr("Root PW"));
+    SSH.create(&ROWS, "SSH", &on_off, Ssh as _);
+    let apply = ROWS.text_with_value(Apply as _, tr("Apply Settings"), "");
+    ROWS.back(Back as _);
+    let note = widgets::note(content, "");
 
-    ENABLE.create(content, tr("Enable"), &on_off, 1);
-    MODE.create(content, tr("Mode"), &[tr("Host"), tr("Client")], 2);
-    let ssid = field(Ssid, "SSID", 3, false);
-    let wifi_password = password(tr("Password"), Password, 4);
-    let basic_apply = apply(5);
-    let back = widgets::label(content, &format!("< {}", tr("Back")), 1, 6, 3);
-    let basic_note = widgets::note(content, "", NOTE_ROW);
-
-    DHCP.create(content, "DHCP", &on_off, 1);
-    let address = field(Address, tr("Address"), 2, true);
-    let netmask = field(Netmask, tr("Netmask"), 3, true);
-    let gateway = field(Gateway, tr("Gateway"), 4, true);
-    let dns = field(Dns, "DNS", 5, true);
-    CHANNEL.create(content, tr("RF Channel"), ffi::WIFI_RF_CHANNELS as i32 - 1, 0, 6);
-    let advanced_apply = apply(7);
-
-    let root_password = password(tr("Root PW"), RootPassword, 1);
-    SSH.create(content, "SSH", &on_off, 2);
-    let system_apply = apply(3);
-    let system_note = widgets::note(content, &password_rules(), NOTE_ROW);
-
-    LABELS.set(Labels {
-        fields: [address, netmask, gateway, dns, ssid, wifi_password, root_password],
-        apply: [basic_apply, advanced_apply, system_apply],
-        back,
-        notes: [basic_note, system_note],
-    });
+    let fields = [address, netmask, gateway, dns, ssid, password, root_password];
+    LABELS.set(Labels { fields, apply, note });
     show_settings();
     show_part(BASIC);
     page
@@ -258,58 +268,35 @@ fn create(menu: Object) -> Object {
 
 fn show_part(part: usize) {
     PART.select(part as _);
-    let items = PARTS[part];
-    ROWS.set_count(items.len());
-    for row in 0..ffi::MAX_PANELS as usize {
-        ROWS.allow(row, true);
-    }
-    for (item, choice) in [(Enable, &ENABLE), (Mode, &MODE), (Dhcp, &DHCP), (Ssh, &SSH)] {
-        choice.show(items.contains(&item));
-    }
-    CHANNEL.show(items.contains(&Channel));
-    let labels = LABELS.get();
-    for Field { item, name, value, problem } in labels.fields {
-        for label in [name, value, problem] {
-            label.show(items.contains(&item));
-        }
-    }
-    for (i, apply) in labels.apply.into_iter().enumerate() {
-        apply.show(i == part);
-    }
-    labels.back.show(part == BASIC);
-    let [basic, system] = labels.notes;
-    basic.show(part == BASIC);
-    system.show(items.contains(&RootPassword));
+    ROWS.arrange(&PARTS[part].iter().map(|&item| item as usize).collect::<Vec<_>>());
+    let note = LABELS.get().note;
     match part {
-        BASIC => basic.set_text(&live_stream_help()),
-        ADVANCED => allow_addresses(),
-        _ => {}
+        BASIC => note.set_text(&live_stream_help()),
+        ADVANCED => note.set_text(""),
+        _ => note.set_text(&password_rules()),
     }
+    allow_addresses();
 }
 
 /// Only what the mode needs.
 fn allow_addresses() {
     let is_fixed = !is_client() || !is_on(&DHCP);
-    let allow = |item, allowed| {
-        if let Some(row) = PARTS[ADVANCED].iter().position(|other| *other == item) {
-            ROWS.allow(row, allowed);
+    for (item, allowed) in [
+        (Dhcp, is_client()),
+        (Netmask, is_fixed),
+        (Gateway, is_fixed),
+        (Dns, is_client() && is_fixed),
+        (Channel, !is_client()),
+    ] {
+        if let Some(row) = PARTS[part()].iter().position(|other| *other == item) {
+            ROWS.enable(row, allowed);
         }
-    };
-    DHCP.enable(is_client());
-    allow(Dhcp, is_client());
-    for (item, allowed) in [(Netmask, is_fixed), (Gateway, is_fixed), (Dns, is_client() && is_fixed)] {
-        let Field { name, value, .. } = field(item);
-        name.enable(allowed);
-        value.enable(allowed);
-        allow(item, allowed);
     }
-    CHANNEL.enable(!is_client());
-    allow(Channel, !is_client());
 }
 
 fn password_rules() -> String {
     let [title, least, most] = [tr("Password Requirements"), tr("Minimum 8 characters"), tr("maximum 64 characters")];
-    format!("{title}:\n    {least},{most}.\n")
+    format!("{title}: {least}, {most}.")
 }
 
 fn live_stream_help() -> String {
@@ -319,7 +306,7 @@ fn live_stream_help() -> String {
         None => text((Address, 0)).to_string_lossy().into_owned(),
     };
     format!(
-        "{}{}:\n    1. {}.\n    2. {}:\n        rtsp://{address}:8554/hdzero\n",
+        "{}\n{}: {}. {}:\nrtsp://{address}:8554/hdzero",
         password_rules(),
         tr("Live stream"),
         tr("Connect to the WiFi network identified above"),
@@ -340,25 +327,19 @@ fn own_address() -> Option<Ipv4Addr> {
     (answer == 0).then_some(Ipv4Addr::new(a, b, c, d))
 }
 
-/// A color that the labels understand.
-fn colored(color: &str, text: &str) -> String {
-    format!("#{color} {text}#")
-}
-
 /// Other devices need the password of the goggles, so show it. That of somebody
 /// else's network stays hidden.
 fn show_password() {
     let password = text(slot(Password));
-    let Field { value, problem, .. } = field(Password);
+    let field = field(Password);
     if is_client() {
-        value.set_text(&"*".repeat(password.as_bytes().len()));
+        field.show(&"*".repeat(password.as_bytes().len()));
     } else {
-        value.set_text(&password);
+        field.show(&password);
     }
     let shared = CStr::from_bytes_with_nul(ffi::WIFI_SHARED_PASSWD).unwrap_or_default();
     let is_shared = !is_client() && password.as_c_str() == shared;
-    let warning = if is_shared { colored("FFFF00", "Not unique, please change") } else { String::new() };
-    problem.set_text(&warning);
+    field.show_problem(if is_shared { tr("Not unique, please change") } else { "" }, look::WHITE);
 }
 
 /// Drop what was typed and selected.
@@ -371,9 +352,9 @@ fn show_settings() {
     let channel = i32::from(setting!(wifi.rf_channel));
     CHANNEL.set(channel - 1);
     CHANNEL.set_text(&channel.to_string());
-    for Field { item, value, problem, .. } in LABELS.get().fields {
-        value.set_text(&text(slot(item)));
-        problem.set_text("");
+    for field in LABELS.get().fields {
+        field.show(&text(slot(field.item)));
+        field.show_problem("", look::WHITE);
     }
     show_password();
 }
@@ -384,21 +365,13 @@ fn show_settings() {
 #[derive(Clone, Copy, PartialEq)]
 enum Stage {
     Waiting,
-    /// The next click confirms it, and the dial cancels it.
-    Asking,
     /// The text needs a moment to be drawn.
     Confirmed,
 }
 static STAGE: Shared<Stage> = Shared::new(Stage::Waiting);
 
-fn set_apply_text(text: &str) {
-    for label in LABELS.get().apply {
-        label.set_text(text);
-    }
-}
-
 fn reset_apply() {
-    set_apply_text(tr("Apply Settings"));
+    LABELS.get().apply.set_text("");
     STAGE.set(Stage::Waiting);
 }
 
@@ -415,44 +388,29 @@ fn set_changed(item: Item, is_changed: bool) {
     }
 }
 
-/// Glow if there is something to apply.
+/// Tell if there is something to apply.
 fn show_changes() {
-    static IS_GLOWING: AtomicBool = AtomicBool::new(false);
     if !has_changes() {
         reset_apply();
-    } else if !IS_GLOWING.swap(true, Relaxed) {
-        Timer::new(50, glow);
+    } else if STAGE.get() == Stage::Waiting {
+        LABELS.get().apply.set_text(tr("Not in use yet"));
     }
 }
 
-/// From dark to bright red and back.
-fn glow() {
-    static RED: AtomicU8 = AtomicU8::new(150);
-    static IS_RISING: AtomicBool = AtomicBool::new(true);
-    if !has_changes() || STAGE.get() != Stage::Waiting {
-        return;
-    }
-    let mut red = RED.load(Relaxed);
-    set_apply_text(&colored(&format!("{red:02x}0000"), tr("Apply Settings")));
-    if red >= 250 {
-        IS_RISING.store(false, Relaxed);
-        red = 250;
-    } else if red <= 150 {
-        IS_RISING.store(true, Relaxed);
-        red = 150;
-    }
-    RED.store(if IS_RISING.load(Relaxed) { red + 20 } else { red - 20 }, Relaxed);
-}
-
-fn click_apply() {
-    let (color, text, next) = if STAGE.get() == Stage::Asking {
-        Timer::once(1000, apply);
-        ("FF0000", "Updating WiFi", Stage::Confirmed)
-    } else {
-        ("FFFF00", "Click to confirm or Scroll to cancel", Stage::Asking)
-    };
-    LABELS.get().apply[part()].set_text(&colored(color, &format!("{}...", tr(text))));
-    STAGE.set(next);
+fn ask() {
+    menu::ask(
+        &PAGE,
+        Question {
+            title: format!("{}?", tr("Apply Settings")),
+            facts: Vec::new(),
+            text: format!("{}.", tr("WiFi stops for a moment and starts again")),
+            yes: Some((tr("Apply").to_owned(), || {
+                STAGE.set(Stage::Confirmed);
+                LABELS.get().apply.set_text(&format!("{}...", tr("Updating WiFi")));
+                Timer::once(1000, apply);
+            })),
+        },
+    );
 }
 
 fn apply() {
@@ -469,6 +427,7 @@ fn enter() {
 
 fn leave() {
     IS_CHANGING_CHANNEL.store(false, Relaxed);
+    CHANNEL.set_active(false);
     // If the pilot has just confirmed the changes, they are still needed.
     if STAGE.get() != Stage::Confirmed {
         show_settings();
@@ -482,10 +441,6 @@ fn leave() {
 fn turn(key: u8) {
     if STAGE.get() == Stage::Confirmed {
         return;
-    }
-    STAGE.set(Stage::Waiting);
-    if !has_changes() {
-        reset_apply();
     }
     if keyboard::is_open() {
         keyboard::turn(key);
@@ -510,7 +465,7 @@ fn click(row: usize) {
         }
         Mode => {
             MODE.select_next();
-            field(Ssid).value.set_text(&text(slot(Ssid)));
+            field(Ssid).show(&text(slot(Ssid)));
             show_password();
             set_changed(item, mode() != setting!(wifi.mode) as usize);
         }
@@ -524,11 +479,14 @@ fn click(row: usize) {
             set_changed(item, is_on(&SSH) != setting!(wifi.ssh));
         }
         Channel => {
-            if IS_CHANGING_CHANNEL.fetch_xor(true, Relaxed) {
+            let was_changing = IS_CHANGING_CHANNEL.fetch_xor(true, Relaxed);
+            CHANNEL.set_active(!was_changing);
+            if was_changing {
                 set_changed(item, CHANNEL.value() + 1 != i32::from(setting!(wifi.rf_channel)));
             }
         }
-        Apply => click_apply(),
+        Apply if has_changes() => ask(),
+        Apply => {} // Nothing to apply.
         Back => app::leave_page(),
         Ssid | Password | Address | Netmask | Gateway | Dns | RootPassword => {
             if keyboard::is_open() {
@@ -536,7 +494,8 @@ fn click(row: usize) {
             } else {
                 TYPING.set(item);
                 keyboard::set_text(&text(slot(item)));
-                keyboard::open();
+                keyboard::open(field(item).name);
+                ROWS.mark(None); // The dial is on the keyboard.
             }
         }
     }
@@ -562,6 +521,7 @@ fn right_button(is_short: bool) {
     ROWS.set_count(PARTS[part()].len());
     show_changes();
     keyboard::close();
+    ROWS.mark_current();
 }
 
 fn change_text(item: Item, text: CString) {
@@ -570,22 +530,22 @@ fn change_text(item: Item, text: CString) {
     let is_too_short = text.as_bytes().len() < ffi::WIFI_PASSWD_MIN as usize;
     let is_address = text.to_str().is_ok_and(|text| text.parse::<Ipv4Addr>().is_ok());
     TYPED.lock().unwrap().insert(slot, text.clone());
-    let Field { value, problem, .. } = field(item);
+    let field = field(item);
     if item == Password {
         show_password();
     } else {
-        value.set_text(&text);
+        field.show(&text);
     }
     if matches!(item, Password | RootPassword) {
         if is_too_short {
-            problem.set_text(&colored("FF0000", tr("Invalid Too Short")));
+            field.show_problem(tr("Invalid Too Short"), look::BAD);
             return;
         }
         if item == RootPassword {
-            problem.set_text("");
+            field.show_problem("", look::WHITE);
         }
     } else if ADDRESSES.contains(&item) {
-        problem.set_text(&if is_address { String::new() } else { colored("FF0000", tr("Invalid Format")) });
+        field.show_problem(if is_address { "" } else { tr("Invalid Format") }, look::BAD);
     }
     set_changed(item, is_changed);
 }
@@ -837,5 +797,5 @@ pub fn state() -> String {
     } else {
         tr("Searching").into()
     };
-    format!("WiFi: {state}")
+    format!("WiFi {state}")
 }

@@ -4,29 +4,22 @@
 use std::ffi::CStr;
 
 use super::app::{self, save_setting, set_setting, setting};
-use super::look;
-use crate::ffi::{self, lv_color_t, setting_image_source_t, setting_image_video_t};
+use super::look::{self, px};
+use super::widgets::{Rows, Slider};
+use crate::ffi::{self, setting_image_source_t, setting_image_video_t};
 use crate::language::tr;
 use crate::log::{error, info};
-use crate::lvgl::{rgb, Object};
+use crate::lvgl::Object;
 use crate::settings;
 use crate::shared::Shared;
 
-const WIDTH: usize = 430;
-const HEIGHT: usize = 190;
-const X: i16 = 30;
-const Y: i16 = 5;
-const ROW_HEIGHT: i16 = 25;
-/// Where the line of a slider starts and ends, how wide its knob is, and where
-/// the number starts.
-const LINE: (i16, i16) = (170, 350);
-const KNOB: i16 = 5;
-const NUMBER_X: i16 = X + 340;
+const WIDTH: i32 = px(860);
+const ROW_COUNT: usize = ITEMS.len();
+const EDGE: i32 = px(12);
 
-const BACKGROUND: lv_color_t = rgb(0x26, 0x26, 0x26);
-const OTHER: lv_color_t = rgb(0x80, 0x80, 0x80);
-const SELECTED: lv_color_t = rgb(254, 254, 254);
-const CHANGING: lv_color_t = rgb(0, 255, 0);
+static ROWS: Rows = Rows::new(ROW_COUNT as _);
+/// Those of the items that have one.
+static SLIDERS: [Slider; ROW_COUNT] = [const { Slider::new() }; ROW_COUNT];
 
 /// It is visible.
 #[no_mangle]
@@ -62,7 +55,9 @@ impl Item {
 
 #[derive(Clone, Copy)]
 struct Overlay {
-    canvas: Object,
+    panel: Object,
+    /// The name of the source.
+    label: Object,
     selected: usize,
     /// The dial changes the selected one.
     is_changing: bool,
@@ -79,7 +74,8 @@ struct Overlay {
 }
 
 static OVERLAY: Shared<Overlay> = Shared::new(Overlay {
-    canvas: Object::NONE,
+    panel: Object::NONE,
+    label: Object::NONE,
     selected: 0,
     is_changing: false,
     values: [0; ITEMS.len()],
@@ -88,7 +84,6 @@ static OVERLAY: Shared<Overlay> = Shared::new(Overlay {
     is_av_in: false,
     is_loading: false,
 });
-static PIXELS: Shared<[lv_color_t; WIDTH * HEIGHT]> = Shared::new([lv_color_t { full: 0 }; WIDTH * HEIGHT]);
 
 fn video_settings(source: setting_image_source_t) -> setting_image_video_t {
     // SAFETY: a pointer into the settings.
@@ -97,11 +92,32 @@ fn video_settings(source: setting_image_source_t) -> setting_image_video_t {
 
 #[no_mangle]
 extern "C" fn ims_init() {
-    let canvas = Object::screen().canvas(&PIXELS, WIDTH, HEIGHT);
-    canvas.never_scroll();
-    canvas.align(ffi::LV_ALIGN_BOTTOM_MID as _, 0, 0);
-    canvas.show(false);
-    OVERLAY.update(|overlay| overlay.canvas = canvas);
+    let panel = Object::screen().area();
+    panel.set_background(look::BLACK);
+    panel.set_background_opacity(255);
+    ROWS.create_small(panel, ROW_COUNT, EDGE, WIDTH);
+    let label = ROWS.text_with_value(Source as _, tr("Source"), "");
+    for item in ITEMS {
+        let name = match item {
+            Panel => tr("Panel").to_owned(),
+            Brightness => tr("Brightness").to_owned(),
+            Saturation => tr("Saturation").to_owned(),
+            Contrast => tr("Contrast").to_owned(),
+            AutoOff => format!("Panel {}", tr("Auto Off")),
+            Source | Back | Reset => continue,
+        };
+        SLIDERS[item as usize].create(&ROWS, &name, item.most().unwrap_or(0).into(), 0, item as _);
+    }
+    ROWS.back(Back as _);
+    ROWS.text(Reset as _, tr("Reset All"));
+    ROWS.lay_out();
+    panel.set_size(WIDTH, ROWS.end() + EDGE);
+    panel.align(ffi::LV_ALIGN_BOTTOM_MID as _, 0, -px(24));
+    panel.show(false);
+    OVERLAY.update(|overlay| {
+        overlay.panel = panel;
+        overlay.label = label;
+    });
     g_bShowIMS.set(false);
     set_source(ffi::SETTING_IMAGE_SOURCE_HDZERO);
 }
@@ -199,60 +215,32 @@ extern "C" fn ims_save() {
 /// The main loop calls it all the time.
 #[no_mangle]
 extern "C" fn ims_update() {
-    let overlay = OVERLAY.get();
-    overlay.canvas.show(g_bShowIMS.get());
-    if g_bShowIMS.get() {
-        overlay.canvas.fill_canvas(BACKGROUND);
-        for item in ITEMS {
-            overlay.draw(item);
+    let Overlay { panel, label, selected, is_changing, values, source, is_loading, .. } = OVERLAY.get();
+    if panel.is_shown() != g_bShowIMS.get() {
+        panel.show(g_bShowIMS.get());
+    }
+    if !g_bShowIMS.get() {
+        return;
+    }
+    let name = tr(if source == ffi::SETTING_IMAGE_SOURCE_ANALOG { "Analog" } else { "HDZero" });
+    label.say(&match (is_loading, is_changing && selected == Source as usize) {
+        (true, _) => format!("{name}, {}...", tr("Loading")),
+        (_, true) => format!("<  {name}  >"),
+        _ => name.to_owned(),
+    });
+    for item in ITEMS.into_iter().filter(|item| item.most().is_some()) {
+        let (slider, value) = (&SLIDERS[item as usize], values[item as usize]);
+        slider.set_active(is_changing && selected == item as usize);
+        slider.set(value.into());
+        match (item, value) {
+            (AutoOff, 4) => slider.set_text(tr("Never")),
+            (AutoOff, _) => slider.set_text(&format!("{} {}", value * 2 + 1, tr("min"))),
+            _ => {}
         }
     }
-}
-
-impl Overlay {
-    fn draw(&self, item: Item) {
-        let is_selected = item as usize == self.selected;
-        let color = match (is_selected, self.is_changing) {
-            (false, _) => OTHER,
-            (true, false) => SELECTED,
-            (true, true) => CHANGING,
-        };
-        // Reset is next to Back.
-        let (x, row) = if item == Reset { (X + 200, Back as i16) } else { (X, item as i16) };
-        let y = Y + row * ROW_HEIGHT;
-        let text = |x, text: &str, color| self.canvas.draw_text((x, y), text, look::note_font(), color);
-        let title = match item {
-            Source if self.source == ffi::SETTING_IMAGE_SOURCE_ANALOG => format!("{}: {}", tr("Source"), tr("Analog")),
-            Source => format!("{}: {}", tr("Source"), tr("HDZero")),
-            Panel => format!("{}:", tr("Panel")),
-            Brightness => format!("{}:", tr("Brightness")),
-            Saturation => format!("{}:", tr("Saturation")),
-            Contrast => format!("{}:", tr("Contrast")),
-            AutoOff => format!("Panel {}:", tr("Auto Off")),
-            Back => format!("< {}", tr("Back")),
-            Reset => tr("Reset All").to_string(),
-        };
-        let Some(most) = item.most() else {
-            text(x, &title, color);
-            if item == Source && self.is_loading {
-                text(x + 190, "Loading...", CHANGING);
-            }
-            return;
-        };
-
-        let text_color = if is_selected { SELECTED } else { OTHER };
-        text(x, &title, text_color);
-        let value = self.values[item as usize];
-        let number = match (item, value) {
-            (AutoOff, 4) => tr("Never").to_string(),
-            (AutoOff, _) => format!("{} {}", value * 2 + 1, tr("min")),
-            _ => value.to_string(),
-        };
-        text(NUMBER_X, &number, text_color);
-        let line = |from, to, width| self.canvas.draw_line((from, to), y + 6, width, color);
-        line(LINE.0, LINE.1, 3);
-        let knob = LINE.0 + value * (LINE.1 - LINE.0 - KNOB) / most;
-        line(knob, knob + KNOB, 12);
+    if !ROWS.is_marked() || ROWS.current() != selected {
+        ROWS.set_current(selected);
+        ROWS.mark_current();
     }
 }
 

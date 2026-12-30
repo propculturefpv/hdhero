@@ -213,8 +213,12 @@ extern "C" fn rbtn_click(click: ffi::right_button_t) {
     // SAFETY: the mutex is held.
     unsafe {
         match (state(), click) {
-            (ffi::APP_STATE_SUBMENU | ffi::APP_STATE_WIFI, ffi::RIGHT_CLICK) => ffi::submenu_right_button(true),
+            (ffi::APP_STATE_SUBMENU | ffi::APP_STATE_SUBMENU_ITEM_FOCUSED | ffi::APP_STATE_WIFI, ffi::RIGHT_CLICK) => {
+                ffi::submenu_right_button(true)
+            }
             (ffi::APP_STATE_SUBMENU | ffi::APP_STATE_WIFI, ffi::RIGHT_LONG_PRESS) => ffi::submenu_right_button(false),
+            // A page of the menu as well, only that it lies over the video.
+            (ffi::APP_STATE_IMS, ffi::RIGHT_CLICK) => ffi::app_switch_to_menu(),
             (ffi::APP_STATE_PLAYBACK, ffi::RIGHT_CLICK) => ffi::pb_key(ffi::RIGHT_KEY_CLICK as u8),
             (ffi::APP_STATE_PLAYBACK, ffi::RIGHT_LONG_PRESS) => ffi::pb_key(ffi::RIGHT_KEY_PRESS as u8),
             (ffi::APP_STATE_VIDEO, ffi::RIGHT_CLICK) => run(&rbtn_click_callback),

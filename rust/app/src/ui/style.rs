@@ -56,13 +56,12 @@ impl Style {
 
     setters! {
         opacity(u32) => lv_style_set_bg_opa;
-        radius(i32) => lv_style_set_radius;
         border(i32) => lv_style_set_border_width;
-        padding_top(i32) => lv_style_set_pad_top;
-        padding_left(i32) => lv_style_set_pad_left;
+        radius(i32) => lv_style_set_radius;
+        sides(u32) => lv_style_set_border_side;
         padding_y(i32) => lv_style_set_pad_top lv_style_set_pad_bottom;
         padding_x(i32) => lv_style_set_pad_left lv_style_set_pad_right;
-        align(u32) => lv_style_set_align;
+        padding_bottom(i32) => lv_style_set_pad_bottom;
         align_text(u32) => lv_style_set_text_align;
     }
 
@@ -71,87 +70,111 @@ impl Style {
         text => lv_style_set_text_color;
         border_color => lv_style_set_border_color;
     }
+
+    /// Also when only the state of a label changes: LVGL measures the text again if a
+    /// style has a padding, but not if it only has another font. The text would keep
+    /// its old width, and lose its last word.
+    fn font(&self, font: look::Font) -> &Self {
+        // SAFETY: as above.
+        unsafe { ffi::lv_style_set_text_font(self.as_ptr(), font) };
+        self.padding_x(0)
+    }
 }
 
 macro_rules! styles {
-    ($($(#[$about:meta])* $name:ident = $c_name:literal;)*) => {$(
+    ($($(#[$about:meta])* $name:ident;)*) => {$(
         $(#[$about])*
-        #[export_name = $c_name]
         pub static $name: Style = Style::new();
     )*};
 }
 
+/// Of the OSD over the video, which is not a part of the menu.
+#[export_name = "style_osd"]
+pub static OSD: Style = Style::new();
+
 styles! {
-    /// The list of pages.
-    PAGE_LIST = "style_rootmenu";
-    PAGE = "style_subpage";
-    /// The part of a page with the title and everything under it.
-    SECTION = "style_submenu";
-    /// The rows of a page.
-    CONTENT = "style_context";
-    STATUS_BAR = "style_statusbar";
-    SLIDER = "style_silder_main";
-    /// While a value is being changed.
-    SLIDER_ACTIVE = "style_silder_select";
-    SLIDER_FILLING = "style_silder_indicator";
-    SLIDER_KNOB = "style_silder_knob";
-    SLIDER_PRESSED = "style_silder_pressed_color";
-    SCAN = "style_scan";
-    /// The row that the dial is on.
-    SELECTED = "style_select";
-    OSD = "style_osd";
-    DROPDOWN = "style_dropdown";
-    /// The clip that is selected, and the others.
-    FRAME = "style_pb";
-    NO_FRAME = "style_pb_dark";
+    /// A row, a tile or a button: usually, with the dial on it, and switched off.
+    CARD;
+    CARD_DIAL;
+    CARD_OFF;
+    /// A text on it. It has its own color, except in these cases.
+    TEXT_DIAL;
+    TEXT_OFF;
+    /// The selected page in the list.
+    NAME_DIAL;
+    /// The chosen one of several options, in the three fonts that they can have.
+    CHOSEN;
+    CHOSEN_SMALL;
+    CHOSEN_LIST;
+    CHOSEN_DIAL;
+    CHOSEN_OFF;
+    /// A line that is filled from the left.
+    LINE;
+    LINE_DIAL;
+    LINE_OFF;
+    FILLING;
+    FILLING_DIAL;
+    FILLING_OFF;
+    KNOB;
+    KNOB_DIAL;
+    KNOB_OFF;
 }
 
-/// Of the whole keyboard, a key, the text above it, and the cursor in it.
-#[export_name = "style_keyboard"]
-pub static KEYBOARD: [Style; ffi::KB_STYLE_COUNT as usize] = [const { Style::new() }; ffi::KB_STYLE_COUNT as usize];
+/// Of the whole keyboard, a key, the key that the dial is on, the text above it,
+/// and the cursor in that.
+pub static KEYBOARD: [Style; 5] = [const { Style::new() }; 5];
 
 /// Call it before the first object is made.
 #[no_mangle]
 extern "C" fn style_init() -> i32 {
     const OPAQUE: u32 = 255;
-
     let start = Style::start;
-    start(&PAGE_LIST).background(look::DARK_PANEL).text(look::TEXT).padding_x(0).padding_y(0).radius(0);
-    PAGE_LIST.border(0).border_color(look::ACCENT);
-    // SAFETY: only looks up a color.
-    let (green, dark_cyan) =
-        unsafe { (ffi::lv_palette_main(ffi::LV_PALETTE_GREEN), ffi::lv_palette_darken(ffi::LV_PALETTE_CYAN, 2)) };
-    start(&PAGE).border_color(green).padding_x(0).padding_y(0).radius(0);
-    let (left, top) = look::PAGE_PADDING;
-    start(&SECTION).background(look::PANEL).border(0).text(look::TEXT).padding_y(0).padding_x(0).radius(0);
-    SECTION.padding_top(top).padding_left(left).align(ffi::LV_ALIGN_TOP_LEFT as _);
-    start(&CONTENT).border(0).background(look::PANEL).text(rgb(0xff, 0xff, 0xff)).padding_y(0).padding_x(0).radius(0);
-    start(&STATUS_BAR).background(look::DARK_PANEL);
+    let fill = |style: &'static Style, color| start(style).opacity(OPAQUE).background(color);
 
-    for (style, color) in [
-        (&SLIDER, look::TEXT),
-        (&SLIDER_ACTIVE, rgb(0, 0xff, 0)),
-        (&SLIDER_FILLING, look::TEXT),
-        (&SLIDER_KNOB, look::TEXT),
-    ] {
-        start(style).opacity(OPAQUE).background(color).radius(0);
-    }
-    // The line is thin, and the knob is this much larger.
-    SLIDER_KNOB.padding_y(20).padding_x(2);
-    start(&SLIDER_PRESSED).background(dark_cyan);
-
-    start(&SCAN).background(rgb(0xff, 0, 0)).border(0);
-    start(&SELECTED).background(look::SELECTED_ROW).opacity(OPAQUE).border(0).radius(0);
     start(&OSD).background(rgb(0x7f, 0x7f, 0x7f)).border(0).radius(0);
-    start(&DROPDOWN).background(look::DROPDOWN).text(look::DROPDOWN_TEXT).border(2).border_color(look::ACCENT);
-    start(&FRAME).border(3).border_color(look::ACCENT).radius(0);
-    start(&NO_FRAME).border(3).border_color(look::PANEL).radius(0);
 
-    let [all, key, text, cursor] = &KEYBOARD;
-    start(all).background(look::KEYBOARD).text(look::KEYBOARD_TEXT).border(0).border_color(look::ACCENT);
-    start(key).background(look::BUTTON).text(look::TEXT).border(2).border_color(look::ACCENT);
-    start(text).background(look::BUTTON).text(look::TEXT).border(0).border_color(look::ACCENT);
-    text.align_text(ffi::LV_TEXT_ALIGN_CENTER as _).opacity(OPAQUE).radius(0);
-    start(cursor).border_color(look::TEXT);
+    fill(&CARD, look::CARD);
+    fill(&CARD_DIAL, look::DIAL);
+    fill(&CARD_OFF, look::OFF_CARD);
+    start(&TEXT_DIAL).text(look::BLACK);
+    start(&TEXT_OFF).text(look::OFF);
+    start(&NAME_DIAL).text(look::BLACK).font(look::list_bold());
+
+    for (style, font) in
+        [(&CHOSEN, look::row_bold()), (&CHOSEN_SMALL, look::small_bold()), (&CHOSEN_LIST, look::list_bold())]
+    {
+        start(style).font(font).text(look::WHITE).border(look::px(5)).border_color(look::WHITE);
+        // LVGL keeps room for the line on all four sides.
+        style
+            .sides(ffi::LV_BORDER_SIDE_BOTTOM)
+            .padding_x(-look::px(5))
+            .padding_y(-look::px(5))
+            .padding_bottom(look::px(3));
+    }
+    start(&CHOSEN_DIAL).text(look::BLACK).border_color(look::BLACK);
+    start(&CHOSEN_OFF).text(look::OFF).border_color(look::OFF);
+
+    fill(&LINE, look::TRACK);
+    // Black that lets some of the amber through.
+    start(&LINE_DIAL).opacity(ffi::LV_OPA_30).background(look::BLACK);
+    fill(&LINE_OFF, look::CARD);
+    fill(&FILLING, look::WHITE);
+    fill(&FILLING_DIAL, look::BLACK);
+    fill(&FILLING_OFF, look::TRACK);
+    // The line is thin, and the knob is this much larger.
+    let knob = |style, color| {
+        fill(style, color).padding_y(look::px(14)).padding_x(look::px(2));
+    };
+    knob(&KNOB, look::WHITE);
+    knob(&KNOB_DIAL, look::BLACK);
+    knob(&KNOB_OFF, look::OFF);
+
+    let [all, key, dial, text, cursor] = &KEYBOARD;
+    start(all).padding_x(0).padding_y(0);
+    fill(key, look::CARD).text(look::LIGHT).font(look::row());
+    fill(dial, look::DIAL).text(look::BLACK).font(look::row_bold());
+    fill(text, look::CARD).text(look::WHITE).font(look::list()).padding_x(look::px(28)).padding_y(look::px(14));
+    text.align_text(ffi::LV_TEXT_ALIGN_LEFT as _);
+    start(cursor).border(look::px(3)).border_color(look::WHITE).sides(ffi::LV_BORDER_SIDE_LEFT);
     0
 }

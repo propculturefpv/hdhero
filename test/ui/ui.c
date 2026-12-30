@@ -59,6 +59,7 @@
 #include "ui/page_imagesettings.h"
 #include "ui/page_playback.h"
 #include "core/thread.h"
+#include "lang/language.h"
 #include "ui/page_fans.h"
 #include "ui/page_scannow.h"
 #include "ui/page_source.h"
@@ -584,7 +585,10 @@ static void show(FILE *f, lv_obj_t *o, int depth) {
     if (class == &lv_label_class) {
         show_text_style(f, o, LV_PART_MAIN);
         fprintf(f, " long %d recolor %d", lv_label_get_long_mode(o), lv_label_get_recolor(o));
-        fprintf(f, " \"%s\"", lv_label_get_text(o));
+        // On one line, or behavior.py takes the others for something that the menu did.
+        fprintf(f, " \"");
+        for (const char *c = lv_label_get_text(o); *c; c++) *c == '\n' ? fprintf(f, "\\n") : fputc(*c, f);
+        fprintf(f, "\"");
     } else if (class == &lv_img_class || class == &lv_gif_class) {
         const void *source = lv_img_get_src(o);
         if (source && lv_img_src_get_type(source) == LV_IMG_SRC_FILE) fprintf(f, " %s", (const char *)source);
@@ -867,6 +871,163 @@ static void wait_for_menu(void) {
         if (!dvr_input_blocked()) btn_click();
 }
 
+// ---------------------------------------------- the keys of the menu before this one
+
+// Before the menu was redesigned, a second click confirmed something serious, and
+// Firmware had its rows in another order and a dialog for the file. With this, each
+// story does the same as before: a press that asked for something then gets the
+// presses that ask for it now. expected/behavior-* is what they did.
+static bool old_keys;
+static void changed(const char *what) { say("changed on purpose: %s", what); }
+
+static void press(int k) {
+    switch (k) {
+    case 0: roller_up(); break;
+    case 1: roller_down(); break;
+    case 2: btn_click(); break;
+    case 3: btn_press(); break;
+    default: rbtn_click(k == 4 ? RIGHT_CLICK : k == 5 ? RIGHT_LONG_PRESS : RIGHT_DOUBLE_CLICK);
+    }
+}
+
+static int old_state(void) {
+    // Its dropdowns did not have a state of their own.
+    return g_app_state == APP_STATE_SUBMENU_ITEM_FOCUSED && submenu_is("Clock") ? APP_STATE_SUBMENU : g_app_state;
+}
+
+// The page Firmware as it was. The names are those of its rows.
+enum { VERSION, RESET, VTX, GOGGLE, ESP, LEAVE };
+static struct {
+    bool open, asks_for_reset;
+    int row;
+    // The dialog: for which row it is, its own row, and the file.
+    int device, dialog_row, files, file[2];
+    bool chooses;
+} old;
+#ifdef HDZBOXPRO
+static int old_rows(int *rows) {
+    const int all[] = {VERSION, RESET, GOGGLE, ESP, LEAVE}, few[] = {VERSION, RESET, GOGGLE, LEAVE};
+    const int count = g_setting.has_all_features ? 5 : 4;
+    memcpy(rows, count == 5 ? all : few, count * sizeof(int));
+    return count;
+}
+static int new_row(int row) {
+    const bool all = g_setting.has_all_features;
+    return row == VERSION ? 0 : row == GOGGLE ? 1 : row == ESP ? 2 : row == RESET ? 2 + all : 3 + all;
+}
+#define FILES "HDZERO_BOXPRO"
+#else
+static int old_rows(int *rows) {
+    for (int i = 0; i < 6; i++) rows[i] = i;
+    return 6;
+}
+static int new_row(int row) { return (int[]){0, 4, 2, 1, 3, 5}[row]; }
+#ifdef HDZGOGGLE2
+#define FILES "HDZERO_GOGGLE2"
+#else
+#define FILES "HDZERO_GOGGLE"
+#endif
+#endif
+static int count_files(const char *with) {
+    int count = 0;
+    DIR *dir = opendir("/mnt/extsd");
+    for (struct dirent *e; dir && (e = readdir(dir));) count += e->d_type == DT_REG && e->d_name[0] != '.' && strstr(e->d_name, with);
+    if (dir) closedir(dir);
+    return count;
+}
+static void yes(void) {
+    if (submenu_question() == 2) press(0), press(2);
+}
+static void press_on_firmware(int k) {
+    int rows[6];
+    const int count = old_rows(rows);
+    int *file = &old.file[old.device == VTX];
+    // Its results were only texts on the page.
+    if (submenu_question() == 1) press(2);
+    if (k > 3) return;
+    if (old.open && k < 3) {
+        const int files = old.files; // It did not look again.
+        if (k < 2 && old.chooses) {
+            *file += k ? -(*file > 0) : *file < files - 1;
+        } else if (k < 2) {
+            old.dialog_row = (old.dialog_row + (k ? 2 : 1)) % 3;
+        } else if (old.dialog_row == 0) {
+            old.chooses = !old.chooses && files > 1;
+        } else if (old.dialog_row == 2 || files) {
+            old.open = false;
+            if (old.dialog_row == 1) {
+                press(2);
+                if (files > 1) {
+                    for (int i = 0; i < files; i++) press(1);
+                    for (int i = 0; i < *file; i++) press(0);
+                    press(2);
+                }
+                yes();
+            }
+        }
+        return;
+    }
+    if (k < 2) {
+        if (old.asks_for_reset) press(3);
+        old.asks_for_reset = false;
+        old.row = (old.row + (k ? count - 1 : 1)) % count;
+        while (g_app_state == APP_STATE_SUBMENU && submenu_row() != new_row(rows[old.row])) press(0);
+    } else if (k == 2 && rows[old.row] == RESET && !old.asks_for_reset) {
+        old.asks_for_reset = true;
+        press(2);
+    } else if (k == 2 && (rows[old.row] == VTX || rows[old.row] == GOGGLE)) {
+        old.device = rows[old.row];
+        file = &old.file[old.device == VTX];
+        const int files = old.files = count_files(old.device == VTX ? "HDZERO_TX" : FILES);
+        if (*file >= files) *file = 0;
+        old.open = true, old.chooses = false, old.dialog_row = 0;
+    } else if (k == 2) {
+        old.asks_for_reset = false;
+        if (submenu_question()) yes();
+        else press(2), yes();
+    } else {
+        old.open = old.asks_for_reset = false, old.row = 0;
+        if (submenu_question()) press(3);
+        press(3);
+    }
+}
+
+static void press_as_before(int k) {
+    static bool has_cleared; // Then the next press did it again, without a question.
+    static bool has_pattern; // On the display, from the row for it on Source.
+    if (submenu_is("Source")) has_pattern |= g_setting.storage.selftest && k == 2 && submenu_row() == submenu_row_count() - 2;
+    else if (g_app_state == APP_STATE_MAINMENU) has_pattern = false;
+    if (has_pattern && g_app_state == APP_STATE_VIDEO && k == 3) changed("the test pattern of Source ends when the menu opens again");
+    const bool on_page = g_app_state == APP_STATE_SUBMENU || g_app_state == APP_STATE_SUBMENU_ITEM_FOCUSED || g_app_state == APP_STATE_WIFI;
+    if (g_app_state == APP_STATE_IMS && k == 4) return; // It did nothing.
+    if (!on_page || submenu_row() < 0 && !submenu_is("Playback")) {
+        memset(&old, 0, offsetof(__typeof__(old), file));
+        return press(k);
+    }
+    if (submenu_is("Firmware")) return press_on_firmware(k);
+    const bool on_playback = submenu_is("Playback");
+    const bool has_own = on_playback || submenu_is("ELRS") || submenu_is("WiFi Module");
+    if (k == 4 && !has_own) return; // It did nothing.
+    if (!submenu_is("Storage") || k == 3 || k < 2) has_cleared = false;
+    if (has_cleared && k == 2 && !submenu_question()) return press(2), yes();
+    if (submenu_is("Storage") && k == 2 && submenu_question() == 2) has_cleared = submenu_row() == 3;
+    if (submenu_question()) {
+        if (k > 3 && !on_playback) return;
+        if (submenu_question() == 2 && k == 2) press(0);
+        if (submenu_question() == 2 && k < 2) {
+            press(3);
+            if (on_playback) return;
+        }
+        if (k == 3) press(3);
+    } else if (g_app_state == APP_STATE_SUBMENU_ITEM_FOCUSED && k == 3) {
+        if (submenu_is("Input")) changed("holding the dial cancels a change on Input, and saves nothing");
+        if (submenu_is("Input") || submenu_is("Clock")) press(3);
+    }
+    press(k);
+    // Only the first part of WiFi had "Back".
+    if (k < 2 && submenu_is("WiFi Module") && submenu_row_count() != 7 && submenu_row() && submenu_row() == submenu_row_count() - 1) press(k);
+}
+
 static bool stays; // On the page that this story is about.
 static void key(void) {
     static const char *const names[] = {"up", "down", "click", "hold", "right", "right hold", "right twice"};
@@ -877,8 +1038,9 @@ static void key(void) {
     if (again > 0) again--;
     else if (k < 2 && !next(6)) again = next(25);
     else if (k == 2 && !next(3)) again = 1 + next(2); // Yes, I am sure.
+    const int state = old_keys ? old_state() : g_app_state;
     if (g_app_state == APP_STATE_VIDEO && next(2)) k = 3, again = 0; // Video is not what this is about.
-    if (g_app_state == APP_STATE_SUBMENU && k == 3 && next(3)) k = 2; // Stay on a page for some time.
+    if (state == APP_STATE_SUBMENU && k == 3 && next(3)) k = 2; // Stay on a page for some time.
     if (stays) {
         // Go to any row and click it, once or a few times.
         static int turns, clicks;
@@ -891,14 +1053,9 @@ static void key(void) {
         if (g_app_state == APP_STATE_VIDEO) k = 3;
     }
     last = k;
-    say("-- %s, state %d at %ld ms", names[k], g_app_state, now / 1000);
-    switch (k) {
-    case 0: roller_up(); break;
-    case 1: roller_down(); break;
-    case 2: btn_click(); break;
-    case 3: btn_press(); break;
-    default: rbtn_click(k == 4 ? RIGHT_CLICK : k == 5 ? RIGHT_LONG_PRESS : RIGHT_DOUBLE_CLICK);
-    }
+    say("-- %s, state %d at %ld ms", names[k], state, now / 1000);
+    if (old_keys) press_as_before(k);
+    else press(k);
 }
 
 static void crashed(int signal) {
@@ -939,13 +1096,23 @@ static void *watch(void *data) {
     }
 }
 
+static const char *check; // What to check instead of stories: "ways" or "looks".
+static void start(int number);
+static void calm_world(bool has_all);
+static void ways(int page);
+static void looks(int language);
+static void wait_ms(int ms);
 static void story(int number) {
-    signal(SIGSEGV, crashed), signal(SIGABRT, crashed), signal(SIGBUS, crashed), signal(SIGALRM, crashed);
-    state = number * 2654435761u;
-    sem_init(&back, 0, 0);
-    vary_world(true);
-    fill_card();
+    start(number);
     vary_settings();
+    if (check) {
+        g_setting = g_setting_defaults;
+        g_setting.elrs.enable = true;
+        g_setting.language.lang = check[0] == 'l' ? (number - 1) / 2 % LANG_END : 0;
+        g_setting.storage.selftest = number % 2;
+        calm_world(number % 2);
+        language_init();
+    }
     lv_init();
     style_init();
     lvgl_init_porting();
@@ -956,7 +1123,7 @@ static void story(int number) {
     const lv_font_t *font = &lv_font_montserrat_26;
 #endif
     lv_disp_t *disp = lv_disp_get_default();
-    lv_disp_set_theme(disp, lv_theme_default_init(disp, lv_color_white(), lv_color_hex(0xffb000), false, font));
+    lv_disp_set_theme(disp, lv_theme_default_init(disp, lv_color_white(), lv_color_white(), false, font));
     lv_obj_set_style_bg_color(lv_scr_act(), lv_color_make(64, 64, 64), 0);
     main_menu_init();
     statusbar_init();
@@ -968,6 +1135,14 @@ static void story(int number) {
     pthread_create(&id, NULL, thread_version, NULL);
     pthread_create(&id, NULL, watch, NULL);
     g_init_done = 1;
+    if (check) {
+        wait_ms(1500), wait_for_menu();
+        if (check[0] == 'l') looks(g_setting.language.lang);
+        else ways(number - 1);
+        if (menu_selected() < 0) say("WRONG: no page");
+        fflush(stdout);
+        return;
+    }
     say("start");
     show_changes();
     show_files();
@@ -997,6 +1172,9 @@ static void story(int number) {
         fflush(stdout);
         vary_world(false);
         key();
+        // In each story, too.
+        if (menu_pages_open() < 0 || menu_pages_open() > 1) say("WRONG: %d pages are open", menu_pages_open());
+        if (main_menu_is_shown() && g_app_state == APP_STATE_MAINMENU && !menu_list_is_shown()) say("WRONG: the list is not shown");
     }
     say("end, %d rounds", rounds);
     fflush(stdout);
@@ -1007,6 +1185,289 @@ static bool put_text(const char *path, const char *text) {
     const bool ok = fd >= 0 && write(fd, text, strlen(text)) == (ssize_t)strlen(text);
     if (fd >= 0) close(fd);
     return ok;
+}
+
+// ------------------------------------------------- each way out of each page, twice
+
+// The same healthy goggles each time, or some without anything.
+static void calm_world(bool has_all) {
+    memset(&world, 0, sizeof(world));
+    memset(&g_source_info, 0, sizeof(g_source_info));
+    world.card = world.card_mounted = world.clock_battery = world.backpack = world.quiet = has_all;
+    world.free = has_all ? 51200 : 0;
+    world.voltage = has_all ? 81 : 0;
+    world.low = !has_all;
+    world.signals = has_all ? 25 : 0;
+    g_sdcard_enable = g_sdcard_ready = has_all;
+    g_source_info.hdmi_in_status = g_source_info.av_in_status = g_source_info.av_bay_status = has_all;
+    g_battery.type = 2;
+    g_battery.voltage = has_all ? 8100 : 0;
+}
+
+static void start(int number) {
+    signal(SIGSEGV, crashed), signal(SIGABRT, crashed), signal(SIGBUS, crashed), signal(SIGALRM, crashed);
+    state = number * 2654435761u;
+    sem_init(&back, 0, 0);
+    vary_world(true);
+    fill_card();
+}
+
+static void wait_ms(int ms) {
+    for (int i = 0; i < ms; i += 20) one_round(20);
+}
+
+// Whether there is such a page. Goggles 1 have fewer.
+static bool go_to_page(int page) {
+    for (int i = 0; i < 40 && menu_selected() != page; i++) roller_up(), one_round(20);
+    return menu_selected() == page;
+}
+
+static void by_back(void) {
+    // Not from a list of results or a chart, where the dial does something else.
+    for (int i = 0; i < 40 && submenu_row() != submenu_row_count() - 1; i++) roller_up(), one_round(20);
+    if (submenu_row_count() == 0) btn_press();
+    else btn_click();
+    // WiFi and Playback have no "Back" that the menu knows about.
+    if (g_app_state != APP_STATE_MAINMENU) btn_press();
+}
+static void by_right_button(void) {
+    rbtn_click(RIGHT_CLICK);
+    // It has another use on ELRS, WiFi and Playback.
+    if (submenu_is("ELRS") || submenu_is("WiFi Module") || submenu_is("Playback")) btn_press();
+}
+static void by_holding(void) { btn_press(); }
+// As sleep.rs does it.
+static void by_sleep(void) {
+    const app_state_t before = g_app_state;
+    g_app_state = APP_STATE_SLEEP;
+    wait_ms(200);
+    g_app_state = before;
+    if (before == APP_STATE_SUBMENU) submenu_exit();
+    else btn_press();
+}
+// The radio changes the source while the pilot is on a page, who then opens the menu.
+static const char *trouble;
+static void new_source(void) {
+    pthread_mutex_lock(&lvgl_mutex);
+    leave_menu("radio", 0);
+    pthread_mutex_unlock(&lvgl_mutex);
+    if (plays) trouble = "a clip still covers the video";
+}
+static void open_menu(void) {
+    pthread_mutex_lock(&lvgl_mutex);
+    app_switch_to_menu();
+    pthread_mutex_unlock(&lvgl_mutex);
+}
+static void by_new_source(void) {
+    new_source();
+    wait_ms(200);
+    open_menu();
+}
+static void by_new_source_and_start_bar(void) {
+    new_source();
+    progress_bar.start = 1;
+    wait_ms(500);
+    progress_bar.start = 0;
+    wait_ms(300);
+    open_menu();
+}
+static void in_a_change(void) {
+    // Whatever the first press does, nothing stays open.
+    btn_click(), wait_ms(100);
+    if (g_app_state == APP_STATE_MAINMENU) return; // Focus Chart, where a press goes back.
+    roller_up(), wait_ms(100);
+    if (g_app_state == APP_STATE_VIDEO || g_app_state == APP_STATE_IMS) open_menu();
+    for (int i = 0; i < 6 && g_app_state != APP_STATE_MAINMENU; i++) btn_press(), wait_ms(100);
+}
+static void with_a_new_source_in_a_change(void) {
+    btn_click(), wait_ms(100);
+    by_new_source();
+}
+
+static void ways(int page) {
+    static const struct { const char *name; void (*leave)(void); } all[] = {
+        {"Back", by_back}, {"the right button", by_right_button}, {"holding the dial", by_holding}, {"sleep", by_sleep},
+        {"another source", by_new_source}, {"another source with a progress bar", by_new_source_and_start_bar},
+        {"holding the dial in a change", in_a_change}, {"another source in a change", with_a_new_source_in_a_change},
+    };
+    if (!go_to_page(page)) return;
+    for (unsigned way = 0; way < sizeof(all) / sizeof(*all); way++)
+        for (int time = 1; time <= 2; time++) {
+            const int left = menu_pages_left();
+            trouble = NULL;
+            btn_click();
+            // Goggles 1 scan at once, and are back in the list if they find nothing.
+            const bool is_back = menu_pages_left() == left + 1;
+            const bool was_open = is_back || (menu_pages_open() == 1 && !menu_list_is_shown());
+            wait_ms(300);
+            if (!is_back) all[way].leave();
+            wait_ms(300);
+            const char *wrong = !was_open ? "it did not open" : g_app_state != APP_STATE_MAINMENU ? "the state is not that of the menu"
+                : !main_menu_is_shown() || !menu_list_is_shown() ? "the list is not shown" : menu_selected() != page ? "another page is selected"
+                : submenu_question() ? "a question is left" : menu_pages_open() ? "it is still open" : menu_pages_left() != left + 1 ? "leave did not run once" : plays ? "a clip still plays" : trouble;
+            if (wrong) say("WRONG: page %d, %s, time %d: %s (state %d, left %d times)", page, all[way].name, time, wrong, g_app_state, menu_pages_left() - left);
+        }
+}
+
+// ------------------------------------------- one amber thing, large text, nothing cut
+
+static const char *place; // For the messages.
+static int wrongs;
+#define WRONG(format, ...) (wrongs++ < 40 ? say("WRONG: %s: " format, place, ##__VA_ARGS__) : (void)0)
+static const uint32_t AMBER = 0xffb000;
+
+static bool is_amber(lv_color_t c, lv_opa_t opa) { return opa > LV_OPA_TRANSP && (c.full & 0xffffff) == AMBER; }
+static bool intersects(const lv_area_t *a, const lv_area_t *b) { return a->x1 <= b->x2 && b->x1 <= a->x2 && a->y1 <= b->y2 && b->y1 <= a->y2; }
+static bool contains(const lv_area_t *a, const lv_area_t *b) { return a->x1 <= b->x1 && a->y1 <= b->y1 && a->x2 >= b->x2 && a->y2 >= b->y2; }
+
+static struct { lv_obj_t *label; lv_area_t text; } labels[400];
+static int label_count;
+static lv_obj_t *amber[20];
+static int amber_count;
+
+static void check_label(lv_obj_t *o) {
+    const char *text = lv_label_get_text(o);
+    if (!*text || lv_obj_get_style_text_opa(o, 0) == 0) return;
+    const lv_font_t *font = lv_obj_get_style_text_font(o, 0);
+    const char *name = name_of(font);
+    const char *digits = name + strlen(name);
+    while (digits > name && digits[-1] >= '0' && digits[-1] <= '9') digits--;
+#ifdef HDZBOXPRO
+    const int least = 17; // Two thirds of 26.
+#else
+    const int least = 26;
+#endif
+    if (atoi(digits) < least) WRONG("\"%s\" has the font %s", text, name);
+    if (is_amber(lv_obj_get_style_text_color(o, 0), 255)) WRONG("\"%s\" is amber", text);
+    // LVGL draws an empty box for a letter that no font has.
+    for (uint32_t i = 0, letter; (letter = _lv_txt_encoded_next(text, &i));) {
+        lv_font_glyph_dsc_t glyph;
+        if (letter >= ' ' && (!lv_font_get_glyph_dsc(font, &glyph, letter, 0) || !glyph.resolved_font || glyph.is_placeholder))
+            WRONG("\"%s\" needs U+%04X, which %s does not have", text, letter, name);
+    }
+    lv_area_t box;
+    lv_obj_get_content_coords(o, &box);
+    const lv_label_long_mode_t mode = lv_label_get_long_mode(o);
+    lv_point_t size;
+    lv_txt_get_size(&size, text, font, lv_obj_get_style_text_letter_space(o, 0), lv_obj_get_style_text_line_space(o, 0),
+                    mode == LV_LABEL_LONG_WRAP ? lv_area_get_width(&box) : LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    if (size.x > lv_area_get_width(&box) || size.y > lv_area_get_height(&box))
+        WRONG("\"%s\" needs %dx%d and has %dx%d", text, size.x, size.y, lv_area_get_width(&box), lv_area_get_height(&box));
+    // Each box that it is in, up to the display.
+    for (lv_obj_t *in = lv_obj_get_parent(o); in; in = lv_obj_get_parent(in)) {
+        // What is typed scrolls in its field.
+        if (contains(&in->coords, &box) || lv_obj_check_type(in, &lv_textarea_class)) continue;
+        WRONG("\"%s\" at %d,%d to %d,%d leaves its box %d,%d to %d,%d", text, box.x1, box.y1, box.x2, box.y2, in->coords.x1, in->coords.y1, in->coords.x2, in->coords.y2);
+        break;
+    }
+    if (label_count < 400) {
+        // What is written, and not the box, which can be much wider.
+        const lv_text_align_t align = lv_obj_get_style_text_align(o, 0);
+        const int rest = lv_area_get_width(&box) - size.x;
+        box.x1 += align == LV_TEXT_ALIGN_CENTER ? rest / 2 : align == LV_TEXT_ALIGN_RIGHT ? rest : 0;
+        box.x2 = box.x1 + size.x - 1;
+        box.y2 = box.y1 + size.y - 1;
+        for (int i = 0; i < label_count; i++)
+            if (lv_obj_get_parent(labels[i].label) == lv_obj_get_parent(o) && intersects(&labels[i].text, &box))
+                WRONG("\"%s\" is on top of \"%s\"", text, lv_label_get_text(labels[i].label));
+        labels[label_count].label = o;
+        labels[label_count++].text = box;
+    }
+}
+
+static void check_object(lv_obj_t *o) {
+    if (lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) return;
+    // The video covers the status bar while the menu is not there.
+    if (lv_obj_get_parent(o) == lv_scr_act() && lv_obj_get_child_cnt(o) && !main_menu_is_shown() && o->coords.y1 < 100 && lv_obj_check_type(lv_obj_get_child(o, 0), &lv_label_class)) return;
+    const lv_obj_class_t *class = lv_obj_get_class(o);
+    bool has_amber = is_amber(lv_obj_get_style_bg_color(o, 0), lv_obj_get_style_bg_opa(o, 0));
+    if (class == &lv_slider_class || class == &lv_bar_class)
+        for (int i = 0; i < 2; i++) {
+            const lv_part_t part = i ? LV_PART_KNOB : LV_PART_INDICATOR;
+            has_amber |= is_amber(lv_obj_get_style_bg_color(o, part), lv_obj_get_style_bg_opa(o, part));
+        }
+    if (lv_obj_get_style_border_width(o, 0) && is_amber(lv_obj_get_style_border_color(o, 0), lv_obj_get_style_border_opa(o, 0))) has_amber = true;
+    if (lv_obj_has_class(o, &lv_btnmatrix_class))
+        for (int i = 0; i < ((lv_btnmatrix_t *)o)->btn_cnt; i++) has_amber |= lv_btnmatrix_has_btn_ctrl(o, i, LV_BTNMATRIX_CTRL_CHECKED);
+    if (has_amber && amber_count < 20) amber[amber_count++] = o;
+    if (class == &lv_label_class) check_label(o);
+    for (unsigned i = 0; i < lv_obj_get_child_cnt(o); i++) check_object(lv_obj_get_child(o, i));
+}
+
+// With SHOTS=folder, a picture of each step, to look at.
+static int shots = -1;
+static void take_shot(int width, int height) {
+    char name[200];
+    snprintf(name, sizeof(name), "%s.ppm", place);
+    for (char *c = name; *c; c++)
+        if (*c == ' ' || *c == ',') *c = '_';
+    FILE *f = fdopen(openat(shots, name, O_WRONLY | O_CREAT | O_TRUNC, 0644), "w");
+    if (!f) return;
+    fprintf(f, "P6 %d %d 255\n", width, height);
+    static uint8_t rgb[DRAW_HOR_RES_FHD * DRAW_VER_RES_FHD][3];
+    for (int i = 0; i < width * height; i++) rgb[i][0] = frame[i] >> 16, rgb[i][1] = frame[i] >> 8, rgb[i][2] = frame[i];
+    fwrite(rgb, 3, width * height, f);
+    fclose(f);
+}
+
+static void check_look(void) {
+    label_count = amber_count = 0;
+    lv_refr_now(NULL);
+    check_object(lv_scr_act());
+    check_object(lv_layer_top());
+    if (amber_count > 1) WRONG("%d things are amber", amber_count);
+    // Also what is painted and no object, such as the chart.
+    const lv_disp_t *disp = lv_disp_get_default();
+    const int width = lv_disp_get_hor_res((lv_disp_t *)disp) - DISP_OVERSCAN, height = lv_disp_get_ver_res((lv_disp_t *)disp) - DISP_OVERSCAN;
+    if (shots >= 0) take_shot(width, height);
+    int outside = 0;
+    for (int i = 0; i < width * height; i++) {
+        if ((frame[i] & 0xffffff) != AMBER) continue;
+        const lv_area_t at = {i % width, i / width, i % width, i / width};
+        // orbit moves the picture by a few pixels.
+        lv_area_t box = amber_count ? amber[0]->coords : at;
+        box.x1 -= 8, box.y1 -= 8, box.x2 += 8, box.y2 += 8;
+        outside += !amber_count || !contains(&box, &at);
+    }
+    if (outside) WRONG("%d pixels are amber where the dial is not", outside);
+}
+
+static void looks(int language) {
+    static char text[200];
+    place = text;
+    for (int page = 0; g_app_state == APP_STATE_MAINMENU && (page == 0 || menu_selected() != 0); page++) {
+        snprintf(text, sizeof(text), "language %d, list at %d", language, page);
+        wait_ms(120), check_look();
+        btn_click();
+        const int rows = submenu_row_count() ? submenu_row_count() : 8;
+        for (int step = 0; step < rows; step++) {
+            snprintf(text, sizeof(text), "language %d, page %d, step %d", language, page, step);
+            wait_ms(120), check_look();
+            // What the row does: a question, a stepper, another part of the page, the keyboard.
+            const int row = submenu_row();
+            if (row < 0 || row != submenu_row_count() - 1) {
+                snprintf(text, sizeof(text), "language %d, page %d, step %d, pressed", language, page, step);
+                btn_click(), wait_ms(1500);
+                if (g_app_state != APP_STATE_VIDEO && main_menu_is_shown()) check_look();
+                if (submenu_question()) btn_press(), wait_ms(120);
+                if (g_app_state == APP_STATE_SUBMENU_ITEM_FOCUSED) btn_press(), wait_ms(120);
+                // Whatever else it was: come back.
+                if (g_app_state == APP_STATE_OSD_ELEMENT_PREV || g_app_state == APP_STATE_PLAYBACK) btn_press();
+                if (submenu_is("WiFi Module") && submenu_row_count() == 0) rbtn_click(RIGHT_CLICK), btn_click(), wait_ms(120);
+                if (g_app_state == APP_STATE_USER_INPUT_DISABLED) return;
+                if (g_app_state != APP_STATE_SUBMENU && g_app_state != APP_STATE_WIFI) {
+                    if (g_app_state != APP_STATE_MAINMENU) app_switch_to_menu();
+                    btn_click(), wait_ms(120);
+                    for (int i = 0; i < step; i++) roller_up(), one_round(20);
+                }
+            }
+            roller_up();
+        }
+        for (int i = 0; i < 6 && g_app_state != APP_STATE_MAINMENU; i++) btn_press(), wait_ms(100);
+        if (g_app_state != APP_STATE_MAINMENU) app_switch_to_menu();
+        go_to_page(page);
+        roller_up();
+    }
 }
 
 // Only root may chroot. Anyone else, as in a nix build, becomes root in a user
@@ -1020,6 +1481,9 @@ static bool may_chroot(void) {
 }
 
 int main(int argc, char **argv) {
+    old_keys = getenv("OLD_KEYS") != NULL;
+    check = getenv("CHECK");
+    if (getenv("SHOTS")) shots = open(getenv("SHOTS"), O_RDONLY | O_DIRECTORY);
     const int first = argc > 1 ? atoi(argv[1]) : 1, last = argc > 2 ? atoi(argv[2]) : first;
     if (!may_chroot()) return perror("user namespace"), 1;
     // In memory: the order of names in a folder has to be the same on each computer.

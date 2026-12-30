@@ -7,9 +7,6 @@ INCLUDES := $(addprefix -I$(ROOT)/,src src/core src/driver src/player lib/lvgl l
 PRODUCTS := HDZGOGGLE HDZBOXPRO HDZGOGGLE2
 OUT ?= build
 STORIES ?= 288
-IMAGES_HDZGOGGLE := goggle
-IMAGES_HDZBOXPRO := boxpro
-IMAGES_HDZGOGGLE2 := goggle2
 MAKEFLAGS += -j$(shell nproc)
 
 .PHONY: run clean $(PRODUCTS)
@@ -24,10 +21,14 @@ $(OUT)/%.o: $(ROOT)/%.c
 	$(CC) $(CFLAGS) -DHDZGOGGLE2=1 $(INCLUDES) -c $< -o $@
 
 $(PRODUCTS): $(OUT)/lvgl.a
-	$(CC) $(CFLAGS) -D$@=1 $(INCLUDES) -rdynamic ui.c $(wildcard $(ROOT)/src/image/$(IMAGES_$@)/*.c) $(ROOT)/lib/minIni/src/minIni.c $(ROOT)/lib/log/src/log.c \
+	$(CC) $(CFLAGS) -D$@=1 $(INCLUDES) -rdynamic ui.c $(ROOT)/lib/minIni/src/minIni.c $(ROOT)/lib/log/src/log.c \
 	    $(call RUST_APP_FOR,$@) $(OUT)/lvgl.a -lm -ldl -o $(OUT)/ui_$@
+	OLD_KEYS=1 ./run.sh $(OUT)/ui_$@ $(STORIES) > $(OUT)/old-$@.txt
+	python3 behavior.py compare expected/behavior-$@.txt.gz $(OUT)/old-$@.txt
+	CHECK=ways ./run.sh $(OUT)/ui_$@ 21 > $(OUT)/ways-$@.txt && ! grep -a -B1 "WRONG\|ended with" $(OUT)/ways-$@.txt
+	CHECK=looks ./run.sh $(OUT)/ui_$@ 12 > $(OUT)/looks-$@.txt && ! grep -a "WRONG\|ended with" $(OUT)/looks-$@.txt
 	./run.sh $(OUT)/ui_$@ $(STORIES) > $(OUT)/$@.txt
-	python3 behavior.py compare expected/behavior-$@.txt.gz $(OUT)/$@.txt
+	! grep -a WRONG $(OUT)/$@.txt
 	gzip -dc expected/$@.txt.gz | cmp - $(OUT)/$@.txt
 	@echo "$@: the menu is as recorded"
 

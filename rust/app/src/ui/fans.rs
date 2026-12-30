@@ -3,13 +3,12 @@
 use std::sync::Mutex;
 
 use super::app::{self, save_setting, setting};
-use super::look;
 use super::menu::Page;
 use super::widgets::{self, Choice, Rows, Slider};
 use crate::ffi::{self, fan_speed, g_temperature};
 use crate::language::tr;
 use crate::log::info;
-use crate::lvgl::{Grid, Object, LAST};
+use crate::lvgl::Object;
 use crate::shared::Shared;
 
 /// The menu of the BoxPro has no side fans, and the automatic control has the
@@ -23,12 +22,6 @@ const BACK_ROW: usize = if IS_BOXPRO { 2 } else { 3 };
 
 pub static PAGE: Page = Page { leave, turn, click, ..Page::new("Fans", &ROWS, create) };
 static ROWS: Rows = Rows::new(BACK_ROW as i32 + 1);
-
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 106, 106, 106, 92, 106, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 40, 40, 40, LAST] }
-} else {
-    Grid { columns: &[160, 160, 160, 160, 140, 160, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 60, 60, LAST] }
-};
 
 const TOP_RANGE: (i32, i32) = (ffi::MIN_FAN_TOP as i32, ffi::MAX_FAN_TOP as i32);
 const SIDE_RANGE: (i32, i32) = (ffi::MIN_FAN_SIDE as i32, ffi::MAX_FAN_SIDE as i32);
@@ -75,30 +68,25 @@ impl Fans {
 
 /// Only what the automatic control leaves to the pilot can be selected.
 fn update_rows() {
-    let (last, row) = if IS_BOXPRO { (&TOP, TOP_ROW) } else { (&SIDE, SIDE_ROW) };
-    let is_manual = AUTO.selected() != 0;
-    last.enable(is_manual);
-    ROWS.allow(row, is_manual);
+    ROWS.enable(if IS_BOXPRO { TOP_ROW } else { SIDE_ROW }, AUTO.selected() != 0);
 }
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Fans"));
-    let content = widgets::content(section, &GRID, &ROWS);
+    let (page, content) = widgets::page(menu, tr("Fans"));
+    ROWS.create(content, BACK_ROW + 1, 0);
 
-    AUTO.create(content, tr("Auto Control"), &[tr("On"), tr("Off")], AUTO_ROW as _);
-    // Above the sliders.
-    AUTO.move_to_column(3, AUTO_ROW as _);
+    AUTO.create(&ROWS, tr("Auto Control"), &[tr("On"), tr("Off")], AUTO_ROW);
     AUTO.select(i32::from(!setting!(fans.auto_mode)));
 
-    TOP.create(content, tr("Top Fan"), TOP_RANGE.1, 0, TOP_ROW as _);
+    TOP.create(&ROWS, tr("Top Fan"), TOP_RANGE.1, 0, TOP_ROW);
     TOP.set_range(TOP_RANGE.0, TOP_RANGE.1);
     TOP.set(setting!(fans.top_speed).into());
     if !IS_BOXPRO {
-        SIDE.create(content, tr("Side Fans"), SIDE_RANGE.1, 0, SIDE_ROW as _);
+        SIDE.create(&ROWS, tr("Side Fans"), SIDE_RANGE.1, 0, SIDE_ROW);
         SIDE.set_range(SIDE_RANGE.0, SIDE_RANGE.1);
         SIDE.set(setting!(fans.left_speed).into());
     }
-    widgets::back(content, BACK_ROW);
+    ROWS.back(BACK_ROW);
     update_rows();
     page
 }

@@ -25,6 +25,7 @@ pub mod osd;
 mod osd_positions;
 mod playback;
 mod power;
+mod question;
 mod record;
 mod scan_now;
 mod sleep;

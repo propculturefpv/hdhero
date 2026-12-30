@@ -1,31 +1,23 @@
 //! What the dial and the buttons do during video.
 
 use super::app::{self, save_setting, setting};
-use super::look;
 use super::menu::Page;
-use super::style;
-use super::widgets::{self, Dropdown, Rows};
+use super::widgets::{self, Rows, Stepper};
 use crate::ffi;
 use crate::language::tr;
-use crate::lvgl::{Cells, Grid, Object, LAST, MAIN, START};
+use crate::lvgl::Object;
 use crate::shared::Shared;
 
 const DIAL_ROW: usize = 0;
 const BACK_ROW: usize = 6;
 
-pub static PAGE: Page = Page { enter, leave, turn, click, ..Page::new("Input", &ROWS, create) };
+pub static PAGE: Page = Page { back: cancel, leave, turn, click, ..Page::new("Input", &ROWS, create) };
 static ROWS: Rows = Rows::new(BACK_ROW as i32 + 1);
 
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 130, 106, 106, 106, 80, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 40, 40, LAST] }
-} else {
-    Grid { columns: &[160, 200, 160, 160, 160, 120, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 80, LAST] }
-};
-
 /// One for each control, in the order of the rows.
-static DROPDOWNS: Shared<[Object; BACK_ROW]> = Shared::new([Object::NONE; BACK_ROW]);
-/// The one that is open, and what was selected in it.
-static OPEN: Shared<Option<(usize, u32)>> = Shared::new(None);
+static ACTIONS: [Stepper; BACK_ROW] = [const { Stepper::new() }; BACK_ROW];
+/// The one that the dial changes.
+static OPEN: Shared<Option<usize>> = Shared::new(None);
 
 /// The number that is saved, the name, and the function.
 type Action<F> = (u16, &'static str, F);
@@ -37,13 +29,13 @@ unsafe extern "C" fn nothing_for_dial(_: u8) {}
 
 const BUTTON_ACTIONS: [Action<OnButton>; 12] = [
     (10, "None", nothing),
-    (0, "Toggle OSD", ffi::osd_toggle),
+    (0, "Show or hide OSD", ffi::osd_toggle),
     (1, "Main menu", ffi::app_switch_to_menu),
-    (2, "Toggle DVR", ffi::dvr_toggle),
-    (3, "Center HT", ffi::ht_set_center_position),
-    (4, "Calibrate HT", ffi::ht_calibrate),
+    (2, "Start or stop recording", ffi::dvr_toggle),
+    (3, "Center head tracker", ffi::ht_set_center_position),
+    (4, "Calibrate head tracker", ffi::ht_calibrate),
     (5, "Go Sleep!", ffi::go_sleep),
-    (6, "Toggle fan speed", ffi::step_topfan),
+    (6, "Change fan speed", ffi::step_topfan),
     (7, "Star DVR", ffi::dvr_star),
     (8, "Toggle source", ffi::source_toggle),
     (9, "Cycle source", ffi::source_cycle),
@@ -52,7 +44,7 @@ const BUTTON_ACTIONS: [Action<OnButton>; 12] = [
 
 const DIAL_ACTIONS: [Action<OnDial>; 4] = [
     (3, "None", nothing_for_dial),
-    (0, "Switch channel", ffi::tune_channel),
+    (0, "Change channel", ffi::tune_channel),
     (1, "Change fan speed", ffi::change_topfan),
     (2, "Panel Brightness", super::image_overlay::change_oled_brightness),
 ];
@@ -62,8 +54,8 @@ fn position<F>(actions: &[Action<F>], number: u16) -> usize {
     actions.iter().position(|action| action.0 == number).unwrap_or(0)
 }
 
-fn names<F>(actions: &[Action<F>]) -> String {
-    actions.iter().map(|action| tr(action.1)).collect::<Vec<_>>().join("\n")
+fn names<F>(actions: &[Action<F>]) -> Vec<String> {
+    actions.iter().map(|action| tr(action.1).to_owned()).collect()
 }
 
 /// The numbers of the buttons, in the order of the rows after the dial.
@@ -78,36 +70,30 @@ fn buttons() -> [u16; 5] {
 }
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Input"));
-    let content = widgets::content(section, &GRID, &ROWS);
+    let (page, content) = widgets::page(menu, tr("Input"));
+    let note =
+        widgets::note(content, &format!("{}.", tr("These work while you watch video. The menu has its own controls")));
+    ROWS.create(content, BACK_ROW + 1, widgets::space(note));
 
-    let mut dropdowns = [Object::NONE; BACK_ROW];
-    let names = [names(&DIAL_ACTIONS), names(&BUTTON_ACTIONS)];
-    let labels = ["Roller", "Left short", "Left long", "Right short", "Right long", "Right double"];
-    for (row, (dropdown, label)) in dropdowns.iter_mut().zip(labels).enumerate() {
-        widgets::label(content, &format!("{}:", tr(label)), 1, row as _, 1);
-        let look = Dropdown {
-            columns: Cells(2, 2),
-            row: row as _,
-            size: (if look::IS_SMALL { 210 } else { 320 }, GRID.rows[row].into()),
-            padding_top: 10,
-            align: START,
-            font: look::text_font(),
-        };
-        *dropdown = widgets::dropdown(content, &names[usize::from(row != DIAL_ROW)], &look);
-        dropdown.select_option(match row {
-            DIAL_ROW => position(&DIAL_ACTIONS, setting!(inputs.roller)),
-            _ => position(&BUTTON_ACTIONS, buttons()[row - 1]),
-        } as _);
+    let labels = [
+        "Turn the dial",
+        "Left button",
+        "Hold left button",
+        "Right button",
+        "Hold right button",
+        "Double right button",
+    ];
+    for (row, (action, label)) in ACTIONS.iter().zip(labels).enumerate() {
+        action.create(&ROWS, tr(label), row);
+        if row == DIAL_ROW {
+            action.set_options(names(&DIAL_ACTIONS));
+            action.select(position(&DIAL_ACTIONS, setting!(inputs.roller)));
+        } else {
+            action.set_options(names(&BUTTON_ACTIONS));
+            action.select(position(&BUTTON_ACTIONS, buttons()[row - 1]));
+        }
     }
-    DROPDOWNS.set(dropdowns);
-    widgets::back(content, BACK_ROW);
-
-    let video = tr("Settings apply to video mode only");
-    let toggle = tr("'Toggle source' will switch between HDZero and Expansion module");
-    let note = widgets::note(content, &format!("*{video}\n{toggle}"), BACK_ROW + 1);
-    note.align_text(ffi::LV_TEXT_ALIGN_AUTO);
-    note.place((START, START), Cells(1, 2), Cells(BACK_ROW as u32 + 1, 1));
+    ROWS.back(BACK_ROW);
 
     use_settings();
     page
@@ -128,46 +114,29 @@ fn use_settings() {
     }
 }
 
-/// Show which row the dial is on, if any.
-fn mark(current: Option<usize>) {
-    for (row, dropdown) in DROPDOWNS.get().into_iter().enumerate() {
-        let is_current = current == Some(row);
-        dropdown.remove_style(&style::DROPDOWN, MAIN);
-        if is_current {
-            dropdown.add_style(&style::DROPDOWN, MAIN);
-        }
-        if look::IS_SMALL {
-            dropdown.set_border_color(if is_current { look::ACCENT } else { look::DROPDOWN });
-        }
-    }
-}
-
-fn enter() {
-    mark(Some(DIAL_ROW));
+/// Without a change.
+fn cancel() -> bool {
+    let Some(row) = OPEN.get() else { return false };
+    ACTIONS[row].cancel();
+    OPEN.set(None);
+    app::select_row();
+    true
 }
 
 fn leave() {
-    if let Some((row, before)) = OPEN.get() {
-        DROPDOWNS.get()[row].select_option(before);
-        accept(row);
-    }
-    mark(None);
+    cancel();
 }
 
 fn turn(key: u8) {
-    match OPEN.get() {
-        Some((row, _)) => {
-            let key = if app::step(key) == 1 { ffi::LV_KEY_UP } else { ffi::LV_KEY_DOWN };
-            DROPDOWNS.get()[row].send_key(key as _);
-        }
-        None => mark(Some(ROWS.current())),
+    if let Some(row) = OPEN.get() {
+        ACTIONS[row].turn(key);
     }
 }
 
-/// Save what is selected in the dropdown, and close it.
+/// Save what is selected.
 fn accept(row: usize) {
-    let dropdown = DROPDOWNS.get()[row];
-    let selected = dropdown.selected_option() as usize;
+    ACTIONS[row].accept();
+    let selected = ACTIONS[row].selected();
     if row == DIAL_ROW {
         save_setting!(inputs.roller = DIAL_ACTIONS[selected].0);
     } else {
@@ -181,19 +150,16 @@ fn accept(row: usize) {
         }
     }
     use_settings();
-    dropdown.send(ffi::LV_EVENT_RELEASED);
-    dropdown.close();
     OPEN.set(None);
     app::select_row();
 }
 
 fn click(row: usize) {
-    if let Some((row, _)) = OPEN.get() {
+    if let Some(row) = OPEN.get() {
         accept(row);
     } else if row < BACK_ROW {
-        let dropdown = DROPDOWNS.get()[row];
-        widgets::open(dropdown);
-        OPEN.set(Some((row, dropdown.selected_option())));
+        ACTIONS[row].open();
+        OPEN.set(Some(row));
         app::change_value();
     }
 }

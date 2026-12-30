@@ -2,8 +2,8 @@
 
 use std::ffi::{c_char, c_void, CStr, CString};
 
-#[allow(dead_code)] // Until the last page is Rust.
 mod more;
+pub mod paint;
 
 use crate::ffi;
 use crate::ui::style::Style;
@@ -326,13 +326,6 @@ impl Object {
     pub fn add_style(self, style: &'static Style, part: Part) {
         if self.exists() {
             unsafe { ffi::lv_obj_add_style(self.0, style.as_ptr(), part) };
-        }
-    }
-
-    #[allow(dead_code)] // Until the last page is Rust.
-    pub fn remove_style(self, style: &'static Style, part: Part) {
-        if self.exists() {
-            unsafe { ffi::lv_obj_remove_style(self.0, style.as_ptr(), part) };
         }
     }
 }

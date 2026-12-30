@@ -10,15 +10,12 @@ use crate::lvgl::Object;
 use crate::osd;
 use crate::shared::Shared;
 
-pub static PAGE: Page = Page { enter, leave, click, ..Page::new("Focus Chart", &ROWS, create) };
+pub static PAGE: Page = Page { about, enter, leave, click, ..Page::new("Focus Chart", &ROWS, create) };
 static ROWS: Rows = Rows::new(0);
 static CHART: Shared<Object> = Shared::new(Object::NONE);
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Focus Chart"));
-    let enter = tr("Click the Enter Button to display the Back Focusing Chart");
-    let leave = tr("Click the Enter Button again to exit");
-    widgets::description(section, &format!("{enter}.\n{leave}."));
+    let (page, _) = widgets::page(menu, tr("Focus Chart"));
 
     let chart = Object::screen().image();
     chart.show(false);
@@ -29,6 +26,12 @@ fn create(menu: Object) -> Object {
     chart.set_image_file(&osd::picture("focus_chart.png", !look::IS_SMALL));
     CHART.set(chart);
     page
+}
+
+fn about() -> String {
+    let enter = tr("Click the Enter Button to display the Back Focusing Chart");
+    let leave = tr("Click the Enter Button again to exit");
+    format!("{enter}.\n{leave}.")
 }
 
 fn enter() {
@@ -43,7 +46,6 @@ fn leave() {
 }
 
 fn click(_: usize) {
-    leave();
     app::orbit(setting!(osd.orbit) > 0);
     app::leave_page();
 }

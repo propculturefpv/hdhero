@@ -2,21 +2,15 @@
 //! video, see `image_overlay.rs`.
 
 use super::app::{self, setting};
+use super::image_overlay;
 use super::menu::Page;
 use super::widgets::{self, Rows, Slider};
-use super::{image_overlay, look};
 use crate::ffi;
 use crate::language::tr;
-use crate::lvgl::{Grid, Object, LAST};
+use crate::lvgl::Object;
 
-pub static PAGE: Page = Page { enter, ..Page::new("Image Setting", &ROWS, create) };
+pub static PAGE: Page = Page { about, enter, ..Page::new("Image Setting", &ROWS, create) };
 static ROWS: Rows = Rows::new(6);
-
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 106, 106, 106, 92, 146, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 40, 40, 40, LAST] }
-} else {
-    Grid { columns: &[160, 160, 160, 160, 140, 220, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 60, 60, LAST] }
-};
 
 static PANEL: Slider = Slider::new();
 static BRIGHTNESS: Slider = Slider::new();
@@ -25,21 +19,23 @@ static CONTRAST: Slider = Slider::new();
 static AUTO_OFF: Slider = Slider::new();
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Image Setting"));
-    let content = widgets::content(section, &GRID, &ROWS);
+    let (page, content) = widgets::page(menu, tr("Image Setting"));
+    let rest = widgets::space(widgets::note(content, &about()));
+    ROWS.create(content, 6, rest);
 
-    PANEL.create(content, "Panel", 12, 0, 0);
-    BRIGHTNESS.create(content, tr("Brightness"), 78, 0, 1);
-    SATURATION.create(content, tr("Saturation"), 47, 0, 2);
-    CONTRAST.create(content, tr("Contrast"), 47, 0, 3);
-    AUTO_OFF.create(content, &format!("Panel {}", tr("Auto Off")), 3, 0, 4);
-    widgets::back(content, 5);
-    let how = tr("To change image settings, click the Enter button to enter video mode");
-    let video = tr("Make sure a HDZero VTX or analog VTX is active for live video");
-    widgets::note(content, &format!("{how}.\n {video}."), 6);
+    PANEL.create(&ROWS, "Panel", 12, 0, 0);
+    BRIGHTNESS.create(&ROWS, tr("Brightness"), 78, 0, 1);
+    SATURATION.create(&ROWS, tr("Saturation"), 47, 0, 2);
+    CONTRAST.create(&ROWS, tr("Contrast"), 47, 0, 3);
+    AUTO_OFF.create(&ROWS, &format!("Panel {}", tr("Auto Off")), 3, 0, 4);
+    ROWS.back(5);
 
     update();
     page
+}
+
+fn about() -> String {
+    format!("{}.", tr("Make sure a HDZero VTX or analog VTX is active for live video"))
 }
 
 /// Show the values that are set now.

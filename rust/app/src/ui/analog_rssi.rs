@@ -1,13 +1,12 @@
 //! Measures which voltages of the analog receiver mean no signal and full signal.
 
-use super::app::save_setting;
-use super::look;
+use super::app::{save_setting, setting};
 use super::menu::Page;
 use super::widgets::{self, Rows};
 use crate::ffi::{self, rtc6715};
 use crate::language::tr;
 use crate::log::info;
-use crate::lvgl::{Grid, Object, LAST};
+use crate::lvgl::Object;
 use crate::shared::Shared;
 
 const LEAST_ROW: usize = 0;
@@ -17,30 +16,17 @@ const BACK_ROW: usize = 2;
 pub static PAGE: Page = Page { enter, leave, turn, click, ..Page::new("Analog RSSI", &ROWS, create) };
 static ROWS: Rows = Rows::new(BACK_ROW as i32 + 1);
 
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 106, 106, 106, 106, 106, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 26, LAST] }
-} else {
-    Grid { columns: &[160, 160, 160, 160, 160, 160, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 60, 60, LAST] }
-};
+/// The voltages for the least and the most.
+static VALUES: Shared<[Object; 2]> = Shared::new([Object::NONE; 2]);
 
-/// For the least and the most.
-static LABELS: Shared<[Object; 2]> = Shared::new([Object::NONE; 2]);
-
-fn texts() -> [&'static str; 2] {
-    [tr("Calibrate RSSI Min"), tr("Calibrate RSSI Max")]
+fn saved() -> [String; 2] {
+    [setting!(analog_rssi.calib_min), setting!(analog_rssi.calib_max)].map(|millivolts| format!("{millivolts} mV"))
 }
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Analog RSSI"));
-    let content = widgets::content(section, &GRID, &ROWS);
-    let [least, most] = texts();
-    LABELS.set([
-        widgets::label(content, least, 1, LEAST_ROW as _, 3),
-        widgets::label(content, most, 1, MOST_ROW as _, 3),
-    ]);
-    widgets::back(content, BACK_ROW);
+    let (page, content) = widgets::page(menu, tr("Analog RSSI"));
     let note = format!(
-        "{}:\n    -{}\n    -{}\n{}:\n    -{}\n    -{}\n    -{}",
+        "{}:\n    {}.\n    {}.\n{}:\n    {}.\n    {}.\n    {}.",
         tr("Before calibrating RSSI min"),
         tr("Remove the Goggle antenna"),
         tr("Turn off all VTX"),
@@ -49,7 +35,14 @@ fn create(menu: Object) -> Object {
         tr("Turn on the analog VTX to R1 25mw"),
         tr("Place the VTX 2 meters away from the Goggle"),
     );
-    widgets::note(content, &note, 7);
+    let rest = widgets::space(widgets::note(content, &note));
+    ROWS.create(content, BACK_ROW + 1, rest);
+    let [least, most] = saved();
+    VALUES.set([
+        ROWS.text_with_value(LEAST_ROW, tr("Calibrate RSSI Min"), &least),
+        ROWS.text_with_value(MOST_ROW, tr("Calibrate RSSI Max"), &most),
+    ]);
+    ROWS.back(BACK_ROW);
     page
 }
 
@@ -84,8 +77,8 @@ fn measure() -> u16 {
 }
 
 fn turn(_: u8) {
-    for (label, text) in LABELS.get().into_iter().zip(texts()) {
-        label.set_text(text);
+    for (label, value) in VALUES.get().into_iter().zip(saved()) {
+        label.set_text(&value);
     }
 }
 
@@ -96,5 +89,5 @@ fn click(row: usize) {
         _ => return,
     }
     info!("calibrated {}", ["calib_min", "calib_max"][row]);
-    LABELS.get()[row].set_text(&format!("{} #FFFF00 {}#", texts()[row], tr("Complete")));
+    VALUES.get()[row].set_text(&format!("{}, {}", saved()[row], tr("Complete")));
 }

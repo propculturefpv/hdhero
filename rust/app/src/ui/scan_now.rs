@@ -10,19 +10,20 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use super::app::{self, save_setting, setting};
-use super::look::{self, Font};
-use super::menu::Page;
+use super::look::{self, px};
+use super::menu::{self, Page};
 use super::source::channel_name;
 use super::style;
-use super::widgets::Rows;
+use super::widgets::{self, Rows};
 use crate::ffi::{self, g_autoscan_exit};
 use crate::language::tr;
 use crate::log::info;
-use crate::lvgl::{rgb, Cells, Grid, Object, CENTER, FIT, LAST, MAIN, START};
+use crate::lvgl::{Object, CHOSEN, DIAL, MAIN, OFF};
 use crate::scan::scan_freq_table;
 use crate::shared::Shared;
 
-pub static PAGE: Page = Page { enter, leave, reopened, turn, click, back, ..Page::new("Scan Now", &ROWS, create) };
+pub static PAGE: Page =
+    Page { fact, enter, leave, reopened: Some(reopened), turn, click, back, ..Page::new("Scan Now", &ROWS, create) };
 /// It marks the buttons and the results in its own way.
 static ROWS: Rows = Rows::new(0);
 
@@ -96,210 +97,108 @@ static IS_RECEIVER_READY: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Copy)]
 struct Parts {
-    modes: [Object; MODES.len()],
-    last_scan: Object,
-    bar: Object,
-    state: Object,
+    /// Of the modes, and the last scan.
+    buttons: [Object; LAST_SCAN + 1],
+    names: [Object; LAST_SCAN + 1],
     results: Object,
-    exit_note: Object,
+    bar: Object,
+    /// What happens or can be done now.
+    state: Object,
+    note: Object,
 }
 
 static PARTS: Shared<Parts> = Shared::new(Parts {
-    modes: [Object::NONE; MODES.len()],
-    last_scan: Object::NONE,
+    buttons: [Object::NONE; LAST_SCAN + 1],
+    names: [Object::NONE; LAST_SCAN + 1],
+    results: Object::NONE,
     bar: Object::NONE,
     state: Object::NONE,
-    results: Object::NONE,
-    exit_note: Object::NONE,
+    note: Object::NONE,
 });
 
-/// Of the text and the bar.
-const SCANNER_SIZE: (i32, i32) = if look::IS_SMALL { (780, 160) } else { (1053, 250) };
-/// As far from the menu as the buttons, if there are any. It comes out of the width
-/// of the bar: the text in the last column needs all of its own.
-const SCANNER_PADDING: i32 = if cfg!(feature = "goggle") { 20 } else { BUTTONS_START };
-const BAR_SIZE: (i32, i32) = if look::IS_SMALL { (320, 32) } else { (500 - SCANNER_PADDING, 50) };
-static SCANNER: Grid = if look::IS_SMALL {
-    Grid { columns: &[320, 12, 420, LAST], rows: &[40, 40, 50, LAST] }
-} else {
-    Grid { columns: &[BAR_SIZE.0 as i16, 20, 533, LAST], rows: &[60, 60, 80, LAST] }
-};
-const BUTTONS_SIZE: (i32, i32) = if look::IS_SMALL { (780, 56) } else { (1053, 76) };
-const BUTTON_SIZE: (i32, i32) = if look::IS_SMALL { (220, 44) } else { (300, 64) };
-const BUTTONS_START: i32 = 30;
-const BUTTON_DISTANCE: i32 = if look::IS_SMALL { 240 } else { 330 };
-/// The buttons next to the bar.
-const SMALL_BUTTON_HEIGHT: i32 = if look::IS_SMALL { 32 } else { 48 };
-const RESULTS_SIZE: (i32, i32) = if look::IS_SMALL { (788, 320) } else { (1053, 500) };
-
-const WHITE: ffi::lv_color_t = rgb(0xff, 0xff, 0xff);
-const GREEN: ffi::lv_color_t = rgb(0, 0xa0, 0);
-const FOCUSED: u32 = ffi::LV_STATE_FOCUSED as _;
-
-fn font() -> Font {
-    // SAFETY, for both: never written to.
-    unsafe {
-        if look::IS_SMALL {
-            &ffi::lv_font_montserrat_16
-        } else {
-            &ffi::lv_font_montserrat_26
-        }
-    }
-}
+/// Buttons, and results in each row.
+const COLUMNS: usize = 4;
+const TILE_WIDTH: i32 = (look::WIDTH - (COLUMNS as i32 - 1) * look::GAP) / COLUMNS as i32;
+const BUTTON_HEIGHT: i32 = px(116);
+/// One row of results, or two lower ones closer to the buttons.
+const ONE_ROW: (i32, i32) = (px(188), px(300));
+const TWO_ROWS: (i32, i32) = (px(140), px(236));
+const RESULTS_HEIGHT: i32 = px(640);
 
 fn create(menu: Object) -> Object {
-    let page = menu.menu_page(None);
-    page.never_scroll();
-    page.set_size(look::PAGE.0, look::PAGE.1);
-    page.add_style(&style::SCAN, MAIN);
-    page.set_padding_top(if look::IS_SMALL { 40 } else { 60 });
-
-    let mut modes = [Object::NONE; MODES.len()];
+    let (page, content) = widgets::page(menu, tr("Scan Now"));
     if !HAS_ONE_MODE {
-        let buttons = page.panel();
-        buttons.set_size(BUTTONS_SIZE.0, BUTTONS_SIZE.1);
-        buttons.never_scroll();
-        buttons.add_style(&style::SCAN, MAIN);
-        buttons.set_background_opacity(0);
-        buttons.set_border_width(0);
-        buttons.set_padding(0);
-        for (i, (_, name)) in MODES.iter().enumerate() {
-            modes[i] = buttons.button();
-            modes[i].set_size(BUTTON_SIZE.0, BUTTON_SIZE.1);
-            modes[i].set_position(BUTTONS_START + i as i32 * BUTTON_DISTANCE, 6);
-            button_text(modes[i], name);
-        }
         let first = usize::from(setting!(source.scan_mode_initial));
         MODE.set(MODES.get(first).unwrap_or(&MODES[0]).0);
     }
-
-    let scanner = page.panel();
-    scanner.set_size(SCANNER_SIZE.0, SCANNER_SIZE.1);
-    scanner.never_scroll();
-    scanner.add_style(&style::SCAN, MAIN);
-    scanner.set_background_opacity(0);
-    scanner.set_padding_left(SCANNER_PADDING);
-    scanner.set_padding_right(0);
-    scanner.set_grid(&SCANNER);
-
-    let bar = scanner.bar();
-    bar.set_size(BAR_SIZE.0, BAR_SIZE.1);
-    bar.set_background(WHITE);
-    bar.set_corner_radius(0);
-    bar.set_filling(rgb(0, if look::IS_SMALL { 0x80 } else { 0xff }, 0));
-    bar.place((START, CENTER), Cells(0, 1), Cells(1, 1));
-    bar.set_bar_range(0, BAR_IDLE);
-
-    let state = scanner.label();
-    state.set_text(tr("Scan Ready"));
-    state.set_font(if look::IS_SMALL { look::text_font() } else { font() });
-    state.align_text(ffi::LV_TEXT_ALIGN_LEFT);
-    state.set_text_color(look::TEXT);
-    state.set_padding_top(look::TEXT_PADDING);
-    state.set_long_mode(ffi::LV_LABEL_LONG_SCROLL_CIRCULAR);
-    state.place((START, CENTER), Cells(0, 1), Cells(0, 1));
-
-    let note = scanner.label();
-    note.set_text(usual_note());
-    note.set_font(font());
-    note.align_text(ffi::LV_TEXT_ALIGN_LEFT);
-    note.set_text_color(look::TEXT);
-    note.set_padding_top(look::TEXT_PADDING);
-    note.set_long_mode(ffi::LV_LABEL_LONG_WRAP);
-    note.place((START, START), Cells(2, 1), Cells(0, 1));
-    expansion::use_note(note);
-
-    // Higher than the buttons in it. LVGL makes what fits its content a little too
-    // small, and would cut them off.
-    let buttons = scanner.panel();
-    buttons.remove_all_styles();
-    buttons.set_size(FIT, SMALL_BUTTON_HEIGHT + 8);
-    buttons.never_scroll();
-    buttons.set_flex_flow(ffi::LV_FLEX_FLOW_ROW);
-    buttons.set_flex_align(ffi::LV_FLEX_ALIGN_START, ffi::LV_FLEX_ALIGN_CENTER, ffi::LV_FLEX_ALIGN_CENTER);
-    buttons.set_column_gap(12);
-    buttons.place((START, CENTER), Cells(2, 1), Cells(1, 1));
-    let small_button = |name: &str| {
-        let button = buttons.button();
-        button.set_size(FIT, SMALL_BUTTON_HEIGHT);
-        button.set_padding_left(12);
-        button.set_padding_right(12);
-        button.set_padding_top(0);
-        button.set_padding_bottom(0);
-        button_text(button, tr(name));
-        button.show(false);
-        button
-    };
-    if HAS_ONE_MODE {
-        modes[0] = small_button(MODES[0].1);
+    let mut parts = PARTS.get();
+    let names = MODES.iter().map(|&(_, name)| name).chain(["Last scan"]);
+    for (i, name) in names.enumerate() {
+        let x = i as i32 * (TILE_WIDTH + look::GAP);
+        parts.buttons[i] = widgets::card(content, (x, 0), (TILE_WIDTH, BUTTON_HEIGHT));
+        parts.names[i] = widgets::option_text(parts.buttons[i], tr(name), look::list(), &style::CHOSEN_LIST);
+        parts.names[i].center(0, px(4));
     }
-    let last_scan = small_button("Choose from Last Scan");
 
-    let frame = page.panel();
-    frame.set_size(RESULTS_SIZE.0, RESULTS_SIZE.1);
-    frame.never_scroll();
-    frame.add_style(&style::SCAN, MAIN);
-    frame.set_background_opacity(0);
-    let results = frame.list();
-    results.set_position(0, 0);
-    results.set_size(crate::lvgl::percent(100), crate::lvgl::percent(100));
-    results.set_background(rgb(0x20, 0x20, 0x20));
-    results.set_background_opacity(255);
-    results.set_border_width(0);
-    results.set_padding(4);
+    parts.results = content.area();
+    parts.results.set_size(look::WIDTH, RESULTS_HEIGHT);
+    parts.bar = widgets::progress_bar(content, (look::WIDTH, px(24)));
+    parts.bar.set_position(0, px(320));
+    parts.bar.show(false);
 
-    let exit_note = page.label();
-    exit_note.set_text(&format!("*{}", tr("Long press the Enter button to exit")));
-    exit_note.set_font(look::note_font());
-    exit_note.align_text(ffi::LV_TEXT_ALIGN_LEFT);
-    exit_note.set_text_color(look::TEXT);
-    exit_note.set_long_mode(ffi::LV_LABEL_LONG_WRAP);
-
-    PARTS.set(Parts { modes, last_scan, bar, state, results, exit_note });
+    parts.note = widgets::note(content, " ");
+    parts.state = widgets::text(content, "", look::list_bold(), look::WHITE);
+    PARTS.set(parts);
+    show_state("Scan Ready");
     mark_button();
     show_parts();
     page
 }
 
-fn button_text(button: Object, text: &str) {
-    let label = button.label();
-    label.set_text(text);
-    label.set_text_color(WHITE);
-    label.set_font(font());
-    label.center(0, 0);
-}
-
 fn usual_note() -> &'static str {
-    tr(if HAS_ONE_MODE { "Dial to pick, press Enter to select" } else { "Dial to pick mode, press Enter to scan" })
+    tr(if IS_IN_RESULTS.load(Relaxed) {
+        "Turn the dial to choose. Press to watch."
+    } else if HAS_ONE_MODE {
+        "Dial to pick, press Enter to select"
+    } else {
+        "Dial to pick mode, press Enter to scan"
+    })
 }
 
-/// Only while the pilot is on the page. The colors of the theme are too light for
-/// the text.
+/// Only while the pilot is on the page.
 fn mark_button() {
-    let Parts { modes, last_scan, .. } = PARTS.get();
-    for (i, button) in modes.into_iter().chain([last_scan]).enumerate() {
-        let is_marked = IS_FOCUSED.load(Relaxed) && i == SELECTED_BUTTON.load(Relaxed);
-        button.set_background(if is_marked { GREEN } else { look::BUTTON });
-        button.set_background_opacity(255);
-        button.set_border(if is_marked { 2 } else { 0 }, WHITE);
-        if is_marked {
-            button.add_state(FOCUSED);
-        } else {
-            button.clear_state(FOCUSED);
-        }
+    let Parts { buttons, names, .. } = PARTS.get();
+    let is_on_buttons = IS_FOCUSED.load(Relaxed) && !IS_IN_RESULTS.load(Relaxed);
+    for (i, (button, name)) in buttons.into_iter().zip(names).enumerate() {
+        name.set_state(CHOSEN, !HAS_ONE_MODE && MODES.get(i).is_some_and(|&(mode, _)| mode == MODE.get()));
+        button.set_state_of_all(DIAL, is_on_buttons && i == SELECTED_BUTTON.load(Relaxed));
     }
 }
 
 /// The results stay there while the pilot picks a mode.
 fn show_parts() {
-    let Parts { modes, last_scan, results, exit_note, .. } = PARTS.get();
+    let Parts { buttons, results, .. } = PARTS.get();
     let has_results = has_results();
     results.show(has_results || IS_IN_RESULTS.load(Relaxed));
-    last_scan.show(has_results);
+    buttons[LAST_SCAN].set_state_of_all(OFF, !has_results);
     if HAS_ONE_MODE {
         // Without results there is nothing to pick.
-        modes[0].show(has_results);
-        exit_note.show(has_results);
+        buttons[0].set_state_of_all(OFF, !has_results);
+    }
+}
+
+/// At the bottom: the selected result or what happens, and what to do.
+fn show_texts(state: &str) {
+    let Parts { state: label, note, .. } = PARTS.get();
+    label.set_text(state);
+    note.set_text(expansion::note().unwrap_or_else(usual_note));
+    label.set_position(0, look::CONTENT_HEIGHT - note.height_now() - px(62));
+}
+
+fn fact() -> String {
+    match RESULTS.lock().unwrap().len() {
+        0 => String::new(),
+        count => format!("{count} {}", tr("found")),
     }
 }
 
@@ -308,55 +207,90 @@ fn has_results() -> bool {
 }
 
 fn show_state(text: &str) {
-    PARTS.get().state.set_text(tr(text));
+    show_texts(tr(text));
 }
 
 // ------------------------------------------------------------------ the results
 
-fn result_look(row: Object, is_marked: bool) {
-    row.set_background(if is_marked { GREEN } else { rgb(0x30, 0x30, 0x30) });
-    row.set_background_opacity(255);
-    row.set_border_width(0);
-    row.set_padding(8);
-    row.set_corner_radius(0);
-    let label = row.child(0);
-    label.set_text_color(WHITE);
-    label.set_font(font());
+impl Found {
+    fn channel(&self) -> String {
+        match self.channel {
+            Channel::HdZero { band, channel, .. } => channel_name(true, band == 1, channel + 1),
+            Channel::Analog(channel) => channel_name(false, false, channel + 1),
+        }
+    }
+
+    fn kind(&self) -> String {
+        match self.channel {
+            Channel::HdZero { bandwidth, .. } => {
+                format!("HDZero, {}", tr(if bandwidth == 1 { "Narrow" } else { "Wide" }).to_lowercase())
+            }
+            Channel::Analog(_) => tr("Analog").to_owned(),
+        }
+    }
+
+    /// From 1 to 4, and in a word.
+    fn quality(&self) -> (i32, &'static str) {
+        match self.strength {
+            75.. => (4, "Strong"),
+            50.. => (3, "Good"),
+            25.. => (2, "Fair"),
+            _ => (1, "Weak"),
+        }
+    }
+
+    fn create_tile(&self, parent: Object, at: (i32, i32), height: i32) -> Object {
+        const PADDING: (i32, i32) = (px(32), px(28));
+        let tile = widgets::card(parent, at, (TILE_WIDTH, height));
+        widgets::card_text(tile, &self.channel(), look::title(), look::WHITE)
+            .set_position(PADDING.0, PADDING.1 - px(8));
+        let (bars, quality) = self.quality();
+        let quality = format!("{}, {}%", tr(quality), self.strength);
+        for (text, color, y) in [(&self.kind(), look::WHITE, 38), (&quality, look::LIGHT, 0)] {
+            let label = widgets::card_text(tile, text, look::small(), color);
+            label.align(ffi::LV_ALIGN_BOTTOM_LEFT as _, PADDING.0, -PADDING.1 - px(y));
+        }
+        for i in 0..4 {
+            let bar = tile.area();
+            bar.set_size(px(14), px(14 + 12 * i));
+            bar.align(ffi::LV_ALIGN_BOTTOM_RIGHT as _, -PADDING.0 - (3 - i) * px(21), -PADDING.1);
+            let (style, on_dial) =
+                if i < bars { (&style::FILLING, &style::FILLING_DIAL) } else { (&style::LINE, &style::LINE_DIAL) };
+            bar.add_style(style, MAIN);
+            bar.add_style(on_dial, DIAL);
+        }
+        tile
+    }
 }
 
-fn mark_result(is_marked: bool) {
-    let row = PARTS.get().results.child(SELECTED_RESULT.load(Relaxed) as _);
-    if !row.exists() {
-        return;
+/// The rows with the selected one, and whether the dial is on it.
+fn show_results(is_marked: bool) {
+    static TOP: AtomicUsize = AtomicUsize::new(0);
+    let parent = PARTS.get().results;
+    let results = RESULTS.lock().unwrap();
+    let selected = SELECTED_RESULT.load(Relaxed);
+    let ((y, height), rows) = if results.len() > COLUMNS { (TWO_ROWS, 2) } else { (ONE_ROW, 1) };
+    let row = selected / COLUMNS;
+    // Not further than needed.
+    let top = TOP.load(Relaxed).clamp((row + 1).saturating_sub(rows), row);
+    TOP.store(top, Relaxed);
+    parent.delete_children();
+    parent.set_y(y);
+    for (i, found) in results.iter().enumerate().skip(top * COLUMNS).take(rows * COLUMNS) {
+        let at = |place: usize, size: i32| place as i32 * (size + look::GAP);
+        let tile = found.create_tile(parent, (at(i % COLUMNS, TILE_WIDTH), at(i / COLUMNS - top, height)), height);
+        tile.set_state_of_all(DIAL, is_marked && i == selected);
     }
-    if is_marked {
-        row.add_state(FOCUSED);
-    } else {
-        row.clear_state(FOCUSED);
+    if let Some(found) = results.get(selected).filter(|_| is_marked) {
+        let kind = if matches!(found.channel, Channel::Analog(_)) { tr("Analog") } else { "HDZero" };
+        show_texts(&format!("{kind} {}, {} MHz", found.channel(), found.mhz));
     }
-    result_look(row, is_marked);
 }
 
 /// Select the first one.
 fn list_results() {
-    let list = PARTS.get().results;
-    list.delete_children();
-    for Found { channel, strength, .. } in RESULTS.lock().unwrap().iter() {
-        let name = match *channel {
-            Channel::HdZero { band, channel, bandwidth } => {
-                let name = channel_name(true, band == 1, channel + 1);
-                if setting!(source.hdzero_bw) == ffi::SETTING_SOURCES_HDZERO_BW_BOTH {
-                    format!("{name}/HDZ {}", if bandwidth == 1 { 'N' } else { 'W' })
-                } else {
-                    format!("{name}/HDZ")
-                }
-            }
-            Channel::Analog(channel) => format!("{}/ANA", channel_name(false, false, channel + 1)),
-        };
-        result_look(list.list_entry(&format!("{name}   {strength:3}%")), false);
-    }
     SELECTED_RESULT.store(0, Relaxed);
-    mark_result(true);
+    show_results(false);
 }
 
 /// One for each frequency: HDZero rather than analog, and otherwise the stronger.
@@ -371,9 +305,6 @@ fn add_result(results: &mut Vec<Found>, new: Found) {
 
 // --------------------------------------------------------------------- the scan
 
-/// What the bar shows while there is no scan.
-const BAR_IDLE: i32 = 14;
-
 /// The bar during a scan.
 struct Steps {
     done: i32,
@@ -381,8 +312,11 @@ struct Steps {
 
 impl Steps {
     fn start(count: usize) -> Self {
-        let Parts { bar, state, .. } = PARTS.get();
-        state.set_text(&format!("{}...", tr("Scanning")));
+        let Parts { bar, results, .. } = PARTS.get();
+        results.show(false);
+        bar.show(true);
+        show_texts(&format!("{}...", tr("Scanning")));
+        menu::show_frame();
         bar.set_bar_range(0, count as _);
         bar.set_value(0);
         app::draw();
@@ -508,11 +442,11 @@ mod expansion {
     use crate::ui::app::set_setting;
 
     static IS_BORROWED: AtomicBool = AtomicBool::new(false);
-    static NOTE: Shared<Object> = Shared::new(Object::NONE);
+    /// What the pilot has to know about it.
+    static NOTE: Shared<Option<&'static str>> = Shared::new(None);
 
-    /// Where to tell the pilot about it.
-    pub fn use_note(note: Object) {
-        NOTE.set(note);
+    pub fn note() -> Option<&'static str> {
+        NOTE.get().map(tr)
     }
 
     fn is_selected() -> bool {
@@ -528,8 +462,7 @@ mod expansion {
     pub fn borrow_bay() {
         if is_selected() && !IS_BORROWED.swap(true, Relaxed) {
             select(ffi::SETTING_SOURCES_ANALOG_MODULE_INTERNAL);
-            let text = "Scanning on the Built-in module. The Expansion module is off while this runs.";
-            NOTE.get().set_text(tr(text));
+            NOTE.set(Some("Scanning on the Built-in module. The Expansion module is off while this runs."));
         }
     }
 
@@ -555,14 +488,14 @@ mod expansion {
     }
 
     pub fn show_usual_note() {
-        NOTE.get().set_text(usual_note());
+        NOTE.set(None);
     }
 
     /// What it means to select an analog result.
     pub fn warn() {
         let has_analog = RESULTS.lock().unwrap().iter().any(|found| matches!(found.channel, Channel::Analog(_)));
         if has_analog && (IS_BORROWED.load(Relaxed) || is_selected()) {
-            NOTE.get().set_text(tr(concat!(
+            NOTE.set(Some(concat!(
                 "Scanned on the Built-in module. Choosing a channel switches to it ",
                 "and leaves the Expansion module off until you re-select it in ",
                 "Source. Back out and nothing changes."
@@ -574,7 +507,9 @@ mod expansion {
 /// Only the second goggles have both.
 #[cfg(not(feature = "goggle2"))]
 mod expansion {
-    pub fn use_note(_: super::Object) {}
+    pub fn note() -> Option<&'static str> {
+        None
+    }
     #[cfg(not(feature = "goggle"))]
     pub fn borrow_bay() {}
     pub fn give_bay_back() {}
@@ -626,7 +561,7 @@ fn scan() {
     info!("the scan found {}", results.len());
     *RESULTS.lock().unwrap() = results;
     list_results();
-    PARTS.get().bar.set_bar_range(0, BAR_IDLE);
+    PARTS.get().bar.show(false);
     if mode.has_hdzero() {
         prepare_receiver(first);
         IS_RECEIVER_READY.store(true, Relaxed);
@@ -636,16 +571,16 @@ fn scan() {
     if first.is_some() {
         RESULTS_MODE.set(mode);
         IS_IN_RESULTS.store(true, Relaxed);
+        mark_button();
         show_parts();
-        show_state("Scanning Done");
         expansion::warn();
+        show_results(true);
         return;
     }
     // SAFETY: a plain flag.
     if HAS_ONE_MODE && unsafe { (&raw const g_autoscan_exit).read_volatile() } {
         // There is nothing to pick here. The scan at the start stays, and tries again.
         app::leave_page();
-        PARTS.get().bar.set_value(0);
     } else {
         turn_analog_off();
         expansion::give_bay_back();
@@ -677,10 +612,9 @@ fn prepare_receiver(first: Option<Channel>) {
 /// Go back to the buttons. The results stay on the screen.
 fn leave_results() {
     IS_IN_RESULTS.store(false, Relaxed);
-    mark_result(false);
+    show_results(false);
     mark_button();
     show_state("Scan Ready");
-    PARTS.get().bar.set_value(0);
 }
 
 fn enter() {
@@ -702,7 +636,6 @@ fn enter() {
         show_parts();
         mark_button();
         show_state("Scan Ready");
-        PARTS.get().bar.set_value(0);
     }
 }
 
@@ -755,10 +688,8 @@ fn turn(key: u8) {
         let current = SELECTED_RESULT.load(Relaxed);
         let new = next(key, current, count.saturating_sub(1));
         if new != current {
-            mark_result(false);
             SELECTED_RESULT.store(new, Relaxed);
-            mark_result(true);
-            PARTS.get().results.child(new as _).scroll_to_view(true);
+            show_results(true);
         }
         return;
     }
@@ -786,9 +717,10 @@ fn click(_: usize) {
         MODE.set(RESULTS_MODE.get());
         list_results();
         IS_IN_RESULTS.store(true, Relaxed);
+        mark_button();
         show_parts();
-        show_state("Last scan");
         expansion::warn();
+        show_results(true);
     }
 }
 

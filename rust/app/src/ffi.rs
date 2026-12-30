@@ -16078,59 +16078,8 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn lv_extra_init();
 }
-pub const KB_STYLE_MAIN: KB_STYLE = 0;
-pub const KB_STYLE_KEY: KB_STYLE = 1;
-pub const KB_STYLE_TEXT: KB_STYLE = 2;
-pub const KB_STYLE_CURSOR: KB_STYLE = 3;
-pub const KB_STYLE_COUNT: KB_STYLE = 4;
-pub type KB_STYLE = ::core::ffi::c_uint;
 unsafe extern "C" {
-    pub static mut style_rootmenu: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_submenu: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_statusbar: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_subpage: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_context: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_silder_main: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_silder_select: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_silder_indicator: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_silder_knob: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_silder_pressed_color: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_scan: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_select: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_dropdown: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_keyboard: [lv_style_t; 4usize];
-}
-unsafe extern "C" {
-    pub static mut style_pb: lv_style_t;
-}
-unsafe extern "C" {
-    pub static mut style_pb_dark: lv_style_t;
+    pub static mut style_osd: lv_style_t;
 }
 unsafe extern "C" {
     pub fn style_init() -> ::core::ffi::c_int;
@@ -20287,6 +20236,30 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn progress_bar_update();
+}
+unsafe extern "C" {
+    pub fn submenu_question() -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn submenu_is(name: *const ::core::ffi::c_char) -> bool;
+}
+unsafe extern "C" {
+    pub fn submenu_row() -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn submenu_row_count() -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn menu_pages_open() -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn menu_pages_left() -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn menu_list_is_shown() -> bool;
+}
+unsafe extern "C" {
+    pub fn menu_selected() -> ::core::ffi::c_int;
 }
 unsafe extern "C" {
     pub fn step_topfan();

@@ -4,54 +4,28 @@ use std::ffi::{c_char, c_int, CStr};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 use super::app::{self, setting};
+use super::look::{self, px};
 use super::source::{analog_channel, tagged_channel};
-use super::{look, wifi};
-use crate::ffi::{self, lv_color_t, lv_img_dsc_t};
+use super::{widgets, wifi};
+use crate::ffi::{self, lv_color_t};
 use crate::language::tr;
-use crate::lvgl::{rgb, Cells, Grid, Object, CENTER, LAST};
+use crate::lvgl::{rgb, Object};
 use crate::shared::Shared;
-
-extern "C" {
-    static img_bat: lv_img_dsc_t;
-    static img_esp: lv_img_dsc_t;
-    static img_ic: lv_img_dsc_t;
-    static img_lowBattery: lv_img_dsc_t;
-    static img_sdcard: lv_img_dsc_t;
-    static img_noSdcard: lv_img_dsc_t;
-    static img_wifi: lv_img_dsc_t;
-}
-
-/// The name, then for each part an icon and a text.
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[176, 42, 178, 42, 178, 42, 178, 42, 178, 42, 178, LAST], rows: &[32, 32, LAST] }
-} else {
-    Grid { columns: &[264, 64, 267, 64, 267, 64, 267, 64, 267, 64, 267, LAST], rows: &[48, 96, LAST] }
-};
-/// Without backpack and Wi-Fi.
-static LITE_GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[176, 42, 392, 42, 392, 42, 392, LAST], rows: &[32, 32, LAST] }
-} else {
-    Grid { ..GRID }
-};
 
 #[derive(Clone, Copy)]
 struct Parts {
-    card_icon: Object,
     card: Object,
     source: Object,
     /// These two are not there without the features.
     backpack: Object,
     wifi: Object,
-    battery_icon: Object,
     battery: Object,
 }
 static PARTS: Shared<Parts> = Shared::new(Parts {
-    card_icon: Object::NONE,
     card: Object::NONE,
     source: Object::NONE,
     backpack: Object::NONE,
     wifi: Object::NONE,
-    battery_icon: Object::NONE,
     battery: Object::NONE,
 });
 
@@ -62,90 +36,76 @@ fn has_all_features() -> bool {
     setting!(has_all_features)
 }
 
-fn source_text() -> String {
-    let rf = tr("RF");
+/// What is being watched, and on which channel.
+pub fn source_text() -> String {
     let is_auto = !cfg!(feature = "goggle") && setting!(source.auto_protocol_detect);
     match app::source() {
-        ffi::SOURCE_HDZERO if is_auto => format!("{rf}: {}", tagged_channel(false)),
+        ffi::SOURCE_HDZERO if is_auto => tagged_channel(false),
         ffi::SOURCE_HDZERO => {
             let channel = (setting!(scan.channel) & 0x7f) as u8;
             let band = setting!(source.hdzero_band) as u8;
             // SAFETY: LVGL's mutex is held, which also protects the text.
             let channel = unsafe { CStr::from_ptr(ffi::channel2str(1, band, channel)) }.to_string_lossy();
-            format!("{rf}: HDZero {channel}")
+            format!("HDZero {channel}")
         }
         ffi::SOURCE_HDMI_IN => format!("HDMI {}", tr("In")),
         ffi::SOURCE_AV_IN => format!("AV {}", tr("In")),
-        _ if cfg!(feature = "goggle") => format!("{rf}: {}", tr("Analog")),
-        _ if is_auto => format!("{rf}: {}", tagged_channel(true)),
-        _ => format!("{rf}: {} {}", tr("Analog"), analog_channel()),
+        _ if cfg!(feature = "goggle") => tr("Analog").to_owned(),
+        _ if is_auto => tagged_channel(true),
+        _ => format!("{} {}", tr("Analog"), analog_channel()),
     }
+}
+
+/// On the card, or nothing without a card.
+pub fn free_space() -> String {
+    // SAFETY: plain values, and functions that any thread may call.
+    unsafe {
+        if !(&raw const ffi::g_sdcard_enable).read_volatile() {
+            return String::new();
+        }
+        if ffi::sdcard_is_full() {
+            return format!("{} {}", tr("SD Card"), tr("full"));
+        }
+        let free = f64::from(ffi::sdcard_free_size()) / 1024.0;
+        // The other languages have a word for this one already.
+        let word = Some(tr("available")).filter(|&word| word != "available").unwrap_or("free");
+        format!("{free:.*} GB {word}", usize::from(free < 10.0))
+    }
+}
+
+/// Of the battery.
+pub fn voltage() -> String {
+    // SAFETY: LVGL's mutex is held. The buffer is large enough.
+    text_from(|buffer, _| unsafe { ffi::battery_get_voltage_str(buffer) })
 }
 
 pub fn show_detecting(on: bool) {
     IS_DETECTING.store(on, Relaxed);
-    let text = if on { format!("{}: {}...", tr("RF"), tr("Detecting")) } else { source_text() };
+    let text = if on { format!("{}...", tr("Detecting")) } else { source_text() };
     PARTS.get().source.set_text(&text);
 }
 
 #[no_mangle]
 extern "C" fn statusbar_init() -> c_int {
-    let bar = Object::screen().panel();
-    bar.set_size(look::SCREEN.0, look::STATUS_BAR_HEIGHT);
-    bar.set_position(0, 0);
-    bar.never_scroll();
-    bar.set_background(look::DARK_PANEL);
-    bar.set_border_width(0);
-    bar.set_corner_radius(0);
-    bar.set_row_gap(0);
-    bar.set_column_gap(0);
-    bar.set_grid(if has_all_features() { &GRID } else { &LITE_GRID });
+    let bar = Object::screen().area();
+    bar.set_position(look::MARGIN, look::STATUS_Y);
+    bar.set_size(look::WIDTH, px(40));
+    // LVGL keeps the same space between all of them.
+    bar.set_flex_flow(ffi::LV_FLEX_FLOW_ROW);
+    bar.set_flex_align(ffi::LV_FLEX_ALIGN_SPACE_BETWEEN, ffi::LV_FLEX_ALIGN_CENTER, ffi::LV_FLEX_ALIGN_CENTER);
 
-    let name = bar.label();
-    name.set_text(CStr::from_bytes_with_nul(ffi::PRODUCT_NAME).unwrap_or_default());
-    name.set_font(look::menu_font());
-    name.set_text_color(look::ACCENT);
-    name.set_letter_space(2);
-    name.place((CENTER, CENTER), Cells(0, 1), Cells(0, 1));
-
-    let icon = |image: &'static lv_img_dsc_t, column| {
-        let icon = bar.image();
-        icon.set_image(image);
-        icon.set_size(image.header.w() as _, image.header.h() as _);
-        icon.place((CENTER, CENTER), Cells(column, 1), Cells(0, 1));
-        icon
-    };
-    let text = |text: &str, column, long_mode| {
-        let label = bar.label();
-        label.set_width(if look::IS_SMALL && !has_all_features() { 392 } else { GRID.columns[2].into() });
-        label.align_text(ffi::LV_TEXT_ALIGN_LEFT);
-        label.set_text_color(look::TEXT);
-        label.set_font(look::menu_font());
-        label.set_long_mode(long_mode);
-        label.set_text(text);
-        label.place((CENTER, CENTER), Cells(column, 1), Cells(0, 1));
-        label
-    };
+    let name = CStr::from_bytes_with_nul(ffi::PRODUCT_NAME).unwrap_or_default();
+    widgets::text(bar, name, look::small_bold(), look::WHITE);
+    let text = |text: &str| widgets::text(bar, text, look::small(), LIGHT);
     let off = tr("Off");
     let mut parts = PARTS.get();
-    // SAFETY: never written to.
-    unsafe {
-        parts.card_icon = icon(&img_sdcard, 1);
-        icon(&img_ic, 3);
-        if has_all_features() {
-            icon(&img_esp, 5);
-            icon(&img_wifi, 7);
-        }
-        parts.battery_icon = icon(&img_bat, if has_all_features() { 9 } else { 5 });
-    }
-    parts.card = text(tr("Detecting"), 2, ffi::LV_LABEL_LONG_SCROLL_CIRCULAR);
-    parts.card.allow_colors(true);
-    parts.source = text(&source_text(), 4, ffi::LV_LABEL_LONG_DOT);
+    parts.source = text(&source_text());
+    parts.card = text(tr("Detecting"));
     if has_all_features() {
-        parts.backpack = text(&format!("ELRS: {off}"), 6, ffi::LV_LABEL_LONG_DOT);
-        parts.wifi = text(&format!("WiFi: {off}"), 8, ffi::LV_LABEL_LONG_DOT);
+        parts.backpack = text(&format!("ELRS {off}"));
+        parts.wifi = text(&format!("WiFi {off}"));
     }
-    parts.battery = text("       ", if has_all_features() { 10 } else { 6 }, ffi::LV_LABEL_LONG_DOT);
+    parts.battery = widgets::text(bar, " ", look::small_bold(), look::WHITE);
     PARTS.set(parts);
     0
 }
@@ -166,8 +126,8 @@ extern "C" fn statubar_update() {
     if has_all_features() {
         let parts = PARTS.get();
         let state = if setting!(elrs.enable) { "On" } else { "Off" };
-        parts.backpack.set_text(&format!("ELRS: {} ", tr(state)));
-        parts.wifi.set_text(&wifi::state());
+        parts.backpack.say(&format!("ELRS {}", tr(state)));
+        parts.wifi.say(&wifi::state());
     }
 }
 
@@ -191,40 +151,31 @@ fn show_source_if_changed() {
 }
 
 fn show_card() {
-    let parts = PARTS.get();
-    // SAFETY, for all of this: plain values, functions that any thread may call,
-    // and pictures that are never written to.
-    unsafe {
-        if ffi::page_storage_is_sd_repair_active() {
-            parts.card_icon.set_image(&img_sdcard);
-            parts.card.set_text(tr("Integrity check"));
-            return;
-        }
-        if (&raw const ffi::g_bootup_sdcard_state).cast::<c_int>().read_volatile() != -1 {
-            return;
-        }
-        if !(&raw const ffi::g_sdcard_enable).read_volatile() {
-            parts.card_icon.set_image(&img_noSdcard);
-            parts.card.set_text(tr(if ffi::sdcard_inserted() { "Unsupported" } else { "No SD Card" }));
-            return;
-        }
-        parts.card_icon.set_image(&img_sdcard);
-        let is_full = ffi::sdcard_is_full();
-        let free = f64::from(ffi::sdcard_free_size()) / 1024.0;
-        let space = if is_full {
-            format!("{} {}", tr("SD Card"), tr("full"))
-        } else {
-            format!("{free:.2}GB {}", tr("available"))
-        };
-        parts.card.set_text(&match super::playback::clip_count() {
-            0 if is_full => format!("#FF0000 {space}#"),
-            0 => space,
-            count => format!("{count} {}, {space}", tr("clip(s)")),
-        });
+    let label = PARTS.get().card;
+    // SAFETY, for all of this: plain values, and functions that any thread may call.
+    let (is_repairing, is_starting, is_there, is_full) = unsafe {
+        (
+            ffi::page_storage_is_sd_repair_active(),
+            (&raw const ffi::g_bootup_sdcard_state).cast::<c_int>().read_volatile() != -1,
+            (&raw const ffi::g_sdcard_enable).read_volatile(),
+            ffi::sdcard_is_full(),
+        )
+    };
+    if is_repairing {
+        label.say(tr("Integrity check"));
+    } else if is_starting {
+        // It says that it looks for the card.
+    } else if !is_there {
+        label.say(tr(if unsafe { ffi::sdcard_inserted() } { "Unsupported" } else { "No SD Card" }));
+    } else {
+        let space = free_space();
+        label.say(&if is_full { space } else { format!("SD {space}") });
     }
+    label.set_text_color(if is_there && is_full && !is_repairing { look::BAD } else { LIGHT });
 }
 
-const RED: lv_color_t = rgb(255, 0, 0);
+/// A little lighter than on the pages, as in the design.
+const LIGHT: lv_color_t = rgb(0xd0, 0xd0, 0xd0);
 
 /// What the warning about an empty battery has done so far.
 #[derive(Clone, Copy)]
@@ -256,61 +207,41 @@ fn beep_every(updates: u8) {
     });
 }
 
-fn show_battery() {
-    let Parts { battery: voltage, battery_icon: icon, .. } = PARTS.get();
-    // SAFETY, for all of this: LVGL's mutex is held. The buffer is large enough.
-    voltage.set_text(&text_from(|buffer, _| unsafe { ffi::battery_get_voltage_str(buffer) }));
-    let (is_low, may_beep) = unsafe { (ffi::battery_is_low(), ffi::battery_alert_active()) };
-    let set_icon = |is_low| {
-        icon.set_image(unsafe {
-            if is_low {
-                &img_lowBattery
-            } else {
-                &img_bat
-            }
-        })
-    };
-    icon.show(true);
-    voltage.show(true);
+/// The voltage. If it is low and the pilot wants to see that, red and with a word.
+fn show_voltage(is_red: bool, has_word: bool) {
+    let label = PARTS.get().battery;
+    label.say(&if has_word { format!("{} {}", voltage(), tr("low")) } else { voltage() });
+    label.set_text_color(if is_red { look::BAD } else { look::WHITE });
+}
 
+fn show_battery() {
+    // SAFETY, for all of this: LVGL's mutex is held.
+    let (is_low, may_beep) = unsafe { (ffi::battery_is_low(), ffi::battery_alert_active()) };
     let kind = setting!(power.warning_type);
     if kind == ffi::SETTING_POWER_WARNING_TYPE_GRADUAL {
         warn_gradually(may_beep);
         return;
     }
-    set_icon(is_low);
     let is_colored = kind == ffi::SETTING_POWER_WARNING_TYPE_VISUAL || kind == ffi::SETTING_POWER_WARNING_TYPE_BOTH;
     let beeps = kind == ffi::SETTING_POWER_WARNING_TYPE_BEEP || kind == ffi::SETTING_POWER_WARNING_TYPE_BOTH;
     if is_low && beeps && may_beep {
         beep_every(20);
     }
-    if is_colored || beeps && is_low {
-        voltage.set_text_color(if is_colored && is_low { RED } else { look::TEXT });
-    }
+    show_voltage(is_colored && is_low, is_low);
 }
 
 /// The emptier the battery, the clearer the warning.
 fn warn_gradually(may_beep: bool) {
-    let Parts { battery: voltage, battery_icon: icon, .. } = PARTS.get();
     // SAFETY, for all of this: as above.
     let (level, now) = unsafe { (ffi::battery_warn_level(), ffi::lv_tick_get()) };
-    icon.set_image(unsafe {
-        if level >= ffi::BATTERY_WARN_SLOW {
-            &img_lowBattery
-        } else {
-            &img_bat
-        }
-    });
-    voltage.set_text_color(match level {
-        ffi::BATTERY_WARN_SUBTLE => rgb(255, 191, 0),
-        ffi::BATTERY_WARN_SLOW => rgb(255, 128, 0),
-        ffi::BATTERY_WARN_RAPID => RED,
-        ffi::BATTERY_WARN_CRITICAL => rgb(220, 0, 0),
-        _ => look::TEXT,
-    });
-    if now / 400 % 2 == 1 {
-        icon.show(level < ffi::BATTERY_WARN_RAPID);
-        voltage.show(level != ffi::BATTERY_WARN_CRITICAL);
+    // The word blinks, and in the end all of it.
+    let is_dark = now / 400 % 2 == 1;
+    show_voltage(
+        level >= ffi::BATTERY_WARN_SLOW,
+        level >= ffi::BATTERY_WARN_SUBTLE && !(is_dark && level >= ffi::BATTERY_WARN_RAPID),
+    );
+    if is_dark && level == ffi::BATTERY_WARN_CRITICAL {
+        PARTS.get().battery.set_text_color(look::BLACK);
     }
 
     let mut warning = WARNING.get();

@@ -9,12 +9,12 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use super::app::{self, save_setting, set_setting, setting};
-use super::look;
+use super::look::{self, px};
 use super::menu::Page;
 use super::widgets::{self, Choice, Rows};
 use crate::ffi;
 use crate::language::tr;
-use crate::lvgl::{Grid, Object, LAST};
+use crate::lvgl::Object;
 use crate::scan;
 use crate::shared::Shared;
 
@@ -34,19 +34,16 @@ const MODULE_ROW: usize = HDZERO_ROW + 5;
 const RATIO_ROW: usize = HDZERO_ROW + 5 + HAS_TWO_MODULES as usize;
 /// Only for the self-test. Without that, it is the row to go back.
 const PATTERN_ROW: usize = RATIO_ROW + 1;
-const NOTE_ROW: usize = PATTERN_ROW + 2;
 
-pub static PAGE: Page = Page { enter, leave, click, ..Page::new("Source", &ROWS, create) };
-static ROWS: Rows = Rows::new(0);
-
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 106, 106, 106, 106, 106, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 40, 40, 40, LAST] }
-} else {
-    Grid {
-        columns: &[160, 160, 160, 160, 160, 160, LAST],
-        rows: &[60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, LAST],
-    }
+pub static PAGE: Page = Page {
+    fact: super::status_bar::source_text,
+    fact_name: "Watching",
+    enter,
+    leave,
+    click,
+    ..Page::new("Source", &ROWS, create)
 };
+static ROWS: Rows = Rows::new(0);
 
 static BANDWIDTH: Choice = Choice::new();
 static MODULE: Choice = Choice::new();
@@ -56,61 +53,111 @@ static IS_OPEN: AtomicBool = AtomicBool::new(false);
 static PATTERN: AtomicU8 = AtomicU8::new(0);
 const PATTERNS: [&str; 6] = ["Normal", "Color Bar", "Grid", "All Black", "All White", "Boot logo"];
 
+/// One of the sources.
 #[derive(Clone, Copy)]
-struct Labels {
-    auto: Object,
-    hdzero: Object,
-    analog: Object,
-    hdmi: Object,
-    av: Object,
-    pattern: Object,
+struct Tile {
+    card: Object,
+    /// Large, for those with channels.
+    channel: Object,
+    signal: Object,
+    /// Whether it is being watched.
+    state: Object,
 }
-static LABELS: Shared<Labels> = Shared::new(Labels {
-    auto: Object::NONE,
-    hdzero: Object::NONE,
-    analog: Object::NONE,
-    hdmi: Object::NONE,
-    av: Object::NONE,
-    pattern: Object::NONE,
-});
+const NO_TILE: Tile = Tile { card: Object::NONE, channel: Object::NONE, signal: Object::NONE, state: Object::NONE };
+/// In the order of the rows.
+static TILES: Shared<[Tile; AV_ROW + 1]> = Shared::new([NO_TILE; AV_ROW + 1]);
+static PATTERN_LABEL: Shared<Object> = Shared::new(Object::NONE);
+
+const TILE_HEIGHT: i32 = px(340);
+
+impl Tile {
+    fn create(content: Object, row: usize, name: &str) -> Self {
+        const COUNT: i32 = AV_ROW as i32 + 1;
+        const WIDTH: i32 = (look::WIDTH - (COUNT - 1) * look::GAP) / COUNT;
+        const PADDING: (i32, i32) = (px(28), px(30));
+        let card = widgets::card(content, (row as i32 * (WIDTH + look::GAP), 0), (WIDTH, TILE_HEIGHT));
+        card.set_border(0, look::WHITE);
+        ROWS.add(row, card);
+        let text = |font, color| {
+            let label = widgets::card_text(card, "", font, color);
+            label.set_long_mode(ffi::LV_LABEL_LONG_WRAP);
+            label.set_width(WIDTH - 2 * PADDING.0);
+            label
+        };
+        let title = text(look::list(), look::WHITE);
+        title.set_text(name);
+        title.set_position(PADDING.0, PADDING.1);
+        let channel = text(look::title(), look::WHITE);
+        channel.set_position(PADDING.0, px(136));
+        let signal = text(look::small_bold(), look::LIGHT);
+        let state = text(look::small_bold(), look::WHITE);
+        state.align(ffi::LV_ALIGN_BOTTOM_LEFT as _, PADDING.0, -px(26));
+        Self { card, channel, signal, state }
+    }
+
+    /// After `show_signal`, which it makes room for.
+    fn show(self, row: usize, is_watched: bool) {
+        let width = if is_watched { px(4) } else { 0 };
+        self.card.set_border_width(width);
+        // The outline moves nothing.
+        self.card.set_padding(-width);
+        let text = match is_watched {
+            true => tr("Watching now"),
+            false if ROWS.is_marked() && ROWS.current() == row => tr("Press to watch"),
+            false => "",
+        };
+        self.state.say(text);
+        let bottom = if text.is_empty() { 26 } else { 68 };
+        self.signal.align(ffi::LV_ALIGN_BOTTOM_LEFT as _, px(28), -px(bottom));
+    }
+
+    fn show_signal(self, is_there: bool) {
+        self.signal.say(tr(if is_there { "Signal detected" } else { "No signal" }));
+        self.signal.set_text_color(if is_there { look::GOOD } else { look::LIGHT });
+        self.card.child(0).set_text_color(if is_there { look::WHITE } else { look::LIGHT });
+    }
+}
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Source"));
-    let content = widgets::content(section, &GRID, &ROWS);
-    let label = |text: &str, row: usize| widgets::label(content, text, 1, row as _, 3);
+    let (page, content) = widgets::page(menu, tr("Source"));
     let input = tr("In");
-    let auto = if HAS_BUILT_IN_ANALOG { label(tr("Auto"), AUTO_ROW) } else { Object::NONE };
-    let hdzero = label("HDZero", HDZERO_ROW);
-    let analog = label(tr("Analog"), ANALOG_ROW);
-    let hdmi = label(&format!("HDMI {input}"), HDMI_ROW);
-    let av = label(&format!("AV {input}"), AV_ROW);
+    let (hdmi, av) = (format!("HDMI {input}"), format!("AV {input}"));
+    TILES.set(std::array::from_fn(|row| {
+        let name = match row {
+            HDZERO_ROW => "HDZero",
+            ANALOG_ROW => tr("Analog"),
+            HDMI_ROW => &hdmi,
+            AV_ROW => &av,
+            _ => tr("Auto"),
+        };
+        Tile::create(content, row, name)
+    }));
+    // Without the self-test, there is one row less.
+    let has_patterns = setting!(storage.selftest);
+    let back_row = PATTERN_ROW + usize::from(has_patterns);
+    ROWS.set_count(back_row + 1);
+    ROWS.create_below(content, BANDWIDTH_ROW, TILE_HEIGHT + px(28), back_row + 1 - BANDWIDTH_ROW, 0);
 
     // With "Auto", everything looks for both, so nobody has to know what the
     // transmitter uses. It takes longer.
     let bandwidths = [tr("Wide"), tr("Narrow"), tr("Auto")];
-    BANDWIDTH.create(content, tr("HDZero BW"), &bandwidths, BANDWIDTH_ROW as _);
+    BANDWIDTH.create(&ROWS, tr("HDZero BW"), &bandwidths, BANDWIDTH_ROW);
     BANDWIDTH.select(setting!(source.hdzero_bw) as _);
     if !HAS_BUILT_IN_ANALOG && !setting!(source.analog_auto) {
         // Older firmware let the pilot choose between NTSC and PAL.
         save_setting!(source.analog_auto = true);
     }
     if HAS_TWO_MODULES {
-        MODULE.create(content, tr("Analog Module"), &[tr("Built-in"), tr("Expansion")], MODULE_ROW as _);
+        MODULE.create(&ROWS, tr("Analog Module"), &[tr("Built-in"), tr("Expansion")], MODULE_ROW);
         MODULE.select(setting!(source.analog_module) as _);
     }
-    RATIO.create(content, tr("Analog Ratio"), &[tr("4:3"), tr("16:9")], RATIO_ROW as _);
+    RATIO.create(&ROWS, tr("Analog Ratio"), &[tr("4:3"), tr("16:9")], RATIO_ROW);
     RATIO.select(setting!(source.analog_ratio) as _);
 
-    let has_patterns = setting!(storage.selftest);
-    let pattern = if has_patterns { label("Display Pattern: Normal", PATTERN_ROW) } else { Object::NONE };
-    let back_row = PATTERN_ROW + usize::from(has_patterns);
-    label(&format!("< {}", tr("Back")), back_row);
-    ROWS.set_count(back_row + 1);
-    if !look::IS_SMALL {
-        let note = label(tr("Analog input requires Expansion Module"), NOTE_ROW);
-        note.set_font(look::note_font());
+    if has_patterns {
+        PATTERN_LABEL.set(ROWS.text_with_value(PATTERN_ROW, "Display Pattern", PATTERNS[0]));
     }
-    LABELS.set(Labels { auto, hdzero, analog, hdmi, av, pattern });
+    ROWS.back(back_row);
     page
 }
 
@@ -175,31 +222,41 @@ extern "C" fn source_status_timer() {
     if !IS_OPEN.load(Relaxed) {
         return;
     }
-    let state = |is_there: u8| match is_there {
-        0 => format!("#C0C0C0 {}#", tr("No signal")),
-        _ => format!("#00FF00 {}#", tr("Signal detected")),
-    };
     // SAFETY: plain numbers.
     let sources = unsafe { (&raw const ffi::g_source_info).read_volatile() };
-    let labels = LABELS.get();
-    labels.hdzero.set_text(&format!("HDZero: {}", hdzero_channel()));
-    let analog = if !HAS_BUILT_IN_ANALOG {
-        state(sources.av_bay_status)
-    } else if HAS_TWO_MODULES && setting!(source.analog_module) != ffi::SETTING_SOURCES_ANALOG_MODULE_INTERNAL {
-        tr("Expansion Module").to_string()
-    } else {
-        analog_channel()
+    let tiles = TILES.get();
+    let is_auto = HAS_BUILT_IN_ANALOG && setting!(source.auto_protocol_detect);
+    let watched = match app::source() {
+        ffi::SOURCE_HDMI_IN => HDMI_ROW,
+        ffi::SOURCE_AV_IN => AV_ROW,
+        _ if is_auto => AUTO_ROW,
+        ffi::SOURCE_HDZERO => HDZERO_ROW,
+        _ => ANALOG_ROW,
     };
-    labels.analog.set_text(&format!("{}: {analog}", tr("Analog")));
+    for (row, tile) in tiles.into_iter().enumerate() {
+        tile.show(row, row == watched);
+    }
+
+    tiles[HDZERO_ROW].channel.say(&hdzero_channel());
+    if !HAS_BUILT_IN_ANALOG {
+        tiles[ANALOG_ROW].show_signal(sources.av_bay_status != 0);
+    } else if HAS_TWO_MODULES && setting!(source.analog_module) != ffi::SETTING_SOURCES_ANALOG_MODULE_INTERNAL {
+        tiles[ANALOG_ROW].channel.say("");
+        tiles[ANALOG_ROW].signal.say(tr("Expansion Module"));
+    } else {
+        tiles[ANALOG_ROW].channel.say(&analog_channel());
+        tiles[ANALOG_ROW].signal.say("");
+    }
     if HAS_BUILT_IN_ANALOG {
-        labels.auto.set_text(&format!("{}: {}", tr("Auto"), tagged_channel(is_analog())));
+        // What the channel can be used for goes below its name.
+        let channel = tagged_channel(is_analog());
+        let (name, use_for) = channel.split_once('/').unwrap_or((&channel, ""));
+        tiles[AUTO_ROW].channel.say(name);
+        tiles[AUTO_ROW].signal.say(use_for);
     }
-    labels.hdmi.set_text(&format!("HDMI {}: {}", tr("In"), state(sources.hdmi_in_status)));
-    labels.av.set_text(&format!("AV {}: {}", tr("In"), state(sources.av_in_status)));
-    if setting!(storage.selftest) {
-        let pattern = PATTERNS[usize::from(PATTERN.load(Relaxed))];
-        labels.pattern.set_text(&format!("Display Pattern: {pattern}"));
-    }
+    tiles[HDMI_ROW].show_signal(sources.hdmi_in_status != 0);
+    tiles[AV_ROW].show_signal(sources.av_in_status != 0);
+    PATTERN_LABEL.get().say(PATTERNS[usize::from(PATTERN.load(Relaxed))]);
 }
 
 /// What can wait for the recorder.

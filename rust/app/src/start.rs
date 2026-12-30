@@ -21,8 +21,6 @@ pub static global_sdl_mutex: crate::shared::Shared<*mut std::ffi::c_void> =
 /// The scan at the start still has the menu.
 static SCANNING: AtomicBool = AtomicBool::new(false);
 
-const ACCENT: ffi::lv_color_t = rgb(0xff, 0xb0, 0); // As in `ui/look.rs`
-
 /// How long to wait before the backpack is turned on, in seconds. Turning it on
 /// while the goggles are still busy starting makes the ESP32 hang.
 const BACKPACK_WAIT: u32 = 5;
@@ -181,18 +179,20 @@ unsafe fn start_lvgl() {
         let font = &raw const ffi::lv_font_montserrat_16;
         #[cfg(not(feature = "boxpro"))]
         let font = &raw const ffi::lv_font_montserrat_26;
-        let theme = ffi::lv_theme_default_init(display, rgb(255, 255, 255), ACCENT, false, font);
+        let theme = ffi::lv_theme_default_init(display, rgb(255, 255, 255), rgb(255, 255, 255), false, font);
         ffi::lv_disp_set_theme(display, theme);
     }
     Object::screen().set_background(rgb(64, 64, 64));
 }
 
-/// One line near the top of the screen, over menus and video alike.
+/// One line over menus and video alike.
 #[derive(Default)]
 struct Notice {
     label: Option<Object>,
     /// The text that is shown. Those who give it always give the same pointer.
     shown: Option<*const c_char>,
+    /// Where it is now.
+    in_menu: bool,
 }
 
 impl Notice {
@@ -203,25 +203,24 @@ impl Notice {
         let urgent = unsafe { some(ffi::dvr_transition_status()).or_else(|| some(ffi::display_sleep_notice())) };
         // SAFETY: as above.
         let notice = urgent.or_else(|| unsafe { some(ffi::battery_alert_notice()) });
-        if notice == self.shown {
+        let in_menu = is_in_menu();
+        if notice == self.shown && (in_menu == self.in_menu || notice.is_none()) {
             return;
         }
+        let is_new = notice != self.shown;
         self.shown = notice;
+        self.in_menu = in_menu;
         let label = *self.label.get_or_insert_with(|| {
             let label = Object::top_layer().label();
-            label.set_background(rgb(0, 0, 0));
-            label.set_background_opacity(ffi::LV_OPA_90 as u8);
-            label.set_text_color(rgb(0xff, 0xff, 0x70));
-            label.set_padding(12);
-            // Clear of the icons and the first rows of the flight controller.
-            label.center_top(percent(22));
+            label.align_text(ffi::LV_TEXT_ALIGN_CENTER);
             label
         });
         if let Some(text) = notice {
+            place_notice(label, in_menu);
             // SAFETY: a C string that never changes.
             label.set_text(unsafe { CStr::from_ptr(ffi::translate_string(text, g_setting.language.lang as _)) });
             label.show(true);
-            if urgent.is_some() {
+            if is_new && urgent.is_some() {
                 // SAFETY: any thread may beep.
                 unsafe { ffi::beep_dur(ffi::BEEP_SHORT as c_int) };
             }
@@ -229,6 +228,47 @@ impl Notice {
             label.set_text(c"");
             label.show(false);
         }
+    }
+}
+
+/// The pilot sees the menu, and not the video.
+fn is_in_menu() -> bool {
+    let menu_states = [
+        ffi::APP_STATE_MAINMENU,
+        ffi::APP_STATE_SUBMENU,
+        ffi::APP_STATE_SUBMENU_ITEM_FOCUSED,
+        ffi::APP_STATE_WIFI,
+        ffi::APP_STATE_USER_INPUT_DISABLED,
+    ];
+    // SAFETY: a plain value.
+    menu_states.contains(&unsafe { (&raw const ffi::g_app_state).read_volatile() })
+}
+
+/// In the menu, a strip above everything else, so that it covers no text. Over the
+/// video, a box near the top.
+fn place_notice(label: Object, in_menu: bool) {
+    use crate::ui::look;
+    label.set_background(if in_menu { look::WHITE } else { rgb(0, 0, 0) });
+    label.set_background_opacity(if in_menu { 255 } else { ffi::LV_OPA_90 as u8 });
+    label.set_text_color(if in_menu { look::BLACK } else { rgb(0xff, 0xff, 0x70) });
+    if in_menu {
+        label.set_font(look::small_bold());
+        label.set_padding(look::px(2));
+        label.set_width(look::SCREEN.0);
+        label.center_top(0);
+    } else {
+        // SAFETY: a table.
+        label.set_font(unsafe {
+            if look::IS_SMALL {
+                &ffi::lv_font_montserrat_16
+            } else {
+                &ffi::lv_font_montserrat_26
+            }
+        });
+        label.set_padding(12);
+        label.set_width(crate::lvgl::FIT);
+        // Clear of the icons and the first rows of the flight controller.
+        label.center_top(percent(22));
     }
 }
 

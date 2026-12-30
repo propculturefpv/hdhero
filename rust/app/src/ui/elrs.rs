@@ -5,11 +5,11 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 use super::app::{self, save_setting, setting};
 use super::look;
-use super::menu::Page;
+use super::menu::{self, Page, RightButton};
 use super::widgets::{self, Choice, Rows};
 use crate::ffi;
 use crate::language::tr;
-use crate::lvgl::{percent, rgb, Cells, Grid, Object, Timer, CENTER, LAST, START};
+use crate::lvgl::{Object, Timer};
 use crate::shared::Shared;
 use crate::util::time_s;
 
@@ -22,24 +22,10 @@ const POWER_ROW: usize = 5;
 const WIFI_ROW: usize = 6;
 const BIND_ROW: usize = 7;
 const BACK_ROW: usize = 8;
-const PREVIEW_ROW: usize = 9;
-const EXPLANATION_ROW: usize = 10;
-const CANCEL_ROW: usize = 12;
 
-pub static PAGE: Page = Page { enter, turn, click, right_button, ..Page::new("ELRS", &ROWS, create) };
+pub static PAGE: Page =
+    Page { hint, enter, turn, click, right_button: RightButton::Own(right_button), ..Page::new("ELRS", &ROWS, create) };
 static ROWS: Rows = Rows::new(BACK_ROW as i32 + 1);
-
-static GRID: Grid = if look::IS_SMALL {
-    Grid {
-        columns: &[106, 140, 106, 106, 106, 106, LAST],
-        rows: &[40, 40, 40, 40, 40, 40, 40, 26, 26, 40, 40, 28, 28, 28, LAST],
-    }
-} else {
-    Grid {
-        columns: &[160, 220, 160, 160, 160, 160, LAST],
-        rows: &[60, 60, 60, 60, 60, 60, 60, 40, 40, 60, 60, 40, 40, 40, LAST],
-    }
-};
 
 /// Of the backpack: the answer to each command, and the end of the binding.
 const STARTED: u8 = b'P';
@@ -57,85 +43,56 @@ static IS_BINDING: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Copy)]
 struct Labels {
-    send: Object,
-    /// Name and state.
-    wifi: [Object; 2],
-    bind: [Object; 2],
-    preview: Object,
+    /// What each of them does now.
+    wifi: Object,
+    bind: Object,
     explanation: Object,
-    how_to_cancel: Object,
 }
 
-static LABELS: Shared<Labels> = Shared::new(Labels {
-    send: Object::NONE,
-    wifi: [Object::NONE; 2],
-    bind: [Object::NONE; 2],
-    preview: Object::NONE,
-    explanation: Object::NONE,
-    how_to_cancel: Object::NONE,
-});
+static LABELS: Shared<Labels> =
+    Shared::new(Labels { wifi: Object::NONE, bind: Object::NONE, explanation: Object::NONE });
+
+fn hint() -> &'static str {
+    if IS_BINDING.load(Relaxed) {
+        "Right button: cancel binding"
+    } else {
+        "Hold dial: back. Right button: cancel binding"
+    }
+}
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, "ELRS");
-    let content = widgets::content(section, &GRID, &ROWS);
+    let (page, content) = widgets::page(menu, "ELRS");
+    // Room for two lines, whatever they say.
+    let explanation = widgets::note(content, "\n");
+    ROWS.create(content, BACK_ROW + 1, widgets::space(explanation));
     let on_off = [tr("On"), tr("Off")];
 
-    POWER.create(content, tr("Backpack"), &on_off, POWER_ROW as _);
-    POWER.select(i32::from(!setting!(elrs.enable)));
-    let send = widgets::label(content, &format!("{} VTX", tr("Send")), 1, SEND_ROW as _, 1);
-    CONTROL.create(content, &format!("VTX {}", tr("Control")), &on_off, CONTROL_ROW as _);
+    ROWS.text(SEND_ROW, &format!("{} VTX", tr("Send")));
+    CONTROL.create(&ROWS, &format!("VTX {}", tr("Control")), &on_off, CONTROL_ROW);
     CONTROL.select(i32::from(!setting!(elrs.vtx_send_enable)));
-    AUTO_SEND.create(content, &format!("{} VTX", tr("Auto Send")), &on_off, AUTO_SEND_ROW as _);
+    AUTO_SEND.create(&ROWS, &format!("{} VTX", tr("Auto Send")), &on_off, AUTO_SEND_ROW);
     AUTO_SEND.select(i32::from(!setting!(elrs.auto_send_vtx)));
     let sent = tr("VTX Sent");
-    SENT.create(content, &format!("{sent} OSD"), &[tr("On"), tr("Long press"), tr("Off")], SENT_ROW as _);
+    SENT.create(&ROWS, &format!("{sent} OSD"), &[tr("On"), tr("Long press"), tr("Off")], SENT_ROW);
     SENT.select(setting!(elrs.vtx_sent_osd) as _);
     let styles = [tr("Normal"), tr("Subtle")];
-    SENT_STYLE.create(content, &format!("{sent} {}", tr("Style")), &styles, SENT_STYLE_ROW as _);
+    SENT_STYLE.create(&ROWS, &format!("{sent} {}", tr("Style")), &styles, SENT_STYLE_ROW);
     SENT_STYLE.select(setting!(elrs.vtx_sent_style) as _);
-    let with_state = |name: &str, row: usize| {
-        [(name, 1), (tr("Click to start"), 2)].map(|(text, column)| widgets::label(content, text, column, row as _, 1))
-    };
-    let wifi = with_state("WiFi", WIFI_ROW);
-    let bind = with_state(tr("Bind"), BIND_ROW);
-    widgets::back(content, BACK_ROW);
+    POWER.create(&ROWS, tr("Backpack"), &on_off, POWER_ROW);
+    POWER.select(i32::from(!setting!(elrs.enable)));
+    let wifi = ROWS.text_with_value(WIFI_ROW, "WiFi", tr("Click to start"));
+    let bind = ROWS.text_with_value(BIND_ROW, tr("Bind"), tr("Click to start"));
+    ROWS.back(BACK_ROW);
 
-    let preview = content.label();
-    preview.set_background(rgb(1, 1, 1));
-    preview.set_corner_radius(50);
-    preview.set_padding(4);
-    preview.set_font(look::text_font());
-    preview.place((START, CENTER), Cells(1, 3), Cells(PREVIEW_ROW as _, 1));
-
-    let explanation = widgets::note(content, "", EXPLANATION_ROW);
-    explanation.set_width(percent(90));
-    explanation.align_text(ffi::LV_TEXT_ALIGN_AUTO);
-
-    let how_to_cancel = widgets::note(content, tr("* Press right button to cancel binding"), CANCEL_ROW);
-    how_to_cancel.show(false);
-    // SAFETY: never written to.
-    how_to_cancel.set_font(unsafe { &ffi::lv_font_montserrat_16 });
-    how_to_cancel.place((START, START), Cells(1, 3), Cells(CANCEL_ROW as _, 2));
-
-    LABELS.set(Labels { send, wifi, bind, preview, explanation, how_to_cancel });
-    update_preview();
+    LABELS.set(Labels { wifi, bind, explanation });
+    explain();
     update_rows();
     page
 }
 
 /// What the video will show, and when.
-fn update_preview() {
-    let Labels { preview, explanation, .. } = LABELS.get();
+fn explain() {
     let is_subtle = SENT_STYLE.selected() == ffi::SETTING_VTX_SENT_STYLE_SUBTLE as c_int;
-    if is_subtle {
-        preview.set_text("VTX SENT");
-        preview.set_background_opacity(0);
-        preview.set_text_color(rgb(0, 0xb0, 0));
-    } else {
-        preview.set_text("  R5  VTX SENT  ");
-        preview.set_background_opacity(255);
-        preview.set_text_color(rgb(0, 0xff, 0));
-    }
     let when = match SENT.selected() as _ {
         ffi::SETTING_VTX_SENT_OSD_DELIBERATE => "Shown only after a dial long press or an explicit Send VTX",
         ffi::SETTING_VTX_SENT_OSD_OFF => "Never shown",
@@ -146,7 +103,7 @@ fn update_preview() {
     } else {
         "Normal: channel and label in bright green on a black box"
     };
-    explanation.set_text(&format!("{}.\n{}.", tr(when), tr(how)));
+    LABELS.get().explanation.set_text(&format!("{}.\n{}.", tr(when), tr(how)));
 }
 
 fn is_on() -> bool {
@@ -156,27 +113,18 @@ fn is_on() -> bool {
 fn update_rows() {
     let is_on = is_on();
     let can_send = is_on && setting!(elrs.vtx_send_enable);
-    CONTROL.enable(is_on);
-    for choice in [&AUTO_SEND, &SENT, &SENT_STYLE] {
-        choice.enable(can_send);
-    }
-    let labels = LABELS.get();
-    labels.send.enable(can_send);
-    for label in labels.wifi.into_iter().chain(labels.bind) {
-        label.enable(is_on);
-    }
     for row in [SEND_ROW, AUTO_SEND_ROW, SENT_ROW, SENT_STYLE_ROW] {
-        ROWS.allow(row, can_send);
+        ROWS.enable(row, can_send);
     }
     for row in [CONTROL_ROW, WIFI_ROW, BIND_ROW] {
-        ROWS.allow(row, is_on);
+        ROWS.enable(row, is_on);
     }
 }
 
 fn reset_states() {
     let Labels { wifi, bind, .. } = LABELS.get();
-    for state in [wifi[1], bind[1]] {
-        state.set_text(tr("Click to start"));
+    for state in [wifi, bind] {
+        show(state, look::LIGHT, "Click to start");
     }
 }
 
@@ -219,7 +167,7 @@ fn request_id() {
         timer.delete();
         let [flags, id @ ..] = status;
         if flags & 4 != 0 {
-            LABELS.get().bind[1].set_text(&format!("UID: {}", id.map(|byte| byte.to_string()).join(",")));
+            LABELS.get().bind.set_text(&format!("UID: {}", id.map(|byte| byte.to_string()).join(",")));
         }
     });
 }
@@ -234,7 +182,7 @@ fn start(mode: u8, state: Object) -> bool {
     app::draw();
     let is_started = await_answer(STARTED, 1000) == ffi::AWAIT_SUCCESS;
     if !is_started {
-        show(state, "FF0000", "FAILED");
+        show(state, look::BAD, "FAILED");
     }
     is_started
 }
@@ -245,8 +193,9 @@ fn await_answer(answer: u8, milliseconds: u32) -> ffi::mspAwaitResposne_e {
     unsafe { ffi::msp_await_resposne(ffi::MSP_SET_MODE as _, 1, &mut answer, milliseconds) }
 }
 
-fn show(state: Object, color: &str, text: &str) {
-    state.set_text(&format!("#{color} {}#", tr(text)));
+fn show(state: Object, color: ffi::lv_color_t, text: &str) {
+    state.set_text(tr(text));
+    state.set_text_color(color);
 }
 
 fn click(row: usize) {
@@ -278,16 +227,16 @@ fn click(row: usize) {
         AUTO_SEND_ROW => save_setting!(elrs.auto_send_vtx = AUTO_SEND.select_next() == 0),
         SENT_ROW => {
             save_setting!(elrs.vtx_sent_osd = SENT.select_next() as _);
-            update_preview();
+            explain();
         }
         SENT_STYLE_ROW => {
             save_setting!(elrs.vtx_sent_style = SENT_STYLE.select_next() as _);
-            update_preview();
+            explain();
         }
         WIFI_ROW => {
-            let state = LABELS.get().wifi[1];
+            let state = LABELS.get().wifi;
             if start(b'W', state) {
-                show(state, "00FF00", "Success");
+                show(state, look::GOOD, "Success");
             }
         }
         BIND_ROW => bind(),
@@ -297,24 +246,24 @@ fn click(row: usize) {
 
 /// Waits for the transmitter, up to two minutes. The rest of the app goes on.
 fn bind() {
-    let Labels { bind: [_, state], how_to_cancel, .. } = LABELS.get();
+    let state = LABELS.get().bind;
     if !start(b'B', state) {
         return;
     }
     state.set_text(&format!("{}...", tr("Binding")));
-    how_to_cancel.show(true);
     IS_BINDING.store(true, Relaxed);
+    menu::show_frame();
     app::draw();
     let answer = app::without_lock(|| await_answer(BOUND, 120_000));
     match answer {
         ffi::AWAIT_SUCCESS => {
-            show(state, "00FF00", "Success");
+            show(state, look::GOOD, "Success");
             request_id();
         }
-        ffi::AWAIT_TIMEDOUT => show(state, "FEBE00", "Timeout"),
-        ffi::AWAIT_FAILED => show(state, "FF0000", "FAILED"),
+        ffi::AWAIT_TIMEDOUT => show(state, look::WHITE, "Timeout"),
+        ffi::AWAIT_FAILED => show(state, look::BAD, "FAILED"),
         _ => {
-            show(state, "FEBE00", "Cancelled");
+            show(state, look::WHITE, "Cancelled");
             // Only turning it off ends the binding.
             // SAFETY: LVGL's mutex is held.
             unsafe { ffi::disable_esp32() };
@@ -329,7 +278,6 @@ fn bind() {
             }
         }
     }
-    how_to_cancel.show(false);
     IS_BINDING.store(false, Relaxed);
 }
 

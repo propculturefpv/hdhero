@@ -48,7 +48,7 @@ SYMBOLS = "0xf053,0xf054,0xf55a"
 HEADINGS = ["Update", "Goggle", "Firmware", "Format SD Card", "Repair SD Card", "Clear DVR Folder", "Reset all settings",
             "Set Clock", "Apply Settings", "DO NOT POWER OFF", "WAIT", "Flashing", "FAILED", "SUCCESS", "Update complete",
             "Settings reset", "Delete", "Status", "Analog", "Auto", "Expansion", "SD Card Format Status",
-            "SD Card Repair Status", "Formatting", "Repairing", "Menu"]
+            "SD Card Repair Status", "Formatting", "Repairing", "Menu", "not found", "Delete recording"]
 
 
 def translations(path):

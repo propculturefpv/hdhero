@@ -7,26 +7,22 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicPtr, Ordering::Relaxed};
 use std::sync::Mutex;
 
+use super::look::{self, px};
 use super::playback::with_suffix;
-use super::{app, look, style};
-use crate::ffi::{self, lv_color_t, lv_img_dsc_t, media_info_t, player_cmd_t};
+use super::{app, widgets};
+use crate::ffi::{self, lv_color_t, media_info_t, player_cmd_t};
 use crate::log::{error, info};
-use crate::lvgl::{rgb, Lock, Object, INDICATOR, KNOB, MAIN, PRESSED};
+use crate::lvgl::paint::Painter;
+use crate::lvgl::{Lock, Object};
 use crate::shared::Shared;
 
-extern "C" {
-    static img_Play_0: lv_img_dsc_t;
-    static img_Stop_0: lv_img_dsc_t;
-    static img_star: lv_img_dsc_t;
-}
-
-const SCREEN: (i32, i32) = if look::IS_SMALL { (1280, 720) } else { (1920, 1080) };
-const BAR: (i32, i32) = if look::IS_SMALL { (460, 56) } else { (700, 84) };
-const BUTTON: i32 = if look::IS_SMALL { 32 } else { 48 };
-const GAP: i32 = if look::IS_SMALL { 4 } else { 16 };
-const LINE: (i32, i32) = if look::IS_SMALL { (260, 2) } else { (400, 3) };
-/// Where the line starts.
-const LINE_X: i32 = GAP + BUTTON + GAP;
+const SCREEN: (i32, i32) = (px(1920), px(1080));
+const BAR: (i32, i32) = (look::WIDTH, px(104));
+const BUTTON: i32 = px(48);
+/// Where the line starts, and its size. The time is after it.
+const LINE_X: i32 = px(28) + BUTTON + px(36);
+const LINE: (i32, i32) = (px(1330), px(8));
+const STAR: i32 = px(30);
 
 const MOST_STARS: usize = 10;
 /// With each step of the dial.
@@ -113,53 +109,28 @@ fn create(stars: &[u32]) {
     background.set_border_width(0);
     background.set_corner_radius(0);
 
-    let bar = screen.panel();
-    bar.never_scroll();
+    let bar = screen.area();
     bar.set_size(BAR.0, BAR.1);
-    bar.set_position((SCREEN.0 - BAR.0) >> 1, SCREEN.1 - 160);
-    bar.set_background(rgb(0x26, 0x26, 0x26));
-    bar.set_opacity(90);
-    bar.set_corner_radius(0);
-    bar.set_border_width(0);
+    bar.set_position(look::MARGIN, SCREEN.1 - BAR.1 - px(48));
+    bar.set_background(look::CARD);
+    bar.set_background_opacity(230);
 
-    let button = bar.image();
+    let button = bar.area();
     button.set_size(BUTTON, BUTTON);
-    button.set_position(GAP, 0);
+    button.align(ffi::LV_ALIGN_LEFT_MID as _, px(28), 0);
+    button.on_paint(paint_button);
 
-    let line = bar.slider();
-    line.remove_all_styles();
-    line.add_style(&style::SLIDER, MAIN);
-    line.add_style(&style::SLIDER_FILLING, INDICATOR);
-    line.add_style(&style::SLIDER_PRESSED, INDICATOR | PRESSED);
-    line.add_style(&style::SLIDER_KNOB, KNOB);
-    line.add_style(&style::SLIDER_PRESSED, KNOB | PRESSED);
-    line.set_position(LINE_X, 20);
-    line.set_size(LINE.0, LINE.1);
-    line.set_slider_range(0, 100);
-    line.set_slider_value(0);
+    let line = widgets::progress_bar(bar, LINE);
+    line.align(ffi::LV_ALIGN_LEFT_MID as _, LINE_X, 0);
+    line.set_bar_range(0, 100);
+    line.set_value(0);
 
-    let time = bar.label();
-    time.set_text("00:00/00:00");
-    // SAFETY: never written to.
-    time.set_font(unsafe {
-        if look::IS_SMALL {
-            &ffi::lv_font_montserrat_14
-        } else {
-            &ffi::lv_font_montserrat_26
-        }
-    });
-    time.align_text(ffi::LV_TEXT_ALIGN_CENTER);
-    time.set_padding_top(12);
-    time.set_long_mode(ffi::LV_LABEL_LONG_SCROLL_CIRCULAR);
-    time.set_text_color(rgb(0xc0, 0xc0, 0xc0));
-    time.set_position(LINE_X + LINE.0 + GAP, 0);
-    time.set_size(160, BUTTON);
+    let time = widgets::text(bar, "00:00/00:00", look::row_bold(), look::WHITE);
+    time.align(ffi::LV_ALIGN_RIGHT_MID as _, -px(28), 0);
 
     let all = stars.iter().map(|&seconds| {
-        let object = bar.image();
-        // SAFETY: never written to.
-        object.set_image(unsafe { &img_star });
-        object.set_position(LINE_X, 20);
+        let object = widgets::star(bar, STAR);
+        object.set_position(LINE_X, STAR_Y);
         Star { object, seconds }
     });
     *STARS.lock().unwrap() = Stars { all: all.collect(), are_placed: false };
@@ -172,6 +143,20 @@ fn create(stars: &[u32]) {
     LENGTH.store(0, Relaxed);
 }
 
+/// Above the line.
+const STAR_Y: i32 = px(12);
+
+/// What a press does now.
+fn paint_button(_: Object, painter: &Painter) {
+    if IS_PLAYING.load(Relaxed) {
+        for x in [px(8), px(28)] {
+            painter.fill((x, px(4)), (px(12), px(40)), look::WHITE, 255);
+        }
+    } else {
+        painter.shape(&[(px(8), px(4)), (px(44), px(24)), (px(8), px(44))], look::WHITE);
+    }
+}
+
 /// `value` as a part of 100, or 0 if `whole` is not known.
 fn percent(value: u64, whole: u32) -> i32 {
     (value * 100).checked_div(whole.into()).unwrap_or(0) as _
@@ -181,21 +166,19 @@ fn show_time() {
     let Parts { line, time, .. } = PARTS.get();
     if MEDIA.load(Relaxed).is_null() {
         time.set_text("Bad file");
-        line.set_slider_value(0);
+        line.set_value(0);
         return;
     }
     let (now, length) = (POSITION.load(Relaxed) as u32, LENGTH.load(Relaxed) as u32);
     let text = |ms: u32| format!("{:02}:{:02}", ms / 60_000, ms % 60_000 / 1000);
     time.set_text(&format!("{}/{}", text(now), text(length)));
-    line.set_slider_value(percent(now.into(), length));
+    line.set_value(percent(now.into(), length));
 
     let mut stars = STARS.lock().unwrap();
     if !stars.are_placed {
-        // SAFETY: never written to.
-        let half = unsafe { img_star.header.w() } as i32 / 2;
         for star in &stars.all {
             let x = LINE.0 * percent(u64::from(star.seconds) * 1000, length) / 100;
-            star.object.set_position(LINE_X + x - half, 20);
+            star.object.set_position(LINE_X + x - STAR / 2, STAR_Y);
         }
         stars.are_placed = length != 0;
     }
@@ -207,14 +190,7 @@ fn update() {
     let is_shown = IS_BAR_SHOWN.load(Relaxed);
     bar.show(is_shown);
     if is_shown {
-        // SAFETY: never written to.
-        button.set_image(unsafe {
-            if IS_PLAYING.load(Relaxed) {
-                &img_Stop_0
-            } else {
-                &img_Play_0
-            }
-        });
+        button.repaint();
         show_time();
     }
 }
@@ -279,7 +255,7 @@ fn seek(distance: i32) {
     }
 }
 
-fn close() {
+pub fn close() {
     let media = MEDIA.load(Relaxed);
     if !media.is_null() {
         // The player's thread may wait for the mutex, and this waits for it.

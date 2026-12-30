@@ -2,11 +2,11 @@
 
 use super::app::{self, save_setting, setting};
 use super::menu::Page;
+use super::osd_positions;
 use super::widgets::{self, Choice, Rows};
-use super::{look, osd_positions};
 use crate::ffi;
 use crate::language::tr;
-use crate::lvgl::{Grid, Object, LAST};
+use crate::lvgl::Object;
 
 const ORBIT_ROW: usize = 0;
 const MODE_ROW: usize = 1;
@@ -17,27 +17,13 @@ const BACK_ROW: usize = 4;
 pub static PAGE: Page = Page { click, ..Page::new("OSD", &ROWS, create) };
 static ROWS: Rows = Rows::new(BACK_ROW as i32 + 1);
 
-static GRID: Grid = if look::IS_SMALL {
-    Grid { columns: &[106, 120, 106, 106, 80, 106, LAST], rows: &[40, 40, 40, 40, 40, 40, 40, 40, 40, 40, LAST] }
-} else {
-    Grid { columns: &[160, 180, 160, 160, 120, 160, LAST], rows: &[60, 60, 60, 60, 60, 60, 60, 60, 60, 60, LAST] }
-};
-
 static ORBIT: Choice = Choice::new();
 /// 4x3 or 16x9.
 static MODE: Choice = Choice::new();
 static AT_STARTUP: Choice = Choice::new();
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, "OSD");
-    let content = widgets::content(section, &GRID, &ROWS);
-
-    widgets::label(content, tr("Adjust OSD Elements"), 1, ELEMENTS_ROW as _, 1);
-    ORBIT.create(content, &format!("OSD {}", tr("Orbit")), &[tr("Off"), tr("Min"), tr("Max")], ORBIT_ROW as _);
-    MODE.create(content, &format!("OSD {}", tr("Mode")), &["4x3", "16x9"], MODE_ROW as _);
-    let options = [tr("Show"), tr("Hide"), tr("Last")];
-    AT_STARTUP.create(content, tr("At Startup"), &options, STARTUP_ROW as _);
-    widgets::back(content, BACK_ROW);
+    let (page, content) = widgets::page(menu, "OSD");
     let note = [
         tr("Note: The positioning preview will display all OSD elements. Some elements might"),
         tr("not show during normal operation, depending on input source and conditions"),
@@ -45,8 +31,15 @@ fn create(menu: Object) -> Object {
         tr("Positions can be set for 4x3 and 16x9 modes separately"),
         tr("the Show Element toggle is shared between both modes"),
     ];
-    let note = format!("{}\n{}.\n{},\n{}.\n{}.", note[0], note[1], note[2], note[3], note[4]);
-    widgets::note(content, &note, BACK_ROW + 1);
+    let note = format!("{} {}.\n{}, {}.\n{}.", note[0], note[1], note[2], note[3], note[4]);
+    let rest = widgets::space(widgets::note(content, &note));
+    ROWS.create(content, BACK_ROW + 1, rest);
+
+    ORBIT.create(&ROWS, &format!("OSD {}", tr("Orbit")), &[tr("Off"), tr("Min"), tr("Max")], ORBIT_ROW);
+    MODE.create(&ROWS, &format!("OSD {}", tr("Mode")), &["4x3", "16x9"], MODE_ROW);
+    AT_STARTUP.create(&ROWS, tr("At Startup"), &[tr("Show"), tr("Hide"), tr("Last")], STARTUP_ROW);
+    ROWS.text(ELEMENTS_ROW, tr("Adjust OSD Elements"));
+    ROWS.back(BACK_ROW);
 
     ORBIT.select(setting!(osd.orbit));
     update_mode();

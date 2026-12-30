@@ -1,19 +1,21 @@
 //! The recordings on the SD card, newest first, except the marked ones, which
 //! come last.
 
-use std::ffi::{CString, OsStr, OsString};
+use std::ffi::{CStr, CString, OsStr, OsString};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Mutex;
 
-use super::menu::Page;
+use super::look::{self, px};
+use super::menu::{self, Page, RightButton};
+use super::question::Question;
 use super::widgets::{self, Rows};
-use super::{app, clip_player, look, style};
+use super::{app, clip_player};
 use crate::ffi;
 use crate::language::tr;
 use crate::log::{debug, error, info};
-use crate::lvgl::{Object, MAIN};
+use crate::lvgl::{Object, DIAL};
 use crate::osd;
 use crate::shared::Shared;
 use crate::util::clip_files;
@@ -23,39 +25,53 @@ pub static PAGE: Page = Page {
     leave,
     turn: |key| pb_key(key),
     click: |_| pb_key(ffi::DIAL_KEY_CLICK as _),
-    right_button: |is_short| pb_key(if is_short { ffi::RIGHT_KEY_CLICK } else { ffi::RIGHT_KEY_PRESS } as _),
+    hint: || "Hold dial: back. Right button: star. Hold it: delete",
+    fact,
+    summary: |_| {
+        let free = super::status_bar::free_space();
+        Some((tr("SD Card").to_owned(), free)).into_iter().filter(|(_, free)| !free.is_empty()).collect()
+    },
+    right_button: RightButton::Own(|is_short| {
+        pb_key(if is_short { ffi::RIGHT_KEY_CLICK } else { ffi::RIGHT_KEY_PRESS } as _);
+    }),
     ..Page::new("Playback", &ROWS, create)
 };
 static ROWS: Rows = Rows::new(0);
 
 const COLUMNS: usize = 3;
 /// On each page of the list.
-const TILES: usize = 9;
-const PREVIEW: (i32, i32) = if look::IS_SMALL { (200, 120) } else { (320, 180) };
-const GAP: (i32, i32) = (30, 50);
+const TILES: usize = 6;
+const PADDING: i32 = px(10);
+const TILE_SIZE: (i32, i32) = ((look::WIDTH - 2 * look::GAP) / COLUMNS as i32, px(390));
+const PREVIEW: (usize, usize) = ((TILE_SIZE.0 - 2 * PADDING) as usize, px(292) as usize);
 
 const MARK: &[u8] = b"hot_";
 const MOST_CLIPS: usize = 999;
 /// Longer names are too long for other parts of the app.
 const NAME_SIZE: usize = 64;
 
-extern "C" {
-    static img_star: ffi::lv_img_dsc_t;
-    static img_arrow1: ffi::lv_img_dsc_t;
-}
-
 #[derive(Clone, Copy)]
 struct Tile {
+    card: Object,
     preview: Object,
-    arrow: Object,
     star: Object,
     label: Object,
+    /// Null until the page is made.
+    pixels: *mut Pixels,
 }
-static TILE: Shared<[Tile; TILES]> =
-    Shared::new([Tile { preview: Object::NONE, arrow: Object::NONE, star: Object::NONE, label: Object::NONE }; TILES]);
-/// Asks before it deletes.
-static QUESTION: Shared<Object> = Shared::new(Object::NONE);
-static IS_ASKING: AtomicBool = AtomicBool::new(false);
+static TILE: Shared<[Tile; TILES]> = Shared::new(
+    [Tile {
+        card: Object::NONE,
+        preview: Object::NONE,
+        star: Object::NONE,
+        label: Object::NONE,
+        pixels: std::ptr::null_mut(),
+    }; TILES],
+);
+
+/// The previews, as large as they are shown. LVGL would read a file again for each
+/// part of it that it draws, and could not make it larger.
+type Pixels = [ffi::lv_color_t; PREVIEW.0 * PREVIEW.1];
 static IS_PLAYING: AtomicBool = AtomicBool::new(false);
 
 struct Clip {
@@ -89,98 +105,127 @@ fn directory() -> PathBuf {
     "/mnt/extsd/DCIM/100HDZRO/".into()
 }
 
-fn place(tile: usize) -> (i32, i32) {
-    ((tile % COLUMNS) as i32 * (PREVIEW.0 + GAP.0), (tile / COLUMNS) as i32 * (PREVIEW.1 + GAP.1))
+/// Which one it is, of how many.
+fn fact() -> String {
+    let clips = CLIPS.lock().unwrap();
+    match clips.all.len() {
+        0 => String::new(),
+        count => widgets::place(clips.current, count),
+    }
 }
 
 fn create(menu: Object) -> Object {
-    let (page, section) = widgets::page(menu, tr("Playback"));
-    if look::IS_SMALL {
-        section.set_padding_top(68);
-    }
-    let content = section.panel();
-    content.set_size(look::PAGE.0, look::PAGE.1);
-    content.never_scroll();
-    content.add_style(&style::CONTENT, MAIN);
-    if !look::IS_SMALL {
-        // Else the third column would not fit.
-        content.move_x(-GAP.0);
-    }
-
+    let (page, content) = widgets::page(menu, tr("Playback"));
     TILE.set(std::array::from_fn(|i| {
-        let (x, y) = place(i);
-        let preview = content.image();
-        preview.set_size(PREVIEW.0, PREVIEW.1);
-        preview.add_style(&style::NO_FRAME, MAIN);
-        preview.set_position(x + GAP.0 / 2, y);
-        let arrow = content.image();
-        let star = content.image();
-        // SAFETY: never written to.
-        unsafe {
-            arrow.set_image(&img_arrow1);
-            star.set_image(&img_star);
-        }
-        star.set_position(x + 5, y);
-        let label = content.label();
-        label.set_font(look::text_font());
-        label.set_text_color(look::TEXT);
-        label.set_long_mode(ffi::LV_LABEL_LONG_SCROLL_CIRCULAR);
-        label.align_text(ffi::LV_TEXT_ALIGN_CENTER);
-        // About right until the text is known.
-        arrow.set_position(x + PREVIEW.0 / 4 - 10, y + PREVIEW.1 + 10);
-        label.set_position(x + PREVIEW.0 / 4 + GAP.0, y + PREVIEW.1 + 10);
-        let tile = Tile { preview, arrow, star, label };
-        tile.hide();
+        let place = |place: usize, size: i32| place as i32 * (size + look::GAP);
+        let at = (place(i % COLUMNS, TILE_SIZE.0), place(i / COLUMNS, TILE_SIZE.1));
+        let card = widgets::card(content, at, TILE_SIZE);
+        // As long as the page, so forever.
+        let pixels = Box::leak(vec![ffi::lv_color_t { full: 0 }; PREVIEW.0 * PREVIEW.1].into_boxed_slice());
+        let pixels: *mut Pixels = pixels.as_mut_ptr().cast();
+        let preview = card.canvas(pixels, PREVIEW.0, PREVIEW.1);
+        preview.set_position(PADDING, PADDING);
+        let label = widgets::card_text(card, "", look::row_bold(), look::WHITE);
+        label.set_long_mode(ffi::LV_LABEL_LONG_DOT);
+        label.set_position(px(26), px(320));
+        let star = widgets::star(card, px(30));
+        let tile = Tile { card, preview, star, label, pixels };
+        card.show(false);
         tile
     }));
-
-    let help = content.label();
-    let (exit, delete) = (tr("Long press the Enter button to exit"), tr("Long press the Func button to delete"));
-    help.set_text(&format!("*{exit}\n**{delete}"));
-    help.set_font(look::note_font());
-    help.align_text(ffi::LV_TEXT_ALIGN_LEFT);
-    help.set_text_color(look::TEXT);
-    help.set_long_mode(ffi::LV_LABEL_LONG_WRAP);
-    help.set_position(10, 700);
-    let question = widgets::message_box("Status", "None");
-    question.show(false);
-    QUESTION.set(question);
     page
 }
 
 impl Tile {
-    fn hide(self) {
-        for part in [self.preview, self.label, self.arrow, self.star] {
-            part.show(false);
-        }
-    }
-
-    fn show(self, tile: usize, clip: &Clip) {
-        let text = CString::new(clip.name.as_bytes()).unwrap_or_default();
-        self.label.set_text(&text);
-        self.label.show(true);
-        // Without two characters, it ends up in the middle of the preview, which
-        // is a little to the right.
-        let measured = clip.name.len().saturating_sub(2) as u32;
-        // SAFETY: the text is longer than that.
-        let width = unsafe { ffi::lv_txt_get_width(text.as_ptr(), measured, &ffi::lv_font_montserrat_26, 0, 0) };
-        let (x, y) = place(tile);
-        let x = x + (PREVIEW.0 - i32::from(width)) / 2;
-        let y = y + PREVIEW.1 + 10;
-        self.label.set_position(x, y);
-        self.arrow.set_position(x - self.arrow.width() - 5, y);
-        self.preview.set_image_file(&preview_of(clip));
+    fn show(self, clip: &Clip) {
+        let text = clip.name.to_string_lossy();
+        // Room for the star after it.
+        let most = TILE_SIZE.0 - px(26 + 26 + 46);
+        let width = (crate::lvgl::text_width(&text, look::row_bold()) + 2).min(most);
+        self.label.set_size(width, i32::from(look::row_bold().line_height));
+        self.label.set_text(&*text);
+        self.star.set_position(px(26 + 16) + width, px(320 + 2));
         self.star.show(clip.has_star);
-        self.preview.show(true);
+        // SAFETY: LVGL's mutex is held, so nobody draws it now.
+        load_preview(&preview_of(clip), unsafe { &mut *self.pixels });
+        self.preview.repaint();
+        self.card.show(true);
     }
 
     fn select(self, is_selected: bool) {
-        let (old, new) =
-            if is_selected { (&style::NO_FRAME, &style::FRAME) } else { (&style::FRAME, &style::NO_FRAME) };
-        self.preview.remove_style(old, MAIN);
-        self.preview.add_style(new, MAIN);
-        self.arrow.show(is_selected);
+        self.card.set_state_of_all(DIAL, is_selected);
     }
+}
+
+/// Decode the picture, and make it as large as the preview. What is too high for
+/// that is cut off above and below.
+fn load_preview(file: &CStr, pixels: &mut Pixels) {
+    let black = look::BLACK;
+    let mut small = Vec::new();
+    let (mut width, mut height) = (0, 0);
+    let mut decoder = ffi::lv_img_decoder_dsc_t::default();
+    // SAFETY: LVGL's mutex is held. Each line has room for all pixels of it.
+    unsafe {
+        if ffi::lv_img_decoder_open(&mut decoder, file.as_ptr().cast(), black, 0) == ffi::LV_RES_OK as _ {
+            (width, height) = (decoder.header.w() as usize, decoder.header.h() as usize);
+            small = vec![black; width * height];
+            if decoder.img_data.is_null() {
+                for (y, line) in small.chunks_exact_mut(width.max(1)).enumerate() {
+                    ffi::lv_img_decoder_read_line(&mut decoder, 0, y as _, width as _, line.as_mut_ptr().cast());
+                }
+            }
+            ffi::lv_img_decoder_close(&mut decoder);
+        }
+    }
+    let is_there = width > 1 && height > 1;
+    if is_there {
+        enlarge(&small, (width, height), pixels);
+    } else {
+        pixels.fill(black);
+    }
+}
+
+/// Between four pixels, in 256 steps.
+fn enlarge(from: &[ffi::lv_color_t], (width, height): (usize, usize), to: &mut Pixels) {
+    // The same for both directions, so that nothing gets wider.
+    let scale = (PREVIEW.0 as f32 / width as f32).max(PREVIEW.1 as f32 / height as f32);
+    let places = |count: usize, size: usize| -> Vec<(usize, u32)> {
+        let start = (size as f32 - count as f32 / scale) / 2.0;
+        let place = |i| {
+            let place = (start + (i as f32 + 0.5) / scale - 0.5).clamp(0.0, (size - 1) as f32 - 0.001);
+            (place as usize, (place.fract() * 256.0) as u32)
+        };
+        (0..count).map(place).collect()
+    };
+    let columns = places(PREVIEW.0, width);
+    for (line, (y, down)) in to.chunks_exact_mut(PREVIEW.0).zip(places(PREVIEW.1, height)) {
+        let (above, below) = (&from[y * width..][..width], &from[(y + 1) * width..][..width]);
+        for (pixel, &(x, right)) in line.iter_mut().zip(&columns) {
+            let mut full = 0;
+            for shift in [0, 8, 16] {
+                // SAFETY: a number, whatever it is.
+                let part = |pixel: ffi::lv_color_t| unsafe { pixel.full } >> shift & 0xff;
+                let mix = |line: &[ffi::lv_color_t]| part(line[x]) * (256 - right) + part(line[x + 1]) * right;
+                full |= (mix(above) * (256 - down) + mix(below) * down) >> 16 << shift;
+            }
+            pixel.full = full | 0xff00_0000;
+        }
+    }
+}
+
+#[test]
+fn enlarged_pictures_keep_their_colors() {
+    let color = |full| ffi::lv_color_t { full };
+    let mut to = vec![color(0); PREVIEW.0 * PREVIEW.1];
+    let to: &mut Pixels = to.as_mut_slice().try_into().unwrap();
+    enlarge(&[color(0xff12_3456); 32 * 18], (32, 18), to);
+    // SAFETY, for all: numbers.
+    assert!(to.iter().all(|pixel| unsafe { pixel.full } == 0xff12_3456));
+    // Left is black and right is white.
+    let half: Vec<_> = (0..32 * 18).map(|i| color(if i % 32 < 16 { 0xff00_0000 } else { 0xffff_ffff })).collect();
+    enlarge(&half, (32, 18), to);
+    let line = &to[PREVIEW.0 * 5..][..PREVIEW.0];
+    assert_eq!(unsafe { (line[0].full, line[PREVIEW.0 - 1].full) }, (0xff00_0000, 0xffff_ffff));
 }
 
 /// `find_clips` has copied them to the memory, as LVGL reads them often.
@@ -248,10 +293,10 @@ fn show_clips() {
     for (i, tile) in TILE.get().into_iter().enumerate() {
         match clips.all.get(first + i) {
             Some(clip) => {
-                tile.show(i, clip);
+                tile.show(clip);
                 tile.select(first + i == clips.current);
             }
-            None => tile.hide(),
+            None => tile.card.show(false),
         }
     }
 }
@@ -282,23 +327,21 @@ fn enter() {
 }
 
 fn leave() {
-    close_question();
     forget_clips();
     show_clips();
 }
 
 fn ask() {
-    let question = QUESTION.get();
-    IS_ASKING.store(true, Relaxed);
-    question.message_title().set_text("Are you sure you want to DELETE the file");
-    let how = "Click center of dial to continue.\nClick function(right button) or scroll to exit.";
-    question.message_text().set_text(how);
-    question.show(true);
-}
-
-fn close_question() {
-    QUESTION.get().show(false);
-    IS_ASKING.store(false, Relaxed);
+    let Some((_, file, _)) = current() else { return };
+    menu::ask(
+        &PAGE,
+        Question {
+            title: format!("{}?", tr("Delete recording")),
+            facts: vec![(tr("File").to_owned(), file.to_string_lossy().into_owned(), look::WHITE)],
+            text: String::new(),
+            yes: Some((tr("Delete").to_owned(), delete_current)),
+        },
+    );
 }
 
 /// Which clip is selected, with the names of its file.
@@ -334,6 +377,14 @@ fn delete_current() {
     debug!("delete_video_file successful.");
 }
 
+/// The radio can change the source while a clip plays. It would cover the video, and
+/// after that the menu.
+pub fn stop() {
+    if IS_PLAYING.swap(false, Relaxed) {
+        clip_player::close();
+    }
+}
+
 /// A key while this page is open or a clip plays.
 #[no_mangle]
 extern "C" fn pb_key(key: u8) {
@@ -347,12 +398,7 @@ extern "C" fn pb_key(key: u8) {
     if clip_count() == 0 {
         return;
     }
-    let is_asking = IS_ASKING.load(Relaxed);
     match u32::from(key) {
-        ffi::DIAL_KEY_CLICK if is_asking => {
-            delete_current();
-            close_question();
-        }
         ffi::DIAL_KEY_CLICK => {
             if let Some((_, file, _)) = current() {
                 clip_player::open(&directory().join(file));
@@ -361,9 +407,6 @@ extern "C" fn pb_key(key: u8) {
             }
         }
         ffi::DIAL_KEY_PRESS => leave(),
-        ffi::DIAL_KEY_UP | ffi::DIAL_KEY_DOWN | ffi::RIGHT_KEY_CLICK | ffi::RIGHT_KEY_PRESS if is_asking => {
-            close_question();
-        }
         ffi::DIAL_KEY_UP => step(true),
         ffi::DIAL_KEY_DOWN => step(false),
         ffi::RIGHT_KEY_CLICK => mark_current(),

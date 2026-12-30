@@ -1,6 +1,6 @@
 # Spectrum Analyzer
 
-Written by Nicholas Young. `emulator-tested` with made-up signals; the receiver
+Written by Nicholas Young. `emulator-tested` with simulated signals; the receiver
 and the ADC mapping are `needs-hardware`.
 
 A swept-tuner spectrum display for the 5.8GHz band, drawn from the goggles' own

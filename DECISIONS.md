@@ -288,5 +288,10 @@ Newest last. Each can be reversed on its own.
     how many pictures were drawn. `emulator-tested`, `needs-hardware`.
 15. **The pilot has run the menu on Goggles 2 from the card** (2026-12-30): it
     started, and the menu worked. Recording did not, see 13. Not flashed.
-16. **HD Hero has a website**, <https://hdhero.propculturefpv.com>, in `site/`. No
-    download on it, and hidden from search engines. The app still has no web page.
+16. **HD Hero has a website**, <https://hdhero.propculturefpv.com>, in `site/`. The
+    app still has no web page.
+17. **The public download is only the SD card test.** It undoes itself when the
+    card is taken out, and a bad flash does not. It also has none of the closed
+    libraries or chip firmware. The source is public at
+    <https://github.com/propculturefpv/hdhero>. There, the workflows that upload
+    packages to flash are switched off.

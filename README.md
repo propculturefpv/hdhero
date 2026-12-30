@@ -6,12 +6,19 @@ Open firmware for the HDZero Goggles 2, based on
 
 **Unofficial. Not made, endorsed or supported by HDZero, Divimath or Ripples.**
 
-> **Release candidate. Nobody has run this on real goggles yet.** It is tested
-> with host tests and a desktop emulator only. Try it from the SD card before you
-> flash anything, and keep recovery files at hand. You use it at your own risk.
+> **Test build.** The new menu has run on real Goggles 2 from an SD card. Nobody
+> has flashed HD Hero yet. Try it from the card first, which changes nothing in the
+> firmware on the goggles. You use it at your own risk.
+
+**[Download and guide](https://hdhero.propculturefpv.com/guide/)** ·
+**[Website](https://hdhero.propculturefpv.com)**
+
+![The menu, Spectrum, Scan Now and Playback, from the emulator with simulated signals and clips](docs/overview.webp)
 
 ## What it adds to Ripples 1.2.3
 
+- **A new menu.** One design on all 21 pages, with large text, and one color that
+  only ever shows where the dial is.
 - **Safer updates.** The whole package is checked before anything is erased.
   Every erase and write is checked and read back. A failure is shown as one.
 - **Recording that recovers.** If recording stops by itself, it starts again and
@@ -31,14 +38,15 @@ the BoxPro is still present but has not been checked.
 
 This changes nothing in the firmware on the goggles.
 
-1. Copy everything in `dist/sd-test/` to the root of a FAT32
-   card. Remove any `HDZERO_*.bin` from the card.
-2. Start the goggles with the card in. The Firmware page must say HD Hero.
-3. To go back, take the card out and restart.
+The [guide](https://hdhero.propculturefpv.com/guide/) goes through it step by step.
+To use your own build, copy everything in `dist/sd-test/` to the root of a FAT32
+card without any `HDZERO_*.bin` on it. To go back, take the card out and restart.
 
 `dist/sd-test/README.txt` says which parts this does and does not test.
 
 ## Flash it
+
+There is no package to download, as nobody has flashed one yet. If you build your own:
 
 1. Have the package of your current firmware ready, so that you can go back.
 2. Copy one `HDZERO_GOGGLE2-*.bin` to the root of the card. Only one.

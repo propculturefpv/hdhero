@@ -1,6 +1,7 @@
 # The new menu
 
-Branch `menu-redesign`, from `a35189b`. **Nobody has run it on goggles yet.**
+Branch `menu-redesign`, from `a35189b`. It has run on Goggles 2 from
+the SD card. **Nobody has flashed it yet.**
 No page is still old.
 
 ## What works

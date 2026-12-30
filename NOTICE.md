@@ -70,10 +70,27 @@ LVGL are those of the projects themselves. The files here do not state them.
 | Icons and OSD pictures | `mkapp/app/resource/OSD/GOGGLE` | from HDZero and Ripples, under their MIT repositories |
 | Chip data sheets (ITE) | `docs/*.pdf` | **unclear**: vendor documents |
 
-## Before you publish this
+## The download
 
-This list says what was found. It is not legal advice. Before giving HD Hero to
-others, settle at least these:
+The SD card test on the website has the app and the recorder. It has none of the
+binaries in the table above. It does have Conthrax, drawn into the app as pixels, as
+in the firmware from HDZero and Ripples.
+
+## Where to find source
+
+The binaries came with Ripples, without source. These are the releases that they
+name themselves, from their own projects:
+[BusyBox 1.27.2](https://busybox.net/downloads/busybox-1.27.2.tar.bz2),
+[FFmpeg 5.0.1](https://ffmpeg.org/releases/ffmpeg-5.0.1.tar.xz),
+[dosfstools 4.2](https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz).
+How they were configured, and the source of the kernel modules, is not known here.
+
+If something of yours is here and should not be, please open an issue.
+
+## Still open
+
+This list says what was found. It is not legal advice. The files are the same ones
+that HDZero and Ripples publish. These questions are not settled:
 
 1. A source offer, or the source, for the GPL and LGPL binaries.
 2. Conthrax, SimHei, HYGothic and Arial: get a license, or replace them.

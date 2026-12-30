@@ -180,6 +180,8 @@ dist() {
     mkdir -p "$out/sd-test" "$out/emulator/linux-x86_64" &&
     cp "${bin[0]}" "$out/" &&
     cp "$REPO_ROOT"/misc/sd-test/* "$REPO_ROOT/build_goggle2/out/HDZGOGGLE" "$out/sd-test/" &&
+    # That of an older firmware does not answer our app.
+    cp "$REPO_ROOT/build_goggle2/out/record" "$REPO_ROOT/mkapp/app/script/run_record.sh" "$out/sd-test/" &&
     # The installed firmware does not have our logo. The app looks on the card first.
     local pictures=resource/OSD/GOGGLE &&
     mkdir -p "$out/sd-test/$pictures/FHD" &&

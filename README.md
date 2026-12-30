@@ -31,7 +31,7 @@ the BoxPro is still present but has not been checked.
 
 This changes nothing in the firmware on the goggles.
 
-1. Copy `develop.sh` and `HDZGOGGLE` from `dist/sd-test/` to the root of a FAT32
+1. Copy everything in `dist/sd-test/` to the root of a FAT32
    card. Remove any `HDZERO_*.bin` from the card.
 2. Start the goggles with the card in. The Firmware page must say HD Hero.
 3. To go back, take the card out and restart.

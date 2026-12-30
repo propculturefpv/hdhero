@@ -6,10 +6,12 @@
 # "asked to quit", which the storage scripts do before they unmount the card,
 # and 1 is "one is already running".
 #
+# With another recorder as its argument, as from the SD card, it runs that one.
+#
 # The braces make the shell read all of this first: an update can replace the
 # file while it runs.
 {
-RECORD=/mnt/app/app/record/record
+RECORD=${1:-/mnt/app/app/record/record}
 crashes=0
 while :; do
 	read -r began _ < /proc/uptime

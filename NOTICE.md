@@ -67,7 +67,7 @@ LVGL are those of the projects themselves. The files here do not state them.
 | **HYGothic** | `lib/lvgl/lvgl/src/font/korean.ttf` | **unclear, likely not allowed**: copyright HanYang Systems |
 | **Arial** | `lib/lvgl/lvgl/src/extra/libs/freetype/arial.ttf` | **not free**: Monotype license; only a file in the source tree |
 | Flight controller OSD fonts | `mkapp/app/resource/OSD/FC` | **unclear**: from Betaflight, INAV, ArduPilot and others |
-| Icons and OSD pictures | `src/image`, `mkapp/app/resource/OSD/GOGGLE` | from HDZero and Ripples, under their MIT repositories |
+| Icons and OSD pictures | `mkapp/app/resource/OSD/GOGGLE` | from HDZero and Ripples, under their MIT repositories |
 | Chip data sheets (ITE) | `docs/*.pdf` | **unclear**: vendor documents |
 
 ## Before you publish this

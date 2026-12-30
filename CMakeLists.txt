@@ -118,19 +118,10 @@ file(GLOB SRC_FILES_EMULATOR "src/emulator/*.h" "lib/pl_mpeg/*.c")
 file(GLOB SRC_FILES_LANG "src/lang/*.c" "src/lang/*.h")
 file(GLOB SRC_FILES_PLATFORM "src/platform/*.c" "src/platform/*.h")
 
-if(HDZ_GOGGLE)
-	file(GLOB SRC_FILES_IMAGE  "src/image/goggle/*.c" "src/image/goggle/*.h")
-elseif(HDZ_BOXPRO)
-	file(GLOB SRC_FILES_IMAGE  "src/image/boxpro/*.c" "src/image/boxpro/*.h")
-elseif(HDZ_GOGGLE2)
-	file(GLOB SRC_FILES_IMAGE  "src/image/goggle2/*.c" "src/image/goggle2/*.h")
-endif()
-
 set(SRC_FILES
 	${SRC_FILES_CORE}
 	${SRC_FILES_DRIVER}
 	${SRC_FILES_FONTS}
-	${SRC_FILES_IMAGE}
 	${SRC_FILES_UI}
 	${SRC_FILES_BMI}
 	${SRC_FILES_UTIL}

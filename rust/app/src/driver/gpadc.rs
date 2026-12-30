@@ -79,6 +79,10 @@ mod converter {
     }
 
     pub fn read() -> Option<i32> {
+        #[cfg(feature = "emulator")]
+        if let Some(value) = crate::emulator::world::converter() {
+            return Some(value);
+        }
         if cfg!(feature = "emulator") {
             return None;
         }

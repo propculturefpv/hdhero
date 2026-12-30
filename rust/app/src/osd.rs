@@ -893,6 +893,9 @@ pub fn show_example() {
         }
     }
     // SAFETY: a table of plain numbers.
-    unsafe { ffi::fc_osd = screen };
+    unsafe {
+        ffi::fc_osd = screen;
+        ffi::link_quality = 8;
+    }
     osd_signal_update();
 }

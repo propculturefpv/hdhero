@@ -93,6 +93,8 @@ mod receiver {
 
     pub unsafe extern "C" fn set_channel(channel: c_int) {
         let Some(&value) = usize::try_from(channel).ok().and_then(|channel| CHANNELS.get(channel)) else { return };
+        #[cfg(feature = "emulator")]
+        crate::emulator::world::tune_analog(crate::scan::scan_analog_idx_to_mhz[channel as usize]);
         prepare();
         write(0x01, value, 10_000);
         info!("RTC6715 channel {channel}");

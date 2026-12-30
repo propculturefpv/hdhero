@@ -39,7 +39,7 @@ def page_names():
 
 
 class Emulator:
-    def __init__(self, binary, settings, display, log_path, notice):
+    def __init__(self, binary, settings, display, log_path, notice, world=None):
         self.work = Path(tempfile.mkdtemp(prefix="hdz-emu-"))
         media = self.work / "sd/DCIM/100HDZRO"
         media.mkdir(parents=True)
@@ -59,7 +59,7 @@ class Emulator:
                         HDZ_EXTSD_ROOT=str(self.work / "sd"), HDZ_MEDIA_DIR=str(media),
                         HDZ_VIDEO=str(self.work / "sd/loop.mpg"),
                         ASAN_OPTIONS="detect_leaks=0:abort_on_error=1",
-                        UBSAN_OPTIONS="print_stacktrace=1")
+                        UBSAN_OPTIONS="print_stacktrace=1") | (world or {})
         self.log_path = log_path
         self.log = open(log_path, "wb")
         self.xvfb = subprocess.Popen(["Xvfb", display, "-screen", "0", "1920x1080x24"],

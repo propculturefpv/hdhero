@@ -42,7 +42,8 @@ extern "C" fn sdcard_free_size() -> c_int {
 /// counts as one that does.
 #[no_mangle]
 extern "C" fn sdcard_filesystem_dirty() -> bool {
-    dirty().unwrap_or(true)
+    // The emulator has a folder in place of a card, which cannot be damaged.
+    !cfg!(feature = "emulator") && dirty().unwrap_or(true)
 }
 
 /// A card is mounted if its folder is on another device than the one above.

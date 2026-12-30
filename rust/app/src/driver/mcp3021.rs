@@ -34,6 +34,10 @@ fn from_fpga() -> i32 {
 /// In mV, -1 if it cannot be read.
 #[no_mangle]
 pub extern "C" fn read_voltage() -> c_int {
+    #[cfg(feature = "emulator")]
+    if let Some(mv) = crate::emulator::world::battery_mv() {
+        return mv;
+    }
     if revision() == Revision::First {
         from_mcp3021()
     } else {

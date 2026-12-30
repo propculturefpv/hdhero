@@ -67,6 +67,10 @@ unsafe extern "C" fn spectrum_channel_name(index: c_int, buffer: *mut c_char, si
 }
 
 fn sample_mv(mhz: u16, fast: bool) -> Option<i32> {
+    #[cfg(feature = "emulator")]
+    if let Some(mv) = crate::emulator::world::level_mv(mhz) {
+        return Some(mv);
+    }
     if cfg!(feature = "emulator") {
         // Two signals, to have something to look at.
         let hill = |center: u16, width: i32, slope| slope * (width - i32::from(mhz.abs_diff(center))).max(0);

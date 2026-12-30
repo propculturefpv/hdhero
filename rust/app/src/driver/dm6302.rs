@@ -350,6 +350,8 @@ fn tune(channel: usize, other_range: bool) {
 /// Band 1 is the low band. The other one has 12 channels.
 #[no_mangle]
 extern "C" fn DM6302_SetChannel(band: u8, channel: u8) {
+    #[cfg(feature = "emulator")]
+    crate::emulator::world::tune_hdzero(band, channel);
     let low = band == 1;
     let channel = usize::from(channel) + if low { 12 } else { 0 };
     tune(channel, low || channel == 8 || channel == 9);
@@ -358,6 +360,11 @@ extern "C" fn DM6302_SetChannel(band: u8, channel: u8) {
 /// The step from 0 to 60 that each of the four receivers is at, 61 if unknown.
 #[no_mangle]
 unsafe extern "C" fn DM6302_get_gain(gain: *mut u8) {
+    #[cfg(feature = "emulator")]
+    if let Some(step) = crate::emulator::world::gain() {
+        // SAFETY: as below.
+        return unsafe { gain.cast::<[u8; 4]>().write([step; 4]) };
+    }
     let step = |value: u32| {
         let steps = tables::GAIN_STEPS;
         steps.iter().position(|&step| u32::from(step) == value & 0x3ff).unwrap_or(steps.len()) as u8

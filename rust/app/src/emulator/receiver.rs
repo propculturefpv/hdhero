@@ -36,7 +36,7 @@ fn answer(command: u8) -> Option<Vec<u8>> {
     };
     match command {
         0x01 => Some(vec![command, VERSION]),
-        0x11 => Some(vec![command, 1]),
+        0x11 => Some(vec![command, super::world::has_picture().into()]),
         0x12 => Some(with_sum(&SIGNAL)),
         0x14 => Some(with_sum(&TRANSMITTER)),
         _ => None,

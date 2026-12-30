@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HD Hero for the HDZero Goggles 2</title>
-<meta name="description" content="HD Hero is unofficial firmware for the HDZero Goggles 2, with a menu you can read, a spectrum view, and recording that starts again by itself.">
+<meta name="description" content="HD Hero is unofficial firmware for the HDZero Goggles 2, with a menu you can read, a spectrum view, and recording that starts again by itself. Try it from an SD card.">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
 <main>
@@ -56,15 +56,17 @@
     </g>
   </g></g>
   <path id="part-line" fill="#ffb000" d="M44 566 h1040 l-3 10 h-1040z"/></svg></h1>
-    <p class="lead">Your goggles should be easier to use than your quad is to fly.</p>
-    <p>Unofficial firmware for the HDZero Goggles 2.</p>
-    <p class="status"><b>In testing</b> on real goggles. There's no download yet.</p>
+    <p class="lead">You look through your goggles the whole flight. They ought to be the easy part.</p>
+    <p>HD Hero is unofficial firmware for the HDZero Goggles 2.</p>
+    <p class="ways"><a class="go" href="/guide/">Get It for Your SD Card</a> <a href="https://github.com/propculturefpv/hdhero">See the Source</a></p>
+    <p class="status"><b>It's a test build.</b> Nothing gets flashed, and it's gone when you pull the card.</p>
   </section>
 
   <section class="band" id="spectrum">
     <div class="words">
       <h2>See Who's Already Up</h2>
-      <p>Six pilots, eight channels, and somebody's always on yours. Open Spectrum before you plug in, and you'll see which channels are in use and which ones look clear.</p>
+      <p>You know how this goes. Six pilots, eight channels, and you find out you're on somebody else's when their video turns to snow. Open Spectrum before you plug in, and the goggles sweep the 5.8 GHz band and tell you which channels are in use, which ones are too close to a neighbor, and which look clear.</p>
+      <p>It won't replace asking "who's on R3?" out loud, but you'll already know the answer when you do.</p>
     </div>
     <img src="spectrum.webp" width="1440" height="810" alt="The Spectrum page: a chart of the 5.8 GHz band, and under it the channels R1 to R8, each marked In use, Near or Clear">
   </section>
@@ -72,46 +74,48 @@
   <section class="band side" id="menu">
     <img src="menu.webp" width="1440" height="810" loading="lazy" alt="The menu: a list of large names with Record Option selected in amber, and its settings beside it">
     <div class="words">
-      <h2>One Color Means "You Are Here"</h2>
-      <p>Amber is where the dial is, on every page, and it's never used for anything else. The text fills the display, so you can read it at a glance, and a click of the right button takes you back.</p>
+      <h2>Find Your Place at a Glance</h2>
+      <p>There are 21 pages in this menu, and every one of them works the same way now. Amber is where your dial is. It's never used for anything else, so there's only one spot you ever have to look for.</p>
+      <p>The type fills the display, and a click of the right button takes you back a step from almost anywhere.</p>
     </div>
   </section>
 
   <section class="band side flip" id="scan">
     <img src="scan.webp" width="1440" height="810" loading="lazy" alt="Scan Now: tiles for each signal found, with its channel, whether it is HDZero or analog, and how strong it is">
     <div class="words">
-      <h2>HDZero and Analog, in One Scan</h2>
-      <p>Pick Auto, and the goggles look for both. You get a tile for everything that's flying, with its channel and its strength, so you can spend the next pack in somebody else's seat.</p>
+      <h2>Find Everybody in the Air</h2>
+      <p>HDZero over here, analog over there, and one pair of goggles that can watch both. Pick Auto, and the scan gives you a tile for each pilot it finds, with the channel, the kind of video, and how strong it is.</p>
+      <p>Then turn the dial, press, and go ride along with a friend. That's still the best seat at the field.</p>
     </div>
   </section>
 
   <section class="band side" id="recording">
     <img src="playback.webp" width="1440" height="810" loading="lazy" alt="Playback: six recordings as large pictures, two of them marked with a star">
     <div class="words">
-      <h2>If Recording Stops, It Starts Again</h2>
-      <p>And it tells you there's a gap, so you find out in the air and not at home. Your flight controller's telemetry can be saved beside each clip as subtitles, too.</p>
+      <h2>Keep the Clip</h2>
+      <p>Recordings stop for all kinds of reasons, and usually you don't find out until you're home. When it happens here, the goggles try again after one second, then three, then ten, and they <em>tell</em> you there's a gap while you can still go fly it again.</p>
+      <p>Your flight controller's telemetry can go right beside the clip too, as a subtitle file, so you can see what the pack was doing when the quad did that thing.</p>
     </div>
   </section>
 
   <section class="band more">
-    <h2>The Parts You Hope You'll Never Need</h2>
-    <ul>
-      <li><b>Updates that check first.</b> The whole package is checked before anything gets erased, and what's written is read back.</li>
-      <li><b>A battery warning you can silence.</b> It comes back when the pack is truly low.</li>
-      <li><b>Your own Wi-Fi password.</b> Every pair of goggles makes its own.</li>
-      <li><b>A way back.</b> You can try it from an SD card. Take the card out, and your old firmware's still there.</li>
-    </ul>
+    <h2>What It Is Today</h2>
+    <div class="cols">
+      <p>I've had the new menu running on my own Goggles 2 from an SD card, and it boots and gets around great. The recorder that comes with this build, and the logo that flies in when you power up, have only run in simulation and tests so far. So bring a second way to see your quad, and don't make this your only pair on a day that matters.</p>
+      <p>A version you can flash comes after this one has some real flights on it. If you try it, tell me what broke, or what you wish it did. That's how it gets good enough to flash.</p>
+    </div>
+    <p class="ways"><a class="go" href="/guide/">Read the Guide</a> <a href="https://github.com/propculturefpv/hdhero/issues">Tell Me What Happened</a></p>
   </section>
 
   <section class="band thanks">
-    <h2>Built on Good Work</h2>
-    <p>HD Hero starts from <a href="https://github.com/LVTY-AI/hdzero-goggle">Ripples 1.2.3</a> by Justin Ripley, and from the <a href="https://github.com/hd-zero/hdzero-goggle">firmware that HDZero published</a>. A lot of pilots wrote code for both, and it's here because they shared it.</p>
-    <p><a class="go" href="https://propculturefpv.com/">Come Fly with Prop Culture</a></p>
+    <h2>We Didn't Start from Zero</h2>
+    <p>HDZero put their goggles' firmware out in the open, and Justin Ripley and a whole crew of pilots built <a href="https://github.com/LVTY-AI/hdzero-goggle">Ripples</a> on top of it. HD Hero starts from Ripples 1.2.3, and it's here because all of those people shared their work.</p>
+    <p>So this is shared too. If you've ever wondered what's going on inside the box on your face, <a href="https://github.com/propculturefpv/hdhero">come take a look</a>. You don't have to be a programmer to be useful; you just have to fly with it and notice things.</p>
   </section>
 </main>
 <footer>
   <p>© 2026 Fictive Flame</p>
-  <p>HD Hero is unofficial. It isn't made, endorsed or supported by HDZero, Divimath or Ripples. The screens are from an emulator, with made-up signals and clips.</p>
+  <p>HD Hero is unofficial. It isn't made, endorsed or supported by HDZero, Divimath or Ripples. The screens come from an emulator, with simulated signals and clips.</p>
 </footer>
 </body>
 </html>

@@ -3,4 +3,3 @@
   x-frame-options: DENY
   referrer-policy: same-origin
   strict-transport-security: max-age=31536000
-  x-robots-tag: noindex

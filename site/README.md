@@ -7,10 +7,10 @@ npx wrangler dev      # try it here
 npx wrangler deploy   # from this folder, with the personal login
 ```
 
-- The pictures come from the emulator with made-up data
+- The pictures come from the emulator with simulated data
   (`test/emulator/discord.py`), 1440 pixels wide.
 - The logo is that of `utilities/splash/logo.svg`, and moves as it does on the
   goggles.
-- There is no download on it. `NOTICE.md` says what has to be settled first.
-- Search engines are told to stay away until then: `x-robots-tag` in
-  `public/_headers`.
+- `public/download/` has the SD card test only: `sd-test/` from `build.sh dist`,
+  with the licenses. The guide names its size, checksum and commit, so change those
+  with it. Never put a package to flash there that nobody has flashed.

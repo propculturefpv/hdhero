@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HD Hero for the HDZero Goggles 2</title>
+<meta name="description" content="HD Hero is unofficial firmware for the HDZero Goggles 2, with a menu you can read, a spectrum view, and recording that starts again by itself.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <h1><svg viewBox="0 0 1200 600" role="img" aria-label="HD Hero"><defs>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="0.5" stop-color="#ffb000"/>
+      <stop offset="1" stop-color="#e07a00"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c96a00"/>
+      <stop offset="1" stop-color="#ffb000"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b3442"/>
+      <stop offset="1" stop-color="#090b0f"/>
+    </linearGradient>
+    <g id="H"><path d="M0 0h40v66h70V0h40v170h-40v-67H40v67H0z"/></g>
+    <g id="D"><path fill-rule="evenodd" d="M0 0h98l52 48v74l-52 48H0zM40 37v96h42l28-26V63L82 37z"/></g>
+    <g id="E"><path d="M0 0h136v37H40v30h84v36H40v30h96v37H0z"/></g>
+    <g id="R"><path fill-rule="evenodd" d="M0 0h112l38 34v46l-30 27 32 63h-44l-29-60H40v60H0zM40 37v38h58l12-11V48L98 37z"/></g>
+    <g id="O"><path fill-rule="evenodd" d="M48 0h54l48 48v74l-48 48H48L0 122V48zM64 37L40 61v48l24 24h22l24-24V61L86 37z"/></g>
+  <clipPath id="glass"><path d="M382 142 L548 132 L568 176 L520 244 L458 258 L394 232 L372 186z"/><path d="M818 142 L652 132 L632 176 L680 244 L742 258 L806 232 L828 186z"/></clipPath><linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+
+  <path id="part-ribbon" fill="url(#ribbon)" d="M352 152 L210 96 L262 150 L120 142 L236 198 L170 226 L356 222z"/>
+
+  <g id="part-goggles">
+  <path fill="url(#amber)" d="M340 118 L430 72 L560 84 L600 104 L640 84 L770 72 L860 118 L872 190 L836 268 L742 304 L664 284 L618 226 L582 226 L536 284 L458 304 L364 268 L328 190z"/>
+  <path fill="url(#lens)" d="M382 142 L548 132 L568 176 L520 244 L458 258 L394 232 L372 186z"/>
+  <path fill="url(#lens)" d="M818 142 L652 132 L632 176 L680 244 L742 258 L806 232 L828 186z"/>
+  <path fill="#fff" d="M400 160 L462 155 L418 212 L394 188z"/>
+  <path fill="#fff" d="M670 152 L732 148 L688 206 L654 176z"/>
+
+  <g clip-path="url(#glass)"><path id="part-shine" fill="url(#shine)" d="M280 60h110l-60 260H220z"/></g></g>
+
+  <g id="part-name"><g transform="translate(70 374) skewX(-10)">
+    <g fill="#fff">
+      <use href="#H" x="0"/><use href="#D" x="176"/>
+    </g>
+    <g fill="url(#amber)">
+      <use href="#H" x="402"/><use href="#E" x="580"/><use href="#R" x="738"/><use href="#O" x="914"/>
+    </g>
+  </g></g>
+  <path id="part-line" fill="#ffb000" d="M44 566 h1040 l-3 10 h-1040z"/></svg></h1>
+    <p class="lead">Your goggles should be easier to use than your quad is to fly.</p>
+    <p>Unofficial firmware for the HDZero Goggles 2.</p>
+    <p class="status"><b>In testing</b> on real goggles. There's no download yet.</p>
+  </section>
+
+  <section class="band" id="spectrum">
+    <div class="words">
+      <h2>See Who's Already Up</h2>
+      <p>Six pilots, eight channels, and somebody's always on yours. Open Spectrum before you plug in, and you'll see which channels are in use and which ones look clear.</p>
+    </div>
+    <img src="spectrum.webp" width="1440" height="810" alt="The Spectrum page: a chart of the 5.8 GHz band, and under it the channels R1 to R8, each marked In use, Near or Clear">
+  </section>
+
+  <section class="band side" id="menu">
+    <img src="menu.webp" width="1440" height="810" loading="lazy" alt="The menu: a list of large names with Record Option selected in amber, and its settings beside it">
+    <div class="words">
+      <h2>One Color Means "You Are Here"</h2>
+      <p>Amber is where the dial is, on every page, and it's never used for anything else. The text fills the display, so you can read it at a glance, and a click of the right button takes you back.</p>
+    </div>
+  </section>
+
+  <section class="band side flip" id="scan">
+    <img src="scan.webp" width="1440" height="810" loading="lazy" alt="Scan Now: tiles for each signal found, with its channel, whether it is HDZero or analog, and how strong it is">
+    <div class="words">
+      <h2>HDZero and Analog, in One Scan</h2>
+      <p>Pick Auto, and the goggles look for both. You get a tile for everything that's flying, with its channel and its strength, so you can spend the next pack in somebody else's seat.</p>
+    </div>
+  </section>
+
+  <section class="band side" id="recording">
+    <img src="playback.webp" width="1440" height="810" loading="lazy" alt="Playback: six recordings as large pictures, two of them marked with a star">
+    <div class="words">
+      <h2>If Recording Stops, It Starts Again</h2>
+      <p>And it tells you there's a gap, so you find out in the air and not at home. Your flight controller's telemetry can be saved beside each clip as subtitles, too.</p>
+    </div>
+  </section>
+
+  <section class="band more">
+    <h2>The Parts You Hope You'll Never Need</h2>
+    <ul>
+      <li><b>Updates that check first.</b> The whole package is checked before anything gets erased, and what's written is read back.</li>
+      <li><b>A battery warning you can silence.</b> It comes back when the pack is truly low.</li>
+      <li><b>Your own Wi-Fi password.</b> Every pair of goggles makes its own.</li>
+      <li><b>A way back.</b> You can try it from an SD card. Take the card out, and your old firmware's still there.</li>
+    </ul>
+  </section>
+
+  <section class="band thanks">
+    <h2>Built on Good Work</h2>
+    <p>HD Hero starts from <a href="https://github.com/LVTY-AI/hdzero-goggle">Ripples 1.2.3</a> by Justin Ripley, and from the <a href="https://github.com/hd-zero/hdzero-goggle">firmware that HDZero published</a>. A lot of pilots wrote code for both, and it's here because they shared it.</p>
+    <p><a class="go" href="https://propculturefpv.com/">Come Fly with Prop Culture</a></p>
+  </section>
+</main>
+<footer>
+  <p>© 2026 Fictive Flame</p>
+  <p>HD Hero is unofficial. It isn't made, endorsed or supported by HDZero, Divimath or Ripples. The screens are from an emulator, with made-up signals and clips.</p>
+</footer>
+</body>
+</html>

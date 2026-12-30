@@ -1,0 +1,55 @@
+/* HD Hero's page. Black, white and one amber, as in the goggles. */
+:root { color-scheme: dark; --amber: #ffb000; --card: #1c1c1c; --soft: #b8b8b8; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #000; color: #fff; font: 500 18px/1.6 Montserrat, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, p, ul { margin: 0; }
+h2 { font-size: clamp(28px, 3.6vw, 46px); font-weight: 800; line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
+img, svg { display: block; width: 100%; height: auto; }
+a { color: var(--amber); text-underline-offset: 5px; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+.hero { display: grid; justify-items: center; gap: 14px; padding: clamp(24px, 5vh, 64px) 20px clamp(48px, 8vh, 96px); text-align: center; overflow: hidden; }
+.hero h1 { width: min(820px, 100%); }
+.hero svg { overflow: visible; }
+.lead { max-width: 24ch; font-size: clamp(23px, 2.8vw, 34px); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.hero p:not(.lead) { color: var(--soft); }
+.hero .status b { color: #fff; }
+
+.band { padding: clamp(40px, 6vw, 84px) max(20px, 5vw, calc(50vw - 620px)); }
+.band img { border: 1px solid #333; border-radius: 6px; }
+.words { display: grid; gap: 18px; align-content: center; }
+.words p { max-width: 56ch; color: #dcdcdc; }
+#spectrum { display: grid; gap: 36px; }
+.side { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.flip img { order: 1; }
+
+.more { background: var(--card); }
+.more ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px clamp(28px, 5vw, 72px); margin-top: 32px; padding: 0; list-style: none; color: #dcdcdc; }
+.more b { display: block; color: #fff; font-weight: 700; }
+
+.thanks { display: grid; gap: 22px; }
+.thanks p { max-width: 62ch; }
+.go { display: inline-flex; align-items: center; min-height: 54px; padding: 8px 26px; border-radius: 4px; background: var(--amber); color: #000; font-weight: 700; text-decoration: none; }
+.go:hover { background: #ffc84d; }
+footer { display: grid; gap: 6px; padding: 28px max(20px, 5vw, calc(50vw - 620px)) 40px; border-top: 1px solid #333; color: var(--soft); font-size: 14px; }
+footer p { max-width: 90ch; }
+
+/* As the goggles start: they come in with the ribbon behind them, then the name,
+ * the line, and a light over the glass. At rest without any of this. */
+#part-shine { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #part-goggles { animation: in .6s cubic-bezier(.2, .8, .3, 1) both; }
+  #part-ribbon { animation: in .6s .03s cubic-bezier(.2, .8, .3, 1) both; }
+  #part-name { animation: reveal .45s .45s ease-out both; }
+  #part-line { animation: reveal .4s .7s ease-out both; }
+  #part-shine { animation: shine .7s 1.05s ease-in-out both; }
+}
+@keyframes in { from { transform: translateX(-1500px); } }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes shine { from { opacity: 1; transform: translateX(0); } to { opacity: 1; transform: translateX(680px); } }
+
+@media (max-width: 800px) {
+  .side, .more ul { grid-template-columns: minmax(0, 1fr); }
+  .flip img { order: 0; }
+}

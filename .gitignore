@@ -36,6 +36,7 @@ emu-out/
 __pycache__/
 /test/spectrum/test_spectrum
 /dist/
+/dist-menu/
 *.dSYM/
 /test/playback/test_clip_files
 /build_emu_mac/

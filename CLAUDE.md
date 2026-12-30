@@ -19,7 +19,7 @@ Everything runs in containers through one script.
 | `.devcontainer/build.sh live` | runs the built live stream server on emulated ARM and watches its stream (`test/live`) |
 | `.devcontainer/build.sh player` | runs the clip player on emulated ARM against fake media libraries (`test/player`) |
 | `.devcontainer/build.sh package` | inspects the built package: size, execute bits, libraries |
-| `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/` |
+| `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/`, or in the folder that `DIST_DIR` names |
 
 Logs are in `tmp/logs/`. `test/run.sh` needs Linux: use `build.sh test` on macOS.
 
@@ -27,7 +27,7 @@ Logs are in `tmp/logs/`. `test/run.sh` needs Linux: use `build.sh test` on macOS
 
 - `src/core/product.h`: product name, version and web page. Change them only there.
 - `rust/app`: the LVGL app, `HDZGOGGLE`. A library that CMake links with the C code that is not ours.
-- `src`: C headers for what `rust/app` offers, used by the tests in C. Fonts, pictures, and Bosch's driver in `src/bmi270`.
+- `src`: C headers for what `rust/app` offers, used by the tests in C. Fonts, and Bosch's driver in `src/bmi270`.
 - `rust/app/src/ui`: the menu, one file for each page. `test/ui` compares all it draws and does with a recording.
 - `rust/app/src/ffi.rs`: generated from our own C headers. After changing a header, run `rust/app/bindings.sh`.
 - `utilities/splash`: the logo of the startup screen. After a change, run `render.sh`.

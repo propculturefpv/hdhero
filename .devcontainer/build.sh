@@ -173,10 +173,10 @@ scenes() {
 # Run the independent steps side by side, one log each, and report them all.
 # Everything a person needs to try a build. Run check first.
 dist() {
-    local out="$REPO_ROOT/dist" bin
+    local out="$REPO_ROOT/${DIST_DIR:-dist}" bin
     bin=("$REPO_ROOT"/build_goggle2/out/HDZERO_GOGGLE2-*.bin)
     [ "${#bin[@]}" = 1 ] && [ -f "${bin[0]}" ] || { echo "need exactly one G2 package in build_goggle2/out"; return 1; }
-    [ ! -e "$out" ] || { echo "dist/ exists, move it away first"; return 1; }
+    [ ! -e "$out" ] || { echo "$out exists, move it away first"; return 1; }
     mkdir -p "$out/sd-test" "$out/emulator/linux-x86_64" &&
     cp "${bin[0]}" "$out/" &&
     cp "$REPO_ROOT"/misc/sd-test/* "$REPO_ROOT/build_goggle2/out/HDZGOGGLE" "$out/sd-test/" &&

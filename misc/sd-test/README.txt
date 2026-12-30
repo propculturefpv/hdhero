@@ -5,8 +5,8 @@ HD Hero: try it from the SD card, without flashing
 2. Use a FAT32 card. Copy develop.sh and HDZGOGGLE to its root.
    There must be no HDZERO_*.bin file on the card.
 3. Put the card in and switch the goggles on.
-4. Open Firmware in the menu. It must say "HD Hero", with the installed version
-   behind it. If it does not, the card was not used.
+4. Open Firmware in the menu. The row "Installed" must say "HD Hero", with the
+   version of the installed firmware in brackets. If not, the card was not used.
 
 To go back: switch off, take the card out, switch on.
 
@@ -23,7 +23,7 @@ So:
   card. The new app would be driving the old scripts.
 - The new recorder checks (write errors, analog capture log) are not tested.
 - RX, VA and app are a matched set. If the Firmware page does not show
-  "rx0: 77 rx1: 77 va: 198", expect video faults that say nothing about HD Hero.
+  "RX 77, VA 198", expect video faults that say nothing about HD Hero.
 - Settings are shared with the installed firmware. The app stores new settings
   and replaces the default Wi-Fi password while Wi-Fi is off. The Wi-Fi page
   shows the new one.

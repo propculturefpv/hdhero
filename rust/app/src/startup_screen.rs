@@ -2,7 +2,10 @@
 //! how far the video is when they start on a video source.
 //!
 //! It only covers the time that they need anyway. Nothing waits for it, except
-//! the notice about the firmware, which would be hidden behind it.
+//! the notice about the firmware, which would be hidden behind it. The logo moves
+//! if its parts are there too, see `parts`.
+
+mod parts;
 
 use std::ffi::{CStr, CString};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
@@ -10,9 +13,10 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use crate::ffi;
-use crate::log::error;
+use crate::log::{error, info};
 use crate::lvgl::{percent, rgb, Object};
 use crate::osd;
+use parts::Moving;
 
 /// `render.sh` in `utilities/splash` makes it. A pilot can put another one on the
 /// card, in the same folder.
@@ -37,6 +41,7 @@ static PARTS: Mutex<Option<Parts>> = Mutex::new(None);
 struct Parts {
     cover: Object,
     bar: Object,
+    moving: Option<Moving>,
     /// The size of the display that they were made for.
     width: i32,
 }
@@ -60,6 +65,18 @@ impl Now {
     }
 }
 
+/// How long the logo may move. What is left of `IN_MENU` has to show it at rest for
+/// a moment. `None`: too short, so it is at rest at once.
+fn time_to_move(lit_for: Duration, is_loading: bool) -> Option<Duration> {
+    const REST: Duration = Duration::from_millis(400);
+    const LEAST: Duration = Duration::from_millis(500);
+    if is_loading {
+        return Some(parts::LENGTH);
+    }
+    let left = IN_MENU.saturating_sub(lit_for + REST);
+    (left >= LEAST).then(|| left.min(parts::LENGTH))
+}
+
 fn width_of_display() -> i32 {
     // SAFETY: LVGL has its display, and a null pointer means that one.
     unsafe { ffi::lv_disp_get_hor_res(std::ptr::null_mut()).into() }
@@ -81,7 +98,11 @@ extern "C" fn startup_screen_show() {
     cover.set_corner_radius(0);
     cover.set_padding(0);
 
-    if let Some(file) = osd::existing_picture(LOGO, is_large) {
+    let file = osd::existing_picture(LOGO, is_large);
+    let moving = file.as_ref().and_then(|logo| Moving::create(cover, logo, is_large));
+    if moving.is_some() {
+        // It has the logo.
+    } else if let Some(file) = file {
         let logo = cover.image();
         logo.set_image_file(&file);
         logo.center(0, scale(-70));
@@ -108,7 +129,7 @@ extern "C" fn startup_screen_show() {
     label.set_text_color(rgb(0x9a, 0x9a, 0x9a));
     label.center(0, scale(330));
 
-    *PARTS.lock().unwrap() = Some(Parts { cover, bar, width });
+    *PARTS.lock().unwrap() = Some(Parts { cover, bar, moving, width });
     ACTIVE.store(true, Relaxed);
     // SAFETY: the caller has LVGL to itself, and the function fits.
     unsafe { ffi::lv_timer_create(Some(tick), 50, std::ptr::null_mut()) };
@@ -132,7 +153,7 @@ pub fn leave() {
 /// LVGL calls it with its mutex held.
 unsafe extern "C" fn tick(timer: *mut ffi::lv_timer_t) {
     let mut parts = PARTS.lock().unwrap();
-    let Some(Parts { cover, bar, width }) = *parts else { return };
+    let Some(Parts { cover, bar, moving, width }) = &mut *parts else { return };
     // SAFETY: plain numbers.
     let (is_waiting, progress, in_video) = unsafe {
         (
@@ -144,18 +165,30 @@ unsafe extern "C" fn tick(timer: *mut ffi::lv_timer_t) {
     let now = Now {
         lit_for: LIT_AT.lock().unwrap().map(|at| at.elapsed()),
         left: LEFT.load(Relaxed),
-        is_replaced: in_video && osd::is_shown() || width_of_display() != width,
+        is_replaced: in_video && osd::is_shown() || width_of_display() != *width,
         is_loading: is_waiting || in_video,
     };
     if now.is_over() {
-        *parts = None;
         cover.delete();
+        // Only now, as LVGL drew the pictures that are in it.
+        *parts = None;
         ACTIVE.store(false, Relaxed);
         // SAFETY: LVGL allows a timer to delete itself.
         unsafe { ffi::lv_timer_del(timer) };
     } else {
         bar.show(is_waiting);
         bar.set_value(progress);
+        let Some((moving, lit_for)) = moving.as_mut().zip(now.lit_for) else { return };
+        let is_done = moving.go_on(|| time_to_move(lit_for, now.is_loading));
+        if let Some((pictures, time)) = is_done {
+            info!(
+                "startup screen: {pictures} pictures in {} ms, {} ms after the light",
+                time.as_millis(),
+                lit_for.as_millis()
+            );
+        }
+        // SAFETY: LVGL passes the timer.
+        unsafe { ffi::lv_timer_set_period(timer, if moving.is_moving() { 10 } else { 50 }) };
     }
 }
 
@@ -173,6 +206,16 @@ mod tests {
         assert!(!menu(0).is_over());
         assert!(!menu(2400).is_over());
         assert!(menu(2500).is_over());
+    }
+
+    #[test]
+    fn the_logo_only_moves_in_the_time_that_there_is() {
+        let ms = Duration::from_millis;
+        assert_eq!(time_to_move(ms(100), false), Some(parts::LENGTH));
+        assert_eq!(time_to_move(ms(1200), false), Some(ms(900)));
+        assert_eq!(time_to_move(ms(1700), false), None);
+        assert_eq!(time_to_move(ms(9000), false), None);
+        assert_eq!(time_to_move(ms(9000), true), Some(parts::LENGTH));
     }
 
     #[test]

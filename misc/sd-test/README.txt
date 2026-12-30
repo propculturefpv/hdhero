@@ -12,8 +12,8 @@ HD Hero: try it from the SD card, without flashing
 To go back: switch off, take the card out, switch on.
 
 What this tests: the app and the recorder. That is the menus, OSD, source switching, tuning,
-battery and sleep warnings, subtitles, spectrum page, and the recorder with its
-restart logic.
+battery and sleep warnings, subtitles, spectrum page, the recorder and its restart
+logic, and the logo that moves at startup.
 
 What still comes from the installed firmware: RX and VA (FPGA) firmware, kernel
 modules, the rtspLive program (live stream), OSD pictures and fonts, the Wi-Fi and

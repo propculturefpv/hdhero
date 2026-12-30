@@ -187,6 +187,9 @@ dist() {
     mkdir -p "$out/sd-test/$pictures/FHD" &&
     cp "$REPO_ROOT/mkapp/app/$pictures/startup.png" "$out/sd-test/$pictures/" &&
     cp "$REPO_ROOT/mkapp/app/$pictures/FHD/startup.png" "$out/sd-test/$pictures/FHD/" &&
+    # Its parts, with which it moves. Not in the firmware yet.
+    cp "$REPO_ROOT"/utilities/splash/parts/*.png "$out/sd-test/$pictures/" &&
+    cp "$REPO_ROOT"/utilities/splash/parts/FHD/*.png "$out/sd-test/$pictures/FHD/" &&
     cp "$REPO_ROOT/build_emu_linux_g2/HDZGOGGLE" "$out/emulator/linux-x86_64/" &&
     if [ -x "$REPO_ROOT/build_emu_mac/HDZGOGGLE" ]; then
         # Optional: cmake -S . -B build_emu_mac -DEMULATOR_BUILD=ON -DHDZ_GOGGLE2=ON -DHDZ_GOGGLE=OFF

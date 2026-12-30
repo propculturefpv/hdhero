@@ -1096,11 +1096,12 @@ static void *watch(void *data) {
     }
 }
 
-static const char *check; // What to check instead of stories: "ways" or "looks".
+static const char *check; // What to check instead of stories: "ways", "looks" or "card".
 static void start(int number);
 static void calm_world(bool has_all);
 static void ways(int page);
 static void looks(int language);
+static void from_card(void);
 static void wait_ms(int ms);
 static void story(int number) {
     start(number);
@@ -1110,7 +1111,8 @@ static void story(int number) {
         g_setting.elrs.enable = true;
         g_setting.language.lang = check[0] == 'l' ? (number - 1) / 2 % LANG_END : 0;
         g_setting.storage.selftest = number % 2;
-        calm_world(number % 2);
+        if (check[0] == 'c') write_file("/mnt/extsd/develop.sh", "#!/bin/sh\n");
+        calm_world(number % 2 || check[0] == 'c');
         language_init();
     }
     lv_init();
@@ -1138,6 +1140,7 @@ static void story(int number) {
     if (check) {
         wait_ms(1500), wait_for_menu();
         if (check[0] == 'l') looks(g_setting.language.lang);
+        else if (check[0] == 'c') from_card();
         else ways(number - 1);
         if (menu_selected() < 0) say("WRONG: no page");
         fflush(stdout);
@@ -1307,6 +1310,33 @@ static void ways(int page) {
                 : submenu_question() ? "a question is left" : menu_pages_open() ? "it is still open" : menu_pages_left() != left + 1 ? "leave did not run once" : plays ? "a clip still plays" : trouble;
             if (wrong) say("WRONG: page %d, %s, time %d: %s (state %d, left %d times)", page, all[way].name, time, wrong, g_app_state, menu_pages_left() - left);
         }
+}
+
+// ------------------------------------------- Storage, while the app runs from the card
+
+// A log can be written then. What would take the card away cannot be used, and
+// nothing can during a self-test, which has a log of its own.
+static void from_card(void) {
+    for (int page = 0; page < 21 && !submenu_is("Storage"); page++) {
+        if (g_app_state != APP_STATE_MAINMENU) btn_press(), wait_ms(100);
+        if (go_to_page(page) && page != 0) btn_click(), wait_ms(300);
+    }
+    if (!submenu_is("Storage")) return say("WRONG: there is no page Storage");
+    const bool can_log = !g_setting.storage.selftest;
+    bool has_logging = false;
+    for (int step = 0; step < 6; step++) {
+        const int row = submenu_row();
+        if (row == 0 && !has_logging) {
+            has_logging = true;
+            for (int time = 1; time <= 2; time++) {
+                const bool before = g_setting.storage.logging;
+                btn_click(), wait_ms(100);
+                if (g_setting.storage.logging == before) say("WRONG: Logging does not change");
+            }
+        } else if (row > 0 && row < 4) say("WRONG: row %d can be used", row);
+        roller_up(), wait_ms(100);
+    }
+    if (has_logging != can_log) say("WRONG: Logging can%s be used, self-test %d", has_logging ? "" : "not", !can_log);
 }
 
 // ------------------------------------------- one amber thing, large text, nothing cut

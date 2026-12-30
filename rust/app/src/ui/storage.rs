@@ -58,7 +58,7 @@ struct Labels {
 static LOGGING: Choice = Choice::new();
 static LABELS: Shared<Labels> = Shared::new(Labels { actions: [Object::NONE; 3], note: Object::NONE });
 static STEPS: Shared<[Step; 3]> = Shared::new([Step::Idle; 3]);
-/// Someone else uses the card.
+/// Someone else uses the card, so it has to stay as it is.
 static IS_LOCKED: AtomicBool = AtomicBool::new(false);
 static IS_REPAIRING: AtomicBool = AtomicBool::new(false);
 static IS_FORMATTING: AtomicBool = AtomicBool::new(false);
@@ -88,28 +88,32 @@ fn create(menu: Object) -> Object {
     page
 }
 
-fn lock_rows(locked: bool) {
+/// `can_log`: a log can be written all the same.
+fn lock_rows(locked: bool, can_log: bool) {
     IS_LOCKED.store(locked, Relaxed);
-    for row in LOGGING_ROW..BACK_ROW {
+    ROWS.enable(LOGGING_ROW, can_log);
+    for (row, _) in ACTIONS {
         ROWS.enable(row, !locked);
     }
 }
 
-/// The card cannot be touched while the app runs from it.
+/// The card has to stay while the app runs from it. A log on it does no harm, and
+/// is most useful just then.
 fn update_rows() {
     let (develop, app) = (text(ffi::DEVELOP_SCRIPT), text(ffi::APP_BIN_FILE));
     let all_disabled = tr("All storage options are disabled");
-    let reason = if setting!(storage.selftest) {
+    let is_test = setting!(storage.selftest);
+    let reason = if is_test {
         Some(format!("{},{all_disabled}.", tr("Self-Test is enabled")))
     } else if Path::new(develop).exists() || Path::new(app).exists() {
         let detected = tr("Detected files being accessed by SD Card");
         let remove = tr("Remove the following files from the SD Card and try again");
-        Some(format!("{detected}, {all_disabled}.\n{remove}:\n{develop}\n{app}"))
+        Some(format!("{detected}.\n{remove}:\n{develop}\n{app}"))
     } else {
         None
     };
     LABELS.get().note.set_text(reason.as_deref().unwrap_or_default());
-    lock_rows(reason.is_some());
+    lock_rows(reason.is_some(), !is_test);
 }
 
 /// A text of the C side, without the zero at its end.
@@ -138,8 +142,6 @@ fn turn(_: u8) {
 fn click(row: usize) {
     if row >= BACK_ROW {
         cancel();
-    } else if IS_LOCKED.load(Relaxed) {
-        // Nothing can be changed.
     } else if row == LOGGING_ROW {
         let is_on = LOGGING.select_next() == 0;
         // SAFETY, for all of this: LVGL's mutex is held.
@@ -151,7 +153,7 @@ fn click(row: usize) {
         } else if !is_on && is_open {
             unsafe { ffi::log_file_close() };
         }
-    } else {
+    } else if !IS_LOCKED.load(Relaxed) {
         ask(row - FORMAT_ROW);
     }
 }
@@ -335,7 +337,7 @@ fn repair_if_needed() {
     }
     IS_THREAD_REPAIRING.store(true, Relaxed);
     let lock = Lock::new();
-    lock_rows(true);
+    lock_rows(true, false);
     let is_active = tr("SD Card integrity check is active");
     let wait = tr("controls are disabled until process has completed");
     LABELS.get().note.set_text(&format!("{is_active}, {wait}."));
@@ -344,7 +346,7 @@ fn repair_if_needed() {
     repair_card();
 
     let lock = Lock::new();
-    lock_rows(false);
+    lock_rows(false, true);
     LABELS.get().note.set_text("");
     drop(lock);
     IS_THREAD_REPAIRING.store(false, Relaxed);

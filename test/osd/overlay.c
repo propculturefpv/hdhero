@@ -122,6 +122,8 @@ void lv_obj_set_style_pad_left(lv_obj_t *o, lv_coord_t v, lv_style_selector_t p)
 void lv_obj_set_style_pad_right(lv_obj_t *o, lv_coord_t v, lv_style_selector_t p) { get(o)->pad += v * 1000; }
 void lv_bar_set_value(lv_obj_t *o, int32_t v, lv_anim_enable_t a) { get(o)->value = v; }
 void lv_refr_now(lv_disp_t *d) { show("now"); }
+// Only for the logo at the start, which is not here.
+void lv_obj_invalidate(const lv_obj_t *object) { abort(); }
 uint32_t lv_timer_handler(void) { return show("draw"), 0; }
 uint32_t lv_tick_get(void) { return tick; }
 int lvgl_switch_to_720p(void) { return puts("720"), 0; }

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHELL = ["busybox", "ash"] if shutil.which("busybox") else ["sh"]
 
 
-def run(has_recorder=True, quits_after=1, has_app=True):
+def run(has_recorder=True, quits_after=1, has_app=True, made_for="HDZGOGGLE2", goggles="HDZGOGGLE2"):
     """What was started, in this order. The installed recorder quits after so many seconds, or never."""
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
@@ -31,6 +31,10 @@ def run(has_recorder=True, quits_after=1, has_app=True):
         program(tools / "sleep", f"echo $(($(cat {d}/clock) + $1)) > {d}/clock.new && mv {d}/clock.new {d}/clock\n")
         program(app / "app/record/gogglecmd", f'echo "ask $*" >> {d}/happened\n')
         program(app / "app/HDZGOGGLE", f"echo installed app >> {d}/happened\n")
+        if made_for:
+            (card / "for-goggles").write_text(made_for + "\n")
+        if goggles:
+            (app / "platform").write_text(goggles)
         if has_app:
             program(card / "HDZGOGGLE", f"echo app >> {d}/happened\n")
         if has_recorder:
@@ -53,4 +57,7 @@ happened, _ = run(quits_after=None)
 assert "app" in happened and not any("recorder" in line for line in happened), "one that never quits stays alone"
 assert run(has_recorder=False) == (["app"], "0"), "a card without a recorder"
 assert run(has_app=False) == (["installed app"], "0"), "a card without an app keeps all that is installed"
+assert run(goggles="HDZBOXPRO") == (["installed app"], "0"), "the card is for other goggles"
+assert run(made_for="HDZBOXPRO", goggles="HDZBOXPRO") == run(), "a card for the Box Pro"
+assert run(made_for=None) == run(goggles=None) == run(), "a card from before, or goggles that do not say"
 print("develop.sh: the recorder is replaced only after the installed one has quit")

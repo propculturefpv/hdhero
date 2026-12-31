@@ -4,6 +4,16 @@
 # flashed. To go back: delete this file, or take the card out, and restart.
 card=/mnt/extsd
 
+# Each kind of goggles needs its own app: with another one, the screens would be
+# driven the wrong way. The card says which goggles it is for.
+for_these_goggles()
+{
+	[ -e "$card/for-goggles" ] && [ -e /mnt/app/platform ] || return 0
+	[ "$(cat "$card/for-goggles")" != "$(cat /mnt/app/platform)" ] || return 0
+	echo "develop.sh: this card is for $(cat "$card/for-goggles"), so the installed app runs" >> "$card/hdhero-console.log"
+	return 1
+}
+
 # The app asks the recorder in a way that only Ripples 1.2.3 and later answer, so
 # it brings its own. Only one can run: the installed one has to quit first. If it
 # does not, it stays.
@@ -24,7 +34,7 @@ run_recorder()
 	"$card/run_record.sh" "$card/record"
 }
 
-if [ -e "$card/HDZGOGGLE" ]; then
+if [ -e "$card/HDZGOGGLE" ] && for_these_goggles; then
 	if [ -e "$card/record" ] && [ -e "$card/run_record.sh" ]; then
 		run_recorder >> "$card/hdhero-console.log" 2>&1 &
 	fi

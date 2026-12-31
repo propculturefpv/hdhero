@@ -20,6 +20,7 @@ Everything runs in containers through one script.
 | `.devcontainer/build.sh player` | runs the clip player on emulated ARM against fake media libraries (`test/player`) |
 | `.devcontainer/build.sh package` | inspects the built package: size, execute bits, libraries |
 | `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/`, or in the folder that `DIST_DIR` names |
+| `.devcontainer/build.sh firmware-boxpro`, `dist-boxpro` | the app for the Box Pro, and its SD card test bundle |
 
 Logs are in `tmp/logs/`. `test/run.sh` needs Linux: use `build.sh test` on macOS.
 

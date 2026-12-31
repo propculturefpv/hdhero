@@ -161,6 +161,16 @@ pages() {
     DRUN hdzero-dev python3 test/emulator/walk_pages.py build_emu_linux_g2/HDZGOGGLE emu-out/pages
 }
 
+# The app, the recorder and the package for the Box Pro. Not part of check.
+firmware_boxpro() {
+    toolchain
+    DRUN "${CARGO[@]}" -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash -c '
+        git config --global --add safe.directory /src &&
+        cmake -S . -B build_boxpro -DHDZ_BOXPRO=ON -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=toolchain/share/buildroot/toolchainfile.cmake &&
+        make -C build_boxpro -j"$(nproc)"'
+}
+
 check_package() {
     DRUN hdzero-test python3 test/package/check_package.py
 }
@@ -177,25 +187,47 @@ dist() {
     bin=("$REPO_ROOT"/build_goggle2/out/HDZERO_GOGGLE2-*.bin)
     [ "${#bin[@]}" = 1 ] && [ -f "${bin[0]}" ] || { echo "need exactly one G2 package in build_goggle2/out"; return 1; }
     [ ! -e "$out" ] || { echo "$out exists, move it away first"; return 1; }
-    mkdir -p "$out/sd-test" "$out/emulator/linux-x86_64" &&
+    mkdir -p "$out/emulator/linux-x86_64" &&
     cp "${bin[0]}" "$out/" &&
-    cp "$REPO_ROOT"/misc/sd-test/* "$REPO_ROOT/build_goggle2/out/HDZGOGGLE" "$out/sd-test/" &&
-    # That of an older firmware does not answer our app.
-    cp "$REPO_ROOT/build_goggle2/out/record" "$REPO_ROOT/mkapp/app/script/run_record.sh" "$out/sd-test/" &&
-    # The installed firmware does not have our logo. The app looks on the card first.
-    local pictures=resource/OSD/GOGGLE &&
-    mkdir -p "$out/sd-test/$pictures/FHD" &&
-    cp "$REPO_ROOT/mkapp/app/$pictures/startup.png" "$out/sd-test/$pictures/" &&
-    cp "$REPO_ROOT/mkapp/app/$pictures/FHD/startup.png" "$out/sd-test/$pictures/FHD/" &&
-    # Its parts, with which it moves. Not in the firmware yet.
-    cp "$REPO_ROOT"/utilities/splash/parts/*.png "$out/sd-test/$pictures/" &&
-    cp "$REPO_ROOT"/utilities/splash/parts/FHD/*.png "$out/sd-test/$pictures/FHD/" &&
+    card_files build_goggle2 HDZGOGGLE2 "$out/sd-test" &&
     cp "$REPO_ROOT/build_emu_linux_g2/HDZGOGGLE" "$out/emulator/linux-x86_64/" &&
     if [ -x "$REPO_ROOT/build_emu_mac/HDZGOGGLE" ]; then
         # Optional: cmake -S . -B build_emu_mac -DEMULATOR_BUILD=ON -DHDZ_GOGGLE2=ON -DHDZ_GOGGLE=OFF
         mkdir -p "$out/emulator/macos-arm64" && cp "$REPO_ROOT/build_emu_mac/HDZGOGGLE" "$out/emulator/macos-arm64/"
     fi &&
-    (cd "$out" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs shasum -a 256 > SHA256SUMS && cat SHA256SUMS)
+    checksums "$out"
+}
+
+checksums() {
+    (cd "$1" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs shasum -a 256 > SHA256SUMS && cat SHA256SUMS)
+}
+
+# card_files <build folder> <platform> <out>: what goes on an SD card for a test.
+card_files() {
+    local built="$REPO_ROOT/$1/out" card="$3"
+    mkdir -p "$card" &&
+    cp "$REPO_ROOT"/misc/sd-test/* "$built/HDZGOGGLE" "$card/" &&
+    echo "$2" > "$card/for-goggles" &&
+    # That of an older firmware does not answer our app.
+    cp "$built/record" "$REPO_ROOT/mkapp/app/script/run_record.sh" "$card/" &&
+    # The installed firmware does not have our logo. The app looks on the card first.
+    local pictures=resource/OSD/GOGGLE &&
+    mkdir -p "$card/$pictures/FHD" &&
+    cp "$REPO_ROOT/mkapp/app/$pictures/startup.png" "$card/$pictures/" &&
+    cp "$REPO_ROOT/mkapp/app/$pictures/FHD/startup.png" "$card/$pictures/FHD/" &&
+    # Its parts, with which it moves. Not in the firmware yet.
+    cp "$REPO_ROOT"/utilities/splash/parts/*.png "$card/$pictures/" &&
+    cp "$REPO_ROOT"/utilities/splash/parts/FHD/*.png "$card/$pictures/FHD/"
+}
+
+# Only the files for the card: no Box Pro has run this, so no package to flash.
+dist_boxpro() {
+    local out="$REPO_ROOT/${DIST_DIR:-dist-boxpro}"
+    [ -f "$REPO_ROOT/build_boxpro/out/HDZGOGGLE" ] || { echo "run firmware-boxpro first"; return 1; }
+    [ ! -e "$out" ] || { echo "$out exists, move it away first"; return 1; }
+    card_files build_boxpro HDZBOXPRO "$out/sd-test" &&
+    cp "$REPO_ROOT/misc/sd-test-boxpro/README.txt" "$out/sd-test/" &&
+    checksums "$out"
 }
 
 check() {
@@ -256,6 +288,7 @@ case "${1:-all}" in
     linux)       linux ;;
     linux-g2)    linux_g2 ;;
     firmware-g2) firmware_g2 ;;
+    firmware-boxpro) firmware_boxpro ;;
     test)        run_tests ;;
     pages)       pages ;;
     scenes)      scenes ;;
@@ -265,8 +298,9 @@ case "${1:-all}" in
     package)     check_package ;;
     check)       check ;;
     dist)        dist ;;
+    dist-boxpro) dist_boxpro ;;
     windows)     windows ;;
     mac)         mac ;;
     all)         images; linux; windows; mac ;;
-    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|test|pages|scenes|recorder|live|package|check|dist|windows|mac|all}"; exit 2 ;;
+    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|firmware-boxpro|test|pages|scenes|recorder|live|package|check|dist|dist-boxpro|windows|mac|all}"; exit 2 ;;
 esac

@@ -15,11 +15,11 @@ exit code 0
 -- files
 ./DCIM/100HDZRO/hdz_0000.jpg 7 5456fc54c74a297ce994998c2873b370
 ./DCIM/100HDZRO/hdz_0000.ts 351936 44a76e5cf697c15da6018559f1eee77d
-./dvr_dbg.log 713 e19530f187f5a1300fa8e9b72a9c660a
+./dvr_dbg.log 716 df25dc86ee8c4a78314b780b94421d0d
 -- trace
 2026-01-02 03:04:05 [rec] loadConf conf=/tmp/hdz-dvr-control/1/record-1.conf rawType='ts' packType='ts'
 2026-01-02 03:04:05 [rec] record_start file='/mnt/extsd/DCIM/100HDZRO/hdz_0000.ts' packType='ts' conf='/tmp/hdz-dvr-control/1/record-1.conf'
-2026-01-02 03:04:05 [rec] raw frame 1280x720 stride=1280,1280 format=32 picture=0,0-1272,472 green=33% black=0%
+2026-01-02 03:04:05 [rec] raw frame 1280x720 bytes=921600,460800 format=32 picture=0,0-1272,472 green=33% black=0%
 2026-01-02 03:04:05 [rec] record_stop begin packType='ts'
 2026-01-02 03:04:05 [rec] record_close begin reason=stop file='/mnt/extsd/DCIM/100HDZRO/hdz_0000.ts' frames=119 bytes=306360
 2026-01-02 03:04:05 [rec] record_close end reason=stop file='/mnt/extsd/DCIM/100HDZRO/hdz_0000.ts' flush=1 trailer=0 io=0

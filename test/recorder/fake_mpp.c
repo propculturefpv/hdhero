@@ -142,7 +142,9 @@ int AW_MPI_VI_GetFrame(int port, int c, VIDEO_FRAME_INFO_S *frame, int wait) {
     frame->VFrame.mWidth = 1280;
     frame->VFrame.mHeight = 720;
     frame->VFrame.mPixelFormat = MM_PIXEL_FORMAT_YVU_SEMIPLANAR_420;
-    frame->VFrame.mStride[0] = frame->VFrame.mStride[1] = 1280;
+    // Not what the name says: libmpp_vi.so puts the bytes of each plane here.
+    frame->VFrame.mStride[0] = 1280 * 720;
+    frame->VFrame.mStride[1] = 1280 * 720 / 2;
     frame->VFrame.mpVirAddr[0] = raw;
     frame->VFrame.mpVirAddr[1] = raw + 1280 * 720;
     return 0;

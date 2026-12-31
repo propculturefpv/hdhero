@@ -89,19 +89,27 @@ unsafe fn trace_picture(frame: &VIDEO_FRAME_S) {
     if !trace::enabled() {
         return;
     }
-    let (width, height) = (frame.mWidth, frame.mHeight);
-    let stride = frame.mStride[0].max(width);
-    // SAFETY: NV21 has a full plane of luma and half a plane of chroma.
+    let (width, height) = (frame.mWidth as usize, frame.mHeight as usize);
+    // SAFETY: this is not what the names and headers say, but what libmpp_vi.so
+    // does: `mStride` is how many bytes each plane has, luma and then chroma.
+    // The capture driver leaves no gap between rows of 1280 pixels.
     let (luma, chroma) = unsafe {
-        (bytes(frame.mpVirAddr[0].cast(), stride * height), bytes(frame.mpVirAddr[1].cast(), stride * height / 2))
+        (bytes(frame.mpVirAddr[0].cast(), frame.mStride[0]), bytes(frame.mpVirAddr[1].cast(), frame.mStride[1]))
     };
-    let Some(found) = probe(luma, chroma, stride as usize, width as usize, height as usize) else { return };
-    let [left, top, right, bottom] = found.picture.map_or([-1; 4], |p| p.map(|n| n as i32));
+    let picture = match probe(luma, chroma, width, width, height) {
+        Some(found) => {
+            let [left, top, right, bottom] = found.picture.map_or([-1; 4], |p| p.map(|n| n as i32));
+            format!("picture={left},{top}-{right},{bottom} green={}% black={}%", found.green, found.black)
+        }
+        None => "planes too small to look at".into(),
+    };
     trace::write(
         "rec",
         format_args!(
-            "raw frame {width}x{height} stride={},{} format={} picture={left},{top}-{right},{bottom} green={}% black={}%",
-            frame.mStride[0], frame.mStride[1], frame.mPixelFormat, found.green, found.black
+            "raw frame {width}x{height} bytes={},{} format={} {picture}",
+            luma.len(),
+            chroma.len(),
+            frame.mPixelFormat
         ),
     );
 }

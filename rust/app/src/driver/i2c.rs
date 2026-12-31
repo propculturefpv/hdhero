@@ -34,13 +34,14 @@ pub const IT66021_EDID: Chip = Chip { port: 3, address: 0x54 };
 
 const NAMES: [&str; 4] = ["N/A", "Right", "Main", "Left"];
 
-struct Buses {
-    open: [Option<File>; 4],
-    reported: [bool; 4],
+struct Bus {
+    open: Option<File>,
+    reported: bool,
 }
 
-/// Also makes sure that only one transfer runs at a time.
-static BUSES: Mutex<Buses> = Mutex::new(Buses { open: [const { None }; 4], reported: [false; 4] });
+/// Also makes sure that only one transfer at a time runs on a bus. They do not wait
+/// for each other: at the start, much is sent on all three.
+static BUSES: [Mutex<Bus>; 4] = [const { Mutex::new(Bus { open: None, reported: false }) }; 4];
 
 #[repr(C)]
 struct Message {
@@ -77,15 +78,16 @@ fn transfer(_bus: &File, messages: &mut [Message]) -> io::Result<c_int> {
 
 /// `None` if there is no such bus.
 fn on_bus<T>(port: usize, act: impl FnOnce(&File) -> T) -> Option<T> {
-    let mut buses = BUSES.lock().unwrap();
-    let Buses { open, reported } = &mut *buses;
-    match open.get(port) {
-        Some(Some(bus)) => return Some(act(bus)),
-        Some(None) if !std::mem::replace(&mut reported[port], true) => {
-            error!("I2C bus {port} ({}) is not available", NAMES[port]);
-        }
-        Some(None) => {}
-        None => error!("there is no I2C bus {port}"),
+    let Some(bus) = BUSES.get(port) else {
+        error!("there is no I2C bus {port}");
+        return None;
+    };
+    let mut bus = bus.lock().unwrap();
+    if let Some(open) = &bus.open {
+        return Some(act(open));
+    }
+    if !std::mem::replace(&mut bus.reported, true) {
+        error!("I2C bus {port} ({}) is not available", NAMES[port]);
     }
     None
 }
@@ -147,9 +149,8 @@ fn chip(port: c_int, address: u8) -> Chip {
 #[no_mangle]
 extern "C" fn iic_init() {
     if cfg!(not(feature = "emulator")) {
-        let mut buses = BUSES.lock().unwrap();
-        for port in 1..buses.open.len() {
-            buses.open[port] = File::open(format!("/dev/i2c-{port}"))
+        for (port, bus) in BUSES.iter().enumerate().skip(1) {
+            bus.lock().unwrap().open = File::open(format!("/dev/i2c-{port}"))
                 .inspect_err(|e| error!("/dev/i2c-{port} ({}): {e}", NAMES[port]))
                 .ok();
         }

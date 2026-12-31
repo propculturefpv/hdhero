@@ -12,9 +12,9 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use crate::ffi::{self, g_setting};
+use crate::ffi;
 use crate::log::{error, info};
-use crate::lvgl::{percent, rgb, Lock, Object};
+use crate::lvgl::{percent, rgb, Object};
 use crate::osd;
 use parts::Moving;
 
@@ -63,49 +63,6 @@ impl Now {
         // The picture of a camera is what matters: do not cover it for a moment.
         self.left || self.is_replaced || lit_for >= if self.is_loading { MOST } else { IN_MENU }
     }
-}
-
-/// Whether a source comes next. Opening one keeps the main thread busy, and then the
-/// video replaces the logo.
-fn leads_to_source() -> bool {
-    // SAFETY: plain numbers.
-    let setting = unsafe { g_setting.autoscan };
-    setting.source != ffi::SETTING_AUTOSCAN_SOURCE_HDZERO || setting.status != ffi::SETTING_AUTOSCAN_STATUS_OFF
-}
-
-/// Do `work` on another thread, and let the logo move meanwhile. The work must not
-/// use LVGL. This takes no longer than the work, so the logo may have to jump to its
-/// end, as nothing draws it while a source is opened.
-pub fn play_during(work: impl FnOnce() + Send + 'static) {
-    if !ACTIVE.load(Relaxed) {
-        return work();
-    }
-    let began = Instant::now();
-    let work = std::thread::spawn(work);
-    while !work.is_finished() {
-        let lock = Lock::new();
-        // SAFETY: LVGL's mutex is held.
-        unsafe { ffi::lv_timer_handler() };
-        drop(lock);
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    let _ = work.join();
-    info!("startup screen: was up during {} ms of work", began.elapsed().as_millis());
-    if !leads_to_source() {
-        return;
-    }
-    let _lock = Lock::new();
-    if let Some(moving) = PARTS.lock().unwrap().as_mut().and_then(|parts| parts.moving.as_mut()) {
-        if let Some(done) = moving.finish() {
-            tell(done);
-        }
-    }
-    // SAFETY: LVGL's mutex is held, and a null pointer means its only display.
-    unsafe { ffi::lv_refr_now(std::ptr::null_mut()) };
-}
-
-fn tell((pictures, time): (u32, Duration)) {
-    info!("startup screen: {pictures} pictures in {} ms", time.as_millis());
 }
 
 /// How long the logo may move. What is left of `IN_MENU` has to show it at rest for
@@ -222,13 +179,13 @@ unsafe extern "C" fn tick(timer: *mut ffi::lv_timer_t) {
         bar.show(is_waiting);
         bar.set_value(progress);
         let Some((moving, lit_for)) = moving.as_mut().zip(now.lit_for) else { return };
-        let is_done = moving.go_on(|| if leads_to_source() {
-            Some(parts::QUICK)
-        } else {
-            time_to_move(lit_for, now.is_loading)
-        });
-        if let Some(done) = is_done {
-            tell(done);
+        let is_done = moving.go_on(|| time_to_move(lit_for, now.is_loading));
+        if let Some((pictures, time)) = is_done {
+            info!(
+                "startup screen: {pictures} pictures in {} ms, {} ms after the light",
+                time.as_millis(),
+                lit_for.as_millis()
+            );
         }
         // SAFETY: LVGL passes the timer.
         unsafe { ffi::lv_timer_set_period(timer, if moving.is_moving() { 10 } else { 50 }) };

@@ -20,7 +20,6 @@ use crate::ffi::{self, g_setting, g_source_info, rx_status};
 use crate::lvgl::{rgb, Lock, Object};
 use crate::osd_packets::{Cells, COLUMNS, ROWS};
 use crate::shared::Shared;
-use crate::startup_screen;
 use crate::ui::style;
 
 const WHITE: ffi::lv_color_t = rgb(255, 255, 255);
@@ -660,11 +659,8 @@ fn create_elements(screen: &mut Screen, large: bool) {
 #[no_mangle]
 extern "C" fn osd_init() -> c_int {
     LARGE.store(0, Relaxed);
-    // Reading them takes longer than all else here, and the screens are on already.
-    startup_screen::play_during(|| {
-        font::load_fc_osd_font(0);
-        font::load_fc_osd_font(1);
-    });
+    font::load_fc_osd_font(0);
+    font::load_fc_osd_font(1);
     let _lock = Lock::new();
     create(Object::screen());
     0

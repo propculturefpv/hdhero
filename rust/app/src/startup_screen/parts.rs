@@ -14,8 +14,6 @@ use crate::lvgl::{rgb, Object};
 
 /// All of it, if there is time.
 pub const LENGTH: Duration = Duration::from_millis(1250);
-/// All of it, if a source is opened next: reading the fonts takes 650 ms.
-pub const QUICK: Duration = Duration::from_millis(600);
 
 /// Those of the goggles, in 720 lines two thirds of that. They are multiples of 3.
 /// `render-parts.sh` in `utilities/splash` cuts the parts out of the logo.
@@ -231,19 +229,6 @@ impl Moving {
         }
         let (began, length) = *self.began.get_or_insert_with(|| (Instant::now(), time().unwrap_or_default()));
         let elapsed = began.elapsed();
-        self.show_at(elapsed, length)
-    }
-
-    /// The whole logo at once. `None`: it is there already.
-    pub fn finish(&mut self) -> Option<(u32, Duration)> {
-        if self.is_done {
-            return None;
-        }
-        let elapsed = self.began.map_or(Duration::ZERO, |(began, _)| began.elapsed());
-        self.show_at(elapsed, Duration::ZERO)
-    }
-
-    fn show_at(&mut self, elapsed: Duration, length: Duration) -> Option<(u32, Duration)> {
         self.is_done = elapsed >= length;
         let part = if self.is_done { 1.0 } else { elapsed.as_secs_f32() / length.as_secs_f32() };
         let scene = Scene::at(part * LENGTH.as_millis() as f32);

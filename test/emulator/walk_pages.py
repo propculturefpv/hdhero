@@ -23,7 +23,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,7 +39,7 @@ def page_names():
 
 
 class Emulator:
-    def __init__(self, binary, settings, display, log_path, notice, world=None, prepare=None):
+    def __init__(self, binary, settings, display, log_path, notice, world=None):
         self.work = Path(tempfile.mkdtemp(prefix="hdz-emu-"))
         media = self.work / "sd/DCIM/100HDZRO"
         media.mkdir(parents=True)
@@ -49,8 +48,6 @@ class Emulator:
         shutil.copy(ROOT / "test/emulator/red-blue.mpg", self.work / "sd/loop.mpg")
         with open(media / "hdz_001.ts", "wb") as recording:
             recording.truncate(6 << 20)
-        if prepare:
-            prepare(self.work / "sd")
         # Boot to the menu, if not told otherwise. The default is to boot into a channel scan.
         if "[autoscan]" not in settings:
             settings += "\n[autoscan]\nstatus=2\n"
@@ -149,41 +146,6 @@ def visit(index, name, args, settings):
         emulator.close()
 
 
-def start_with_video(args):
-    """The goggles can go straight to the last source, which keeps the main thread
-    busy until the video is there. The logo has to be whole before that. Reading the
-    fonts takes 650 ms on the goggles, so here too: the first one is a pipe."""
-    label = "start-with-video"
-
-    def slow_font(card):
-        # As `build.sh dist` does it: the parts that move are only on the card.
-        pictures = card / "resource/OSD/GOGGLE"
-        shutil.copytree(ROOT / "mkapp/app/resource/OSD/GOGGLE", pictures)
-        shutil.copytree(ROOT / "utilities/splash/parts", pictures, dirs_exist_ok=True)
-        pipe = card / "resource/OSD/FC/BTFL_000.bmp"
-        pipe.parent.mkdir(parents=True)
-        os.mkfifo(pipe)
-
-        def feed():
-            with open(pipe, "wb"):
-                time.sleep(0.65)
-        threading.Thread(target=feed, daemon=True).start()
-
-    emulator = Emulator(args.binary.resolve(), "[autoscan]\nstatus=1\nsource=1\n", ":99",
-                        args.out / (label + ".log"), notice=False, prepare=slow_font)
-    try:
-        emulator.wait_for("HDZero: open", 60)
-        before = emulator.text().split("HDZero: open")[0]
-        logo = re.search(r"startup screen: (\d+) pictures", before)
-        if not logo or int(logo[1]) < 5:
-            raise RuntimeError("the logo did not move, or was not whole before the video")
-        return label, None
-    except RuntimeError as error:
-        return label, str(error)
-    finally:
-        emulator.close()
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", type=Path)
@@ -197,10 +159,6 @@ def main():
     names = page_names()
     jobs = [(i, n) for i, n in enumerate(names) if args.only in (None, n)]
     failed = 0
-    if not args.only:
-        label, error = start_with_video(args)
-        print("%s: %s" % (label, "FAIL " + error if error else "PASS"), flush=True)
-        failed += bool(error)
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         for label, error in pool.map(lambda job: visit(*job, args, settings), jobs):
             print("%s: %s" % (label, "FAIL " + error if error else "PASS"), flush=True)

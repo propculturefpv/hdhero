@@ -449,6 +449,41 @@ static void on_log(const char *text) {
     if (strncmp(text, "System Execute", 14)) printf("log %s\n", text);
 }
 
+// Whether an app ran before in this boot: its folder is still there.
+static bool ran_before = true;
+int access(const char *path, int mode) {
+    if (strcmp(path, "/tmp/hdz-dvr-control")) printf("access %s\n", path);
+    return ran_before ? 0 : (errno = ENOENT, -1);
+}
+
+static void begin(void) {
+    dvr_trace_init();
+    pause_ms(100);
+    dvr_init();
+    dvr_init();
+    sem_wait(&stopped);
+}
+
+// The first source opens before a recorder answers. After a restart of the app
+// alone, the recorder may still be recording.
+static void first_source(bool again) {
+    fflush(stdout);
+    if (fork() == 0) {
+        ran_before = again;
+        story_(again ? "the app starts again" : "the goggles start");
+        begin();
+        printf("defer %d\n", dvr_defer_transition(resume, 1)), step(200);
+        dvr_cmd(DVR_START), step(200);
+        printf("defer %d\n", dvr_defer_transition(resume, 2)), step(200);
+        start_recorder(), step(1000), dvr_poll(), step(200);
+        dvr_cmd(DVR_START), step(300);
+        printf("defer %d\n", dvr_defer_transition(resume, 3)), step(300), dvr_poll(), show();
+        fflush(stdout);
+        _exit(0);
+    }
+    wait(NULL);
+}
+
 int main(void) {
     tracing = false;
     setvbuf(stdout, NULL, _IOFBF, 1 << 20);
@@ -477,12 +512,10 @@ int main(void) {
     g_setting = g_setting_defaults;
     set_file(REC_CONF, "[record]\ntype=mp4\n[old]\nkey=1\n");
     set_file(NOW_RECORDING_FILE, NULL);
-    dvr_trace_init();
-    pause_ms(100);
+    first_source(false);
+    first_source(true);
     start_recorder();
-    dvr_init();
-    dvr_init();
-    sem_wait(&stopped);
+    begin();
     step(1000);
     formats();
     restarts();

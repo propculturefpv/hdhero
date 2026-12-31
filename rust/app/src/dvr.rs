@@ -69,6 +69,9 @@ const NO_RETRY: Retry =
 
 struct State {
     initialized: bool,
+    /// No recorder has answered since the goggles were switched on, so nobody can
+    /// have told it to record.
+    fresh: bool,
     /// It should be recording.
     desired: bool,
     live_stop: bool,
@@ -106,6 +109,7 @@ struct State {
 
 static STATE: Mutex<State> = Mutex::new(State {
     initialized: false,
+    fresh: false,
     desired: false,
     live_stop: false,
     pause: false,
@@ -283,6 +287,7 @@ extern "C" fn dvr_init() {
     let mut state = state();
     // The emulator has no recorder.
     if !std::mem::replace(&mut state.initialized, true) && !cfg!(feature = "emulator") {
+        state.fresh = config::is_first();
         let worker = std::thread::Builder::new().name("dvr".into()).spawn(worker::run);
         state.unavailable |= worker.is_err();
     }
@@ -335,6 +340,12 @@ extern "C" fn dvr_defer_transition(resume: Option<Resume>, argument: usize) -> b
     }
     state.notice = None;
     state.retry = NO_RETRY;
+    if state.fresh {
+        // The pilot is waiting for the first picture, and nothing records yet.
+        state.desired = false;
+        state.show_recording(false);
+        return false;
+    }
     if state.resume.is_none() {
         state.resume = resume.map(|resume| (resume, argument));
     }

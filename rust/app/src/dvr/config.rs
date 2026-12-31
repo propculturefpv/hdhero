@@ -138,6 +138,16 @@ fn write_camera(ini: &mut Ini, video: video_resolution_t) {
     ini.set("vi", "fps", fps);
 }
 
+/// In memory, so it is gone when the goggles are switched off.
+const PARENT: &str = "/tmp/hdz-dvr-control";
+
+/// Whether no app has run since the goggles were switched on. Ask before `prepare`.
+pub fn is_first() -> bool {
+    // SAFETY: a C string.
+    let missing = unsafe { libc::access(c"/tmp/hdz-dvr-control".as_ptr(), libc::F_OK) } != 0;
+    missing && std::io::Error::last_os_error().raw_os_error() == Some(libc::ENOENT)
+}
+
 /// The files in memory that this process made for the recorder.
 pub struct Config {
     folder: PathBuf,
@@ -155,7 +165,7 @@ impl Config {
         if !in_memory() {
             return None;
         }
-        let parent = Path::new("/tmp/hdz-dvr-control");
+        let parent = Path::new(PARENT);
         let private = |path: &Path| DirBuilder::new().mode(0o700).create(path);
         let _ = private(parent);
         let found = fs::symlink_metadata(parent).ok()?;

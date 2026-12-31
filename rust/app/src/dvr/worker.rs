@@ -348,6 +348,7 @@ impl Worker {
     fn adopt(&mut self, answer: Answer, previous: u32) {
         self.recording = answer.recording;
         let mut state = state();
+        state.fresh = false;
         if previous != 0 && !(answer.recording && answer.recorder == previous) {
             state.lost();
         }

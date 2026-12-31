@@ -41,6 +41,14 @@ impl Control {
         if self.ready && self.shown != Some(on) {
             panel::show(on);
             self.shown = Some(on);
+            if on {
+                // The log tells how long the pilot waits for a picture.
+                static FIRST: std::sync::Once = std::sync::Once::new();
+                FIRST.call_once(|| {
+                    let ms = hdhero_common::time::monotonic_ms();
+                    crate::log::info!("start: the screens are on, {ms} ms after the kernel");
+                });
+            }
         }
     }
 }
@@ -90,6 +98,15 @@ extern "C" fn screen_effective_on() -> bool {
 /// From 0 to 12.
 pub fn set_brightness(level: u8) {
     panel::set_brightness(level);
+}
+
+/// Set the panels up, and leave them dark and without a test picture until a source
+/// turns them on.
+#[cfg(feature = "goggle2")]
+pub fn start_dark() {
+    oled::start_up();
+    show(false);
+    oled::choose_pattern(0);
 }
 
 unsafe extern "C" fn start_up() {

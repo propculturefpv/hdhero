@@ -114,8 +114,57 @@ extern "C" fn hw_stat_init() {
 
 /// Set the rate at which the processor sends its picture.
 fn set_output(mode: &str, timing: vdpo_tmg_t) {
-    execute(&format!("dispw -s vdpo {mode}"));
+    display_start_done();
+    let early = EARLY.lock().unwrap().take();
+    if early.is_none_or(|early| early.mode != mode) {
+        execute(&format!("dispw -s vdpo {mode}"));
+    }
     STATUS.vdpo_tmg.set(timing);
+}
+
+/// The first mode of the output. Setting one takes 1.1 s, in which the goggles can
+/// do all the rest. It replaces the first `set_output` if that wants the same.
+struct Early {
+    mode: &'static str,
+    work: Option<std::thread::JoinHandle<()>>,
+}
+
+static EARLY: Mutex<Option<Early>> = Mutex::new(None);
+
+/// Set the output to what comes first: the menu, analog video, or that of an HDZero
+/// camera. Call it once, before anything else sets the output, and do not draw before
+/// `display_start_done`. The screens stay dark until there is a video, if one comes
+/// first. In front of the menu they show what the boot loader has left there.
+#[cfg(feature = "goggle2")]
+#[no_mangle]
+extern "C" fn display_start(source: source_mode_t, pal: bool) {
+    if source != ffi::SOURCE_MODE_UI {
+        // As before any change of the source.
+        screen::start_dark();
+        FPGA.write(0x8c, 0x00);
+    }
+    let mode = match source {
+        ffi::SOURCE_MODE_UI => "1080p50",
+        ffi::SOURCE_MODE_HDZERO => hdzero::output_now(),
+        _ if pal => "720p50",
+        _ => "720p60",
+    };
+    let work = std::thread::spawn(move || {
+        // Otherwise only `show_menu` sets these two.
+        execute("aww 0x0300b340 0x00000008");
+        execute("aww 0x0300b084 0x00003fff");
+        execute(&format!("dispw -s vdpo {mode}"));
+    });
+    *EARLY.lock().unwrap() = Some(Early { mode, work: Some(work) });
+}
+
+/// Wait for the output that `display_start` sets.
+#[no_mangle]
+extern "C" fn display_start_done() {
+    let work = EARLY.lock().unwrap().as_mut().and_then(|early| early.work.take());
+    if let Some(work) = work {
+        let _ = work.join();
+    }
 }
 
 /// Setting the output turns this on, and it blurs colors sideways.

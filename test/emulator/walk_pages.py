@@ -146,6 +146,34 @@ def visit(index, name, args, settings):
         emulator.close()
 
 
+def start_with_video(args):
+    """The goggles can go straight to a source. Then the output is set once, to the
+    rate of the video, as each time takes 1.1 s. The menu is there when the pilot
+    asks for it, though nothing has drawn it before."""
+    label = "start-with-video"
+    outputs = lambda: re.findall(r"dispw -s vdpo (\w+)", emulator.text())
+    for source, name, output in ((1, "hdzero", "1080p60"), (3, "analog", "720p60")):
+        emulator = Emulator(args.binary.resolve(), "[autoscan]\nstatus=1\nsource=%d\n" % source, ":99",
+                            args.out / ("%s-%s.log" % (label, name)), notice=False)
+        try:
+            emulator.wait_for("the source is open", 60)
+            if outputs() != [output]:
+                raise RuntimeError("%s: the output was set to %s" % (name, outputs()))
+            time.sleep(1)
+            emulator.shot(args.out / ("%s-%s.png" % (label, name)))
+            emulator.key("d", hold=0.7, pause=1.5)
+            emulator.wait_for("vdpo 1080p50", 10)
+            if outputs() != [output, "1080p50"]:
+                raise RuntimeError("%s: no way to the menu, %s" % (name, outputs()))
+            emulator.move_down()
+            emulator.shot(args.out / ("%s-%s-menu.png" % (label, name)))
+        except (RuntimeError, subprocess.CalledProcessError) as error:
+            return label, str(error)
+        finally:
+            emulator.close()
+    return label, None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", type=Path)
@@ -159,6 +187,10 @@ def main():
     names = page_names()
     jobs = [(i, n) for i, n in enumerate(names) if args.only in (None, n)]
     failed = 0
+    if not args.only:
+        label, error = start_with_video(args)
+        print("%s: %s" % (label, "FAIL " + error if error else "PASS"), flush=True)
+        failed += bool(error)
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         for label, error in pool.map(lambda job: visit(*job, args, settings), jobs):
             print("%s: %s" % (label, "FAIL " + error if error else "PASS"), flush=True)

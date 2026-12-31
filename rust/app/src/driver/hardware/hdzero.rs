@@ -93,6 +93,18 @@ mod goggles {
         Full24,
     }
 
+    /// The output for the camera that was heard last, as `app_switch_to_hdzero` sets
+    /// it. Before any was heard, that is one with 1080 lines.
+    #[cfg(feature = "goggle2")]
+    pub fn output_now() -> &'static str {
+        // SAFETY: any thread may call it.
+        match unsafe { ffi::camera_video_snapshot() }.mode as video_resolution_t {
+            ffi::VR_1080P30 | ffi::VR_1080P24 => "1080p60",
+            ffi::VR_540P90 | ffi::VR_540P90_CROP => "720p90",
+            _ => "720p60",
+        }
+    }
+
     fn show(rate: Rate, mode: video_resolution_t, is_43: bool) {
         screen::show(false);
         FPGA.write(0x8c, 0x00);
@@ -182,6 +194,8 @@ mod goggles {
 }
 #[cfg(not(feature = "boxpro"))]
 use goggles::change;
+#[cfg(feature = "goggle2")]
+pub use goggles::output_now;
 
 #[cfg(feature = "boxpro")]
 mod boxpro {

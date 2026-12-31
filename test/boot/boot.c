@@ -1,7 +1,8 @@
 // What the app does from its start until the main loop has run for a while.
 // Everything it calls is replaced. Each story has its own settings and its own
 // process, and the threads take turns on a clock that moves only when all of them
-// sleep. expected/ was recorded from main.c.
+// sleep. expected/ was recorded from main.c. That of the Goggles 2 is newer where the
+// self-test is off: they do then more at the same time, and draw no menu before a video.
 #define _GNU_SOURCE
 #define OWN_DVR
 #define OWN_OSD
@@ -25,6 +26,7 @@
 #include "driver/it66021.h"
 #include "driver/mcp3021.h"
 #include "driver/rtc.h"
+#include "driver/rtc6715.h"
 #include "driver/tp2825.h"
 #include "lang/language.h"
 #include "platform/paths.h"
@@ -42,7 +44,7 @@ bool g_autoscan_exit;
 progress_bar_t progress_bar;
 
 // Taking turns. The main thread hands out the turns while it sleeps.
-enum { MOST = 4 };
+enum { MOST = 8 };
 static struct {
     long until;
     bool used;
@@ -159,6 +161,13 @@ DO(Display_UI_init) GIVE(osd_init) DO(ims_init) DO(ui_osd_element_pos_init) DO(h
 DO(head_alarm_init) DO(dvr_poll) DO(main_menu_update) DO(rtc_persist_tick) DO(sleep_reminder)
 DO(statubar_update) DO(osd_hdzero_update) DO(ims_update) DO(ui_osd_element_pos_update) DO(ht_detect_motion)
 DO(source_status_timer) DO(enable_esp32) DO(elrs_watchdog_start)
+DO(display_start_done) DO(osd_load_fonts)
+void display_start(source_mode_t source, bool pal) { call("display start, mode %d, pal %d", source, pal); }
+void HDZero_open(int narrow) { call("open HDZero %d", narrow); }
+uint8_t hdzero_effective_bw() { return g_setting.source.hdzero_bw; }
+static void analog_on(bool power, bool audio) { call("analog receiver %d %d", power, audio); }
+static void analog_channel(int channel) { call("analog channel %d", channel); }
+rtc6715_t rtc6715 = {.init = analog_on, .set_ch = analog_channel};
 
 int create_threads() { return call("threads, source %d", g_source_info.source), 0; }
 static void start_up(void) { call("screen on"); }
@@ -175,6 +184,9 @@ void settings_load(void) {
     g_setting.fans.top_speed = next(6);
     g_setting.ht.enable = next(2);
     g_setting.elrs.enable = next(4);
+    // Not from `next`, which would change the other goggles. With the self-test, the
+    // Goggles 2 start as the C version did.
+    g_setting.storage.selftest = state % 4 == 0;
     g_source_info.source = 99;
     call("settings source %d last %d status %d boot %d dual %d format %d", g_setting.autoscan.source, g_setting.autoscan.last_source,
          g_setting.autoscan.status, g_setting.autoscan.load_from_boot, g_setting.source.auto_protocol_detect, g_setting.source.analog_format);

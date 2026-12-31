@@ -143,8 +143,13 @@ pub fn show(on: bool) {
 
 pub fn set_pattern(pattern: u8) {
     super::show(false);
-    BRIDGE.write(PATTERN, pattern);
+    choose_pattern(pattern);
     super::show(true);
+}
+
+/// Only while the panels are off.
+pub fn choose_pattern(pattern: u8) {
+    BRIDGE.write(PATTERN, pattern);
 }
 
 /// From 0 to 12.

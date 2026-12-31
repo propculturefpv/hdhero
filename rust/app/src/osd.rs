@@ -656,11 +656,27 @@ fn create_elements(screen: &mut Screen, large: bool) {
 }
 
 /// Before the other threads.
+fn load_fonts() {
+    font::load_fc_osd_font(0);
+    font::load_fc_osd_font(1);
+}
+
+static FONTS: Mutex<Option<std::thread::JoinHandle<()>>> = Mutex::new(None);
+
+/// Read them while the goggles do something else. `osd_init` waits for it.
+#[no_mangle]
+extern "C" fn osd_load_fonts() {
+    *FONTS.lock().unwrap() = Some(std::thread::spawn(load_fonts));
+}
+
 #[no_mangle]
 extern "C" fn osd_init() -> c_int {
     LARGE.store(0, Relaxed);
-    font::load_fc_osd_font(0);
-    font::load_fc_osd_font(1);
+    if let Some(fonts) = FONTS.lock().unwrap().take() {
+        let _ = fonts.join();
+    } else {
+        load_fonts();
+    }
     let _lock = Lock::new();
     create(Object::screen());
     0

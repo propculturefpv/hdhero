@@ -93,16 +93,41 @@ fn show_progress() {
     }
 }
 
-/// Go where the settings say.
+/// The source that the settings name.
+fn first_source() -> ffi::setting_autoscan_source_t {
+    // SAFETY: plain numbers.
+    let setting = unsafe { g_setting.autoscan };
+    if setting.source == ffi::SETTING_AUTOSCAN_SOURCE_LAST {
+        setting.last_source
+    } else {
+        setting.source
+    }
+}
+
+/// Whether `open_source` goes to the video at once: without the menu, a scan, or the
+/// HDMI input, which first has to find out what arrives.
+#[cfg(feature = "goggle2")]
+fn opens_video(source: ffi::setting_autoscan_source_t) -> bool {
+    // SAFETY: plain numbers.
+    let setting = unsafe { g_setting.autoscan };
+    let scans = setting.status == ffi::SETTING_AUTOSCAN_STATUS_ON && !setting.load_from_boot;
+    match source {
+        ffi::SETTING_AUTOSCAN_SOURCE_HDZERO => !scans && setting.status != ffi::SETTING_AUTOSCAN_STATUS_OFF,
+        ffi::SETTING_AUTOSCAN_SOURCE_AUTO_DETECT | ffi::SETTING_AUTOSCAN_SOURCE_AV_MODULE => !scans,
+        ffi::SETTING_AUTOSCAN_SOURCE_AV_IN => true,
+        _ => false,
+    }
+}
+
+/// Go where the settings say. `in_menu`: the pilot sees the menu until then.
 ///
 /// # Safety
 /// Everything is initialized, and the main loop does not run yet.
-unsafe fn open_source() {
+unsafe fn open_source(in_menu: bool) {
     // SAFETY: promised by the caller. The settings are plain numbers.
     unsafe {
         let setting = g_setting.autoscan;
-        let source =
-            if setting.source == ffi::SETTING_AUTOSCAN_SOURCE_LAST { setting.last_source } else { setting.source };
+        let source = first_source();
 
         // The mode for both protocols is only for the source of that name, not
         // left over from the last time.
@@ -125,7 +150,9 @@ unsafe fn open_source() {
                     scan(Scan::HdZero);
                 } else if setting.status == ffi::SETTING_AUTOSCAN_STATUS_LAST || is_on && setting.load_from_boot {
                     ffi::app_state_push(ffi::APP_STATE_VIDEO);
-                    show_progress();
+                    if in_menu {
+                        show_progress();
+                    }
                     ffi::app_switch_to_hdzero(true);
                 } else {
                     ffi::app_state_push(ffi::APP_STATE_MAINMENU);
@@ -135,7 +162,9 @@ unsafe fn open_source() {
             ffi::SETTING_AUTOSCAN_SOURCE_AUTO_DETECT if scans => scan(Scan::Both),
             #[cfg(not(feature = "goggle"))]
             ffi::SETTING_AUTOSCAN_SOURCE_AUTO_DETECT => {
-                show_progress();
+                if in_menu {
+                    show_progress();
+                }
                 // Finds out what is sent, and sets the state and the source.
                 ffi::page_source_select_auto_detect();
             }
@@ -282,21 +311,13 @@ unsafe extern "C" fn main(_: c_int, _: *mut *mut c_char) -> c_int {
     unsafe { start() }
 }
 
+/// Set up everything, one after the other, and open the source.
+///
 /// # Safety
-/// Once, on the main thread.
-#[cfg_attr(test, expect(dead_code))]
-unsafe fn start() -> ! {
+/// Once, on the main thread, with the settings loaded.
+unsafe fn set_up() {
     // SAFETY: nothing else runs yet, and this is the order that each part needs.
     unsafe {
-        ffi::dvr_trace_init();
-        ffi::dvr_init();
-        #[cfg(feature = "emulator")]
-        create_window_mutex();
-        // The emulator has its files elsewhere. The settings are among them.
-        paths_init();
-
-        ffi::settings_init();
-        ffi::settings_load();
         ffi::language_init();
         #[cfg(feature = "goggle2")]
         ffi::vclk_phase_init();
@@ -329,6 +350,22 @@ unsafe fn start() -> ! {
         ffi::statusbar_init();
         ffi::lv_timer_handler();
 
+        light_menu();
+        ffi::osd_init();
+        ffi::ims_init();
+        ffi::ui_osd_element_pos_init();
+        use_head_tracker();
+
+        ffi::g_bootup_sdcard_state = ffi::sdcard_mounted().into();
+        open_source(true);
+    }
+}
+
+/// # Safety
+/// As for `set_up`. LVGL has drawn the menu.
+unsafe fn light_menu() {
+    // SAFETY: promised by the caller.
+    unsafe {
         if let Some(start_up) = ffi::screen.start_up {
             start_up();
         }
@@ -337,17 +374,159 @@ unsafe fn start() -> ! {
         if let Some(pattern) = ffi::screen.pattern {
             pattern(false, 0, 0);
         }
-        ffi::osd_init();
-        ffi::ims_init();
-        ffi::ui_osd_element_pos_init();
+    }
+}
+
+/// # Safety
+/// After `ht_init`.
+unsafe fn use_head_tracker() {
+    // SAFETY: promised by the caller.
+    unsafe {
         if g_setting.ht.enable {
             ffi::ht_enable();
         } else {
             ffi::ht_disable();
         }
+    }
+}
+
+/// The receiver that a source needs. It takes 3 s to start HDZero, and 0.2 s until
+/// analog has a picture. Opening the source later finds it running.
+#[cfg(feature = "goggle2")]
+unsafe fn start_receiver(source: ffi::setting_autoscan_source_t) {
+    // SAFETY: the buses and ports are open, and nothing else uses the receivers yet.
+    unsafe {
+        match source {
+            ffi::SETTING_AUTOSCAN_SOURCE_HDZERO | ffi::SETTING_AUTOSCAN_SOURCE_AUTO_DETECT => {
+                ffi::HDZero_open(ffi::hdzero_effective_bw().into());
+            }
+            ffi::SETTING_AUTOSCAN_SOURCE_AV_MODULE
+                if g_setting.source.analog_module != ffi::SETTING_SOURCES_ANALOG_MODULE_EXTERNAL =>
+            {
+                let audio = g_setting.record.audio_source == ffi::SETTING_RECORD_AUDIO_SOURCE_AV_IN;
+                ffi::rtc6715.init.map(|init| init(true, audio));
+                ffi::rtc6715.set_ch.map(|tune| tune(c_int::from(g_setting.source.analog_channel) - 1));
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The same as `set_up`, but side by side. Setting the output takes 1.1 s, and stock
+/// does it three times until there is a video, with all else in between. Here it is
+/// set once, and all else happens meanwhile. If a video comes first, nobody sees the
+/// menu, so it is not drawn, and there is no startup screen.
+///
+/// # Safety
+/// As for `set_up`.
+#[cfg(feature = "goggle2")]
+unsafe fn set_up_quickly() {
+    let wait = |work: std::thread::JoinHandle<()>| {
+        let _ = work.join();
+    };
+    // SAFETY: as for `set_up`. Each thread has chips of its own, and the buses and
+    // ports let one command after the other through.
+    unsafe {
+        let source = first_source();
+        let is_video = opens_video(source);
+        // What the threads need. The framebuffer is opened before its size changes.
+        ffi::language_init();
+        ffi::iic_init();
+        ffi::gpio_init();
+        ffi::uart_init();
+        ffi::gpadc_init();
+        // Finds out the revision of the goggles from what the FPGA answers.
+        ffi::mcp3021_init();
+        start_lvgl();
+
+        let pal = g_setting.source.analog_format as c_int != 0;
+        let first = match source {
+            _ if !is_video => ffi::SOURCE_MODE_UI,
+            ffi::SETTING_AUTOSCAN_SOURCE_AV_MODULE | ffi::SETTING_AUTOSCAN_SOURCE_AV_IN => ffi::SOURCE_MODE_AV,
+            _ => ffi::SOURCE_MODE_HDZERO,
+        };
+        display_start(first, pal);
+        let receiver = is_video.then(|| std::thread::spawn(move || start_receiver(source)));
+        osd_load_fonts();
+        let motion_sensor = std::thread::spawn(|| ffi::enable_bmi270());
+        let hdmi = std::thread::spawn(|| {
+            ffi::IT66021_init();
+            ffi::IT66121_init();
+        });
+
+        ffi::vclk_phase_init();
+        ffi::pclk_phase_init();
+        ffi::rtc_init();
+        ffi::input_device_init();
+        ffi::hw_stat_init();
+        ffi::TP2825_init(true, pal);
+        ffi::DM5680_req_ver();
+        ffi::fans_top_setspeed(g_setting.fans.top_speed as _);
+        ffi::elrs_init();
+        ffi::beep_init();
+
+        if !is_video {
+            ffi::startup_screen_show();
+        }
+        ffi::main_menu_init();
+        ffi::statusbar_init();
+        display_start_done();
+        if !is_video {
+            ffi::lv_timer_handler();
+            light_menu();
+        }
+        ffi::osd_init();
+        ffi::ims_init();
+        ffi::ui_osd_element_pos_init();
 
         ffi::g_bootup_sdcard_state = ffi::sdcard_mounted().into();
-        open_source();
+        if let Some(receiver) = receiver {
+            wait(receiver);
+            open_source(false);
+            log_time("the source is open");
+        }
+        wait(motion_sensor);
+        wait(hdmi);
+        ffi::ht_init();
+        use_head_tracker();
+        if !is_video {
+            open_source(true);
+        }
+    }
+}
+
+/// With this, the log tells how long the pilot waits: since the kernel started.
+#[cfg(feature = "goggle2")]
+fn log_time(what: &str) {
+    crate::log::info!("start: {what}, {} ms after the kernel", hdhero_common::time::monotonic_ms());
+}
+
+/// # Safety
+/// Once, on the main thread.
+#[cfg_attr(test, expect(dead_code))]
+unsafe fn start() -> ! {
+    #[cfg(feature = "goggle2")]
+    log_time("the app runs");
+    // SAFETY: nothing else runs yet.
+    unsafe {
+        ffi::dvr_trace_init();
+        ffi::dvr_init();
+        #[cfg(feature = "emulator")]
+        create_window_mutex();
+        // The emulator has its files elsewhere. The settings are among them.
+        paths_init();
+        ffi::settings_init();
+        ffi::settings_load();
+
+        // The self-test resets the chips that the others would set up.
+        #[cfg(feature = "goggle2")]
+        if g_setting.storage.selftest {
+            set_up();
+        } else {
+            set_up_quickly();
+        }
+        #[cfg(not(feature = "goggle2"))]
+        set_up();
         ffi::create_threads();
         ffi::Analog_Module_Power(false);
         ffi::head_alarm_init();
@@ -405,6 +584,12 @@ unsafe fn start() -> ! {
 
 extern "C" {
     fn paths_init();
+}
+#[cfg(feature = "goggle2")]
+extern "C" {
+    fn display_start(source: ffi::source_mode_t, pal: bool);
+    fn display_start_done();
+    fn osd_load_fonts();
 }
 
 #[cfg(feature = "emulator")]

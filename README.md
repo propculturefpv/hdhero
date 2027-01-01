@@ -1,6 +1,6 @@
 # HD Hero
 
-Open firmware for the HDZero Goggles 2, based on
+Open firmware for the HDZero Goggles 2 and Box Pro, based on
 [Ripples 1.2.3](https://github.com/LVTY-AI/hdzero-goggle) and the
 [official HDZero source](https://github.com/hd-zero/hdzero-goggle).
 
@@ -30,15 +30,16 @@ Open firmware for the HDZero Goggles 2, based on
 - **Spectrum page**: a sweep of the 5.8 GHz band with the analog receiver. See
   [docs/spectrum-analyzer.md](docs/spectrum-analyzer.md).
 
-HD Hero is for the Goggles 2.
+HD Hero is for the Goggles 2 and the Box Pro, each with its own download.
 
 ## Try it from the SD card
 
 This changes nothing in the firmware on the goggles.
 
 The [guide](https://hdhero.propculturefpv.com/guide/) goes through it step by step.
-To use your own build, copy everything in `dist/sd-test/` to the root of a FAT32
-card without any `HDZERO_*.bin` on it. To go back, take the card out and restart.
+To use your own build, copy everything in `dist/sd-test/` (Goggles 2) or
+`dist-boxpro/sd-test/` (Box Pro) to the root of a FAT32 card without any
+`HDZERO_*.bin` on it. To go back, take the card out and restart.
 
 ## Flash it
 

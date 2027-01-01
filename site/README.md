@@ -11,6 +11,6 @@ npx wrangler deploy   # from this folder, with the personal login
   (`test/emulator/discord.py`), 1440 pixels wide.
 - The logo is that of `utilities/splash/logo.svg`, and moves as it does on the
   goggles.
-- `public/download/` has the SD card test only: `sd-test/` from `build.sh dist`,
-  with the licenses. The guide names its size, checksum and commit, so change those
-  with it.
+- `public/download/` has the SD card tests only: `sd-test/` from `build.sh dist`
+  (Goggles 2) and `build.sh dist-boxpro` (Box Pro), with the licenses. The guide
+  names their sizes, checksums and commit, so change those with them.

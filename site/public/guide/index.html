@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try HD Hero from an SD Card</title>
-<meta name="description" content="How to run HD Hero on the HDZero Goggles 2 from an SD card, what to check, and how to go back.">
+<meta name="description" content="How to run HD Hero on the HDZero Goggles 2 or Box Pro from an SD card, what to check, and how to go back.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,10 +19,11 @@
   <p class="lead">Your goggles look for a certain file on the card when they start. If it's there, they run HD Hero. If it isn't, they run what you've always had.</p>
   <p>That means nothing gets flashed, and the firmware on your goggles stays just as it is. Give yourself ten minutes on the bench before you take it to the field.</p>
   <p class="ways"><a class="go" href="/download/hdhero-0.1.0-rc1-goggles2-sd-card.zip">Download for Goggles 2</a> <span>Beta, version 0.1.0-rc1, 1.7 MB</span></p>
+  <p class="ways"><a class="go" href="/download/hdhero-0.1.0-rc1-boxpro-sd-card.zip">Download for Box Pro</a> <span>Beta, version 0.1.0-rc1, 1.6 MB</span></p>
 
   <h2>Before You Start</h2>
   <ul>
-    <li>This is for the <b>HDZero Goggles 2</b> only. It isn't for the first Goggles or the BoxPro.</li>
+    <li>Get the download that matches your goggles, the <b>HDZero Goggles 2</b> or the <b>Box Pro</b>. If you mix them up, your own firmware starts instead. Neither one is for the first HDZero Goggles.</li>
     <li>Use a FAT32 card you don't mind testing with, and copy off any clips you care about.</li>
     <li>HD Hero shares its settings with the firmware you've got now, so take a picture of any page you've spent time on. If your Wi-Fi password is still the one every pair ships with, it'll be changed to one of your own, and you'll find it on the Wi-Fi page.</li>
   </ul>
@@ -32,11 +33,11 @@
     <li>Unzip the download, and copy everything in it to the top level of the card. Don't leave it inside a folder; the goggles won't look there.</li>
     <li>If there's a file on the card that starts with <code>HDZERO_</code> and ends with <code>.bin</code>, take it off.</li>
     <li>Eject the card properly, put it in the goggles, and power up.</li>
-    <li>Open <b>Firmware</b> in the menu. The Installed row should say <b>HD Hero</b>, with your own firmware's version in brackets. If it doesn't, the goggles didn't use the card, and the first thing to check is that <code>develop.sh</code> is at the top level.</li>
+    <li>Open <b>Firmware</b> in the menu. The Installed row should say <b>HD Hero</b>, with your own firmware's version in brackets. If it doesn't, the goggles didn't use the card, and check that <code>develop.sh</code> is at the top level, and that you've got the download for your goggles.</li>
   </ol>
 
   <h2>Check These on the Bench</h2>
-  <p>On that same Firmware page, look for <b>RX 77</b> and <b>VA 198</b>. Those are the radio and video chips' own firmware, and they stay as they are. HD Hero was built to go with those two numbers, so if yours are different you may see video trouble that isn't HD Hero's fault, or yours.</p>
+  <p>On that same Firmware page, look for <b>RX 77</b>, and for <b>VA 198</b> on the Goggles 2 or <b>VA 211</b> on the Box Pro. Those are the radio and video chips' own firmware, and they stay as they are. HD Hero was built to go with those two numbers, so if yours are different you may see video trouble that isn't HD Hero's fault, or yours.</p>
   <ul>
     <li>Plug in a quad and make sure you've got a good picture, HDZero and analog both if you fly both.</li>
     <li>Record a clip, stop it, and play it back. The recorder on the card takes over a few seconds after startup, so give it a moment.</li>
@@ -55,7 +56,7 @@
   <p>And if nothing's weird, come say hi anyway. "It worked, and here's my setup" is some of the best feedback there is.</p>
 
   <h2>For the Careful Ones</h2>
-  <p>The download's SHA-256 is <code class="sum">980be9ba66d4223f3d8ca740850a060dee665fa805f3d5e83bdab8a5cea0959a</code>. The programs in it are built from <a href="https://github.com/propculturefpv/hdhero/commit/41f4ef5623ba7a1f38d8709d28e2605f02d7d334">commit 41f4ef5</a>, and the same commit always builds the same files, so you can make your own and compare. You use it at your own risk; it comes with no warranty, and <a href="https://github.com/propculturefpv/hdhero/blob/main/NOTICE.md">these are the licenses</a> for the parts inside.</p>
+  <p>The SHA-256 of the Goggles 2 download is <code class="sum">e219b6a45e1b0697d7b92eb63774e69d2a71b4463d706eecd6889256c5c27c78</code>, and for the Box Pro it's <code class="sum">ee812c3ff4078757319653f3cae72af24699d09f83d54c62e80aecfe05f1e31d</code>. The programs in them are built from <a href="https://github.com/propculturefpv/hdhero/commit/3f58716bbec4cc653697561e2546b843c28faa60">commit 3f58716</a>, and the same commit always builds the same files, so you can make your own and compare. You use it at your own risk; it comes with no warranty, and <a href="https://github.com/propculturefpv/hdhero/blob/main/NOTICE.md">these are the licenses</a> for the parts inside.</p>
 </main>
 <footer>
   <p>© 2026 Nicholas Young, Prop Culture FPV</p>

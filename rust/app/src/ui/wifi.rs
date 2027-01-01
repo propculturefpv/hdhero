@@ -5,10 +5,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{c_char, CStr, CString};
-use std::net::{Ipv4Addr, UdpSocket};
-use std::os::fd::AsRawFd;
+use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Mutex;
+
+use hdhero_common::network;
 
 use super::app::{self, save_setting, set_setting, setting};
 use super::keyboard;
@@ -316,15 +317,7 @@ fn live_stream_help() -> String {
 
 /// The one that is in use now.
 fn own_address() -> Option<Ipv4Addr> {
-    const SIOCGIFADDR: u32 = if cfg!(target_os = "linux") { 0x8915 } else { 0xc020_6921 };
-    let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
-    // `struct ifreq`: 16 bytes for the name, and then a `sockaddr_in`.
-    let mut request = [0u8; 40];
-    request[..5].copy_from_slice(b"wlan0");
-    // SAFETY: at least as long as the struct is anywhere.
-    let answer = unsafe { libc::ioctl(socket.as_raw_fd(), SIOCGIFADDR as _, request.as_mut_ptr()) };
-    let [.., a, b, c, d] = *request.first_chunk::<24>()?;
-    (answer == 0).then_some(Ipv4Addr::new(a, b, c, d))
+    network::address_of("wlan0")
 }
 
 /// Other devices need the password of the goggles, so show it. That of somebody

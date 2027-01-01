@@ -2,6 +2,7 @@
 //! layouts and file formats (`lib/log`, `lib/minIni`). The emulator also runs on
 //! macOS, which has no recorder and no live stream.
 
+pub mod clip_files;
 #[cfg(unix)]
 pub mod control;
 #[cfg(target_os = "linux")]
@@ -9,6 +10,8 @@ pub mod gogglemsg;
 pub mod ini;
 pub mod lock;
 pub mod log;
+#[cfg(unix)]
+pub mod network;
 #[cfg(target_os = "linux")]
 pub mod record_conf;
 #[cfg(target_os = "linux")]

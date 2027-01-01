@@ -12,6 +12,7 @@ mod http;
 mod mdns;
 mod mp4;
 mod play;
+mod power;
 mod site;
 mod ts;
 
@@ -115,6 +116,11 @@ fn run(arguments: impl Iterator<Item = String>) -> Result<(), String> {
             || network::address_of(&interface),
             |name| {
                 info!("the name is {name}.local");
+                // Each time that the goggles get an address.
+                match power::stay_awake(&interface) {
+                    Ok(()) => info!("{interface} stays awake"),
+                    Err(e) => info!("{interface} decides itself when it sleeps: {e}"),
+                }
                 names.set_name(name);
                 // For the WiFi page of the menu.
                 let _ = std::fs::write(state.join("web_page.name"), format!("{name}.local"));

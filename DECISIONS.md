@@ -298,7 +298,10 @@ Newest last. Each can be reversed on its own.
 
 ## Recordings in a browser (branch `recordings-page`)
 
-`rust/web`. All of it is `host-tested` and `emulator-tested`, and `needs-hardware`.
+`rust/web`. All of it is `host-tested` and `emulator-tested`. On Goggles 2, from the SD
+card over another firmware (RX 76, VA 184), these work: the name, the list, watching, and
+downloading the first 30 MB of a clip. Renaming, deleting, and recording while the page
+is open are `needs-hardware`, and so are the other goggles.
 
 1. **No password.** Everybody in the same network can watch, download, rename and
    delete clips. That is what it is for. It can do nothing else: no settings, no
@@ -327,3 +330,9 @@ Newest last. Each can be reversed on its own.
 10. **What each key does is still as recorded before the redesign**, 0 stories differ.
     The web page is off there, as there was none. Only after that were the drawings of
     `test/ui` recorded again. The WiFi page is all that differs in them.
+11. **Wi-Fi does not save power while the goggles are in another network.** On
+    Goggles 2 they missed most multicast messages after a minute or so, and the name
+    `hdzero.local` is found with those. With this they answered nearly all. The goggles
+    do not have `iw`, so `power.rs` asks the kernel. What it costs in battery life is
+    not measured. The goggles once could not be reached at all, and it is not proven
+    that this was the reason.

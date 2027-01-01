@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{c_char, CStr, CString};
 use std::net::Ipv4Addr;
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::Mutex;
 
 use hdhero_common::network;
@@ -30,6 +30,7 @@ pub static PAGE: Page = Page {
     turn,
     click,
     hint,
+    update,
     right_button: RightButton::Own(right_button),
     start_up: Some(StartUp { order: 100, run: start }),
     ..Page::new("WiFi Module", &ROWS, create)
@@ -278,7 +279,7 @@ fn show_part(part: usize) {
     ROWS.arrange(&PARTS[part].iter().map(|&item| item as usize).collect::<Vec<_>>());
     let note = LABELS.get().note;
     match part {
-        BASIC => note.set_text(&help()),
+        BASIC => show_help(),
         ADVANCED => note.set_text(""),
         _ => note.set_text(&password_rules()),
     }
@@ -331,6 +332,34 @@ fn help() -> String {
         tr("Use VLC Player to open a Network Stream"),
         web_page_help(&address),
     )
+}
+
+/// What the help was made from.
+static SHOWN: Mutex<Reached> = Mutex::new((None, None));
+/// The address and the name in the network, which come some time after Wi-Fi starts.
+type Reached = (Option<Ipv4Addr>, Option<String>);
+
+fn reached() -> Reached {
+    (own_address(), std::fs::read_to_string(WEB_PAGE_NAME).ok())
+}
+
+fn show_help() {
+    *SHOWN.lock().unwrap() = reached();
+    if part() == BASIC {
+        LABELS.get().note.set_text(&help());
+    }
+}
+
+/// The pilot waits here for the address.
+fn update(milliseconds: u32) {
+    static WAITED: AtomicU32 = AtomicU32::new(0);
+    if app::state() != ffi::APP_STATE_WIFI || WAITED.fetch_add(milliseconds, Relaxed) < 1000 {
+        return;
+    }
+    WAITED.store(0, Relaxed);
+    if *SHOWN.lock().unwrap() != reached() {
+        show_help();
+    }
 }
 
 /// The one that is in use now.
@@ -429,6 +458,7 @@ fn apply() {
     use_settings();
     CHANGED.lock().unwrap().clear();
     reset_apply();
+    show_help();
 }
 
 fn enter() {

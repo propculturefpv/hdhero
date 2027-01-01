@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Try HD Hero from an SD Card</title>
-<meta name="description" content="How to run HD Hero on the HDZero Goggles 2 or Box Pro from an SD card, what to check, and how to go back.">
+<title>Get HD Hero Ready to Fly</title>
+<meta name="description" content="How to install HD Hero on the HDZero Goggles 2 or Box Pro from an SD card, set it up, get it ready for race day, and go back.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site.css?2">
 </head>
 <body class="guide">
 <header><a href="/">HD Hero</a></header>
 <main>
-  <h1>Try It from Your SD Card</h1>
+  <h1>Get It Ready to Fly</h1>
   <p class="lead">Your goggles look for a certain file on the card when they start. If it's there, they run HD Hero. If it isn't, they run what you've always had.</p>
-  <p>That means nothing gets flashed, and the firmware on your goggles stays just as it is. Give yourself ten minutes on the bench before you take it to the field.</p>
+  <p>That means nothing gets flashed, and the firmware on your goggles stays just as it is. Give yourself half an hour on the bench to set it up, and you won't be in the menu at the field.</p>
   <p class="ways"><a class="go" href="/download/hdhero-0.1.0-rc1-goggles2-sd-card.zip">Download for Goggles 2</a> <span>Beta, version 0.1.0-rc1, 1.7 MB</span></p>
   <p class="ways"><a class="go" href="/download/hdhero-0.1.0-rc1-boxpro-sd-card.zip">Download for Box Pro</a> <span>Beta, version 0.1.0-rc1, 1.6 MB</span></p>
+  <nav aria-label="In this guide"><a href="#install">Install It</a> <a href="#controls">The Controls</a> <a href="#setup">Set It Up</a> <a href="#bench">Bench Check</a> <a href="#race">Race Day</a> <a href="#back">Go Back</a></nav>
 
   <h2>Before You Start</h2>
   <ul>
@@ -28,27 +29,84 @@
     <li>HD Hero shares its settings with the firmware you've got now, so take a picture of any page you've spent time on. If your Wi-Fi password is still the one every pair ships with, it'll be changed to one of your own, and you'll find it on the Wi-Fi page.</li>
   </ul>
 
-  <h2>Put It on the Card</h2>
+  <h2 id="install">Put It on the Card</h2>
   <ol>
     <li>Unzip the download, and copy everything in it to the top level of the card. Don't leave it inside a folder; the goggles won't look there.</li>
     <li>If there's a file on the card that starts with <code>HDZERO_</code> and ends with <code>.bin</code>, take it off.</li>
     <li>Eject the card properly, put it in the goggles, and power up.</li>
-    <li>Open <b>Firmware</b> in the menu. The Installed row should say <b>HD Hero</b>, with your own firmware's version in brackets. If it doesn't, the goggles didn't use the card, and check that <code>develop.sh</code> is at the top level, and that you've got the download for your goggles.</li>
+    <li>Open <b>Firmware</b> in the menu. The Installed row should say <b>HD Hero</b>, with your own firmware's version in brackets. If it doesn't, the goggles didn't use the card. Check that <code>develop.sh</code> is at the top level, and that you've got the download for your goggles.</li>
   </ol>
 
-  <h2>Check These on the Bench</h2>
+  <h2 id="controls">Learn the Controls</h2>
+  <p>Hold the left button while you're watching video, and the menu opens. From there it's the same on every page:</p>
+  <ul>
+    <li><b>Turn the dial</b> to move. Amber shows where you are.</li>
+    <li><b>Press the dial</b> to open a page or change a setting.</li>
+    <li><b>Press the right button</b> to go back a step. Holding the dial does that too, and from the list it takes you to your video.</li>
+  </ul>
+  <img src="/menu.webp" width="1440" height="810" loading="lazy" alt="The menu: a list of large names with Record Option selected in amber, and its settings beside it">
+
+  <h2 id="setup">Set It Up</h2>
+  <p>Your settings came along from the firmware you had, so some of this may be done already. Go in this order and you'll only have to do it once.</p>
+
+  <h3>1. Start on Your Channel</h3>
+  <p>Open <b>Startup Scan</b>. Set Startup Scan to <b>Last</b> and Source to <b>HDZero</b>, and the goggles go straight to the channel you used last, without scanning first. If you fly somewhere new every time, leave it <b>On</b> with Boot to Source on <b>No</b>, and they'll look for a signal when they start.</p>
+
+  <h3>2. Match Your Video Transmitter</h3>
+  <p>Open <b>Source</b>. HDZero BW has to match what your video transmitter sends, <b>Wide</b> or <b>Narrow</b>, or you can leave it on <b>Auto</b> and let the goggles work it out. If you fly analog as well, set Analog Module to the receiver you're using, and pick the Analog Ratio of your camera.</p>
+
+  <h3>3. Get the Picture Right</h3>
+  <p>Plug in a quad and open <b>Image Setting</b>. The settings sit on top of your live video, so you can set brightness, contrast and saturation while looking at something you know. Do it in the light you fly in if you can. Then open <b>Focus Chart</b> and focus each eye until the lines are sharp.</p>
+
+  <h3>4. Set Your Battery Warning</h3>
+  <p>Open <b>Power</b>. This one's about the battery that runs your goggles. Check that the number of cells at the top is right, and if it isn't, set Cell Mode to <b>Manual</b> and choose it yourself. If the voltage doesn't match your battery checker, correct it with Voltage Calibration. Then set Warning Cell Voltage, and give yourself enough room to finish a heat after it beeps.</p>
+
+  <h3>5. Get Every Flight Recorded</h3>
+  <p>Open <b>Record Option</b>:</p>
+  <ul>
+    <li><b>Record Mode:</b> Auto starts a recording when your video comes up and stops it when the video goes away.</li>
+    <li><b>Record Format:</b> use TS. If the power goes out in the middle of a clip, a TS file still plays up to that point, and an MP4 usually doesn't.</li>
+    <li><b>Record OSD:</b> Video puts your OSD in the picture, SRT puts your telemetry in a subtitle file beside the clip, and Both gives you both.</li>
+    <li><b>Auto DVR Stop Delay:</b> a few seconds here keeps one flight in one file when your video drops out for a moment.</li>
+  </ul>
+
+  <h3>6. Connect Your Radio</h3>
+  <p>If your ExpressLRS radio has a backpack, open <b>ELRS</b>, turn Backpack <b>On</b> and choose <b>Bind</b>, then start the bind from the ExpressLRS script on your radio. Once that's done, the goggles can send your channel to your quad's video transmitter: while you're watching video, turn the dial to the channel, then hold the dial down. With Auto Send VTX on, a press is enough.</p>
+
+  <h3>7. Clear Your View</h3>
+  <p>Open <b>OSD</b>, then Adjust OSD Elements. You'll see where everything sits, and you can move it or hide it. Keep the channel, the battery and the recording mark, and hide whatever you never look at.</p>
+
+  <h3>8. Set the Clock</h3>
+  <p>Open <b>Clock</b> and set the time. Then go back to Record Option and set Naming Scheme to <b>Date</b>, so every clip is named for when you flew it, and you'll be glad of it when you're looking for that one heat.</p>
+
+  <h3>9. Choose Your Buttons</h3>
+  <p>Open <b>Input</b> to choose what the dial and the buttons do while you're flying. Starting a recording, sending your channel and centering the head tracker are all in there.</p>
+
+  <h2 id="bench">Check It on the Bench</h2>
   <p>On that same Firmware page, look for <b>RX 77</b>, and for <b>VA 198</b> on the Goggles 2 or <b>VA 211</b> on the Box Pro. Those are the radio and video chips' own firmware, and they stay as they are. HD Hero was built to go with those two numbers, so if yours are different you may see video trouble that isn't HD Hero's fault, or yours.</p>
   <ul>
     <li>Plug in a quad and make sure you've got a good picture, HDZero and analog both if you fly both.</li>
     <li>Record a clip, stop it, and play it back. The recorder on the card takes over a few seconds after startup, so give it a moment.</li>
     <li>Open Spectrum with one video transmitter on, then go back to your video and make sure it returns.</li>
+    <li>Power the goggles off and on again, and see that they come up where you want them.</li>
   </ul>
+
+  <h2 id="race">On Race Day</h2>
+  <ol>
+    <li>The night before, copy your clips off the card, charge your goggle battery, and power up once with everything you're bringing.</li>
+    <li>When you get there, open <b>Spectrum</b> before you plug in anything. It shows which 5.8 GHz channels are in use, and which are close to somebody else's. Analog video breaks up while it's open, so don't open it if you're spotting for someone on analog.</li>
+    <li>Turn the dial to the channel the race director gave you, and press it. Turning alone only shows you the channel; nothing changes until you press. Ask before you power up a quad.</li>
+    <li>If you'd rather not have the dial do anything in a heat, open <b>Input</b> and set Turn the dial to <b>None</b>.</li>
+    <li>Between heats, open <b>Playback</b>. Press the right button on a clip worth keeping, and it gets a star.</li>
+    <li>Not flying? <b>Scan Now</b> on Auto finds HDZero and analog pilots, and you can ride along with any of them.</li>
+  </ol>
+  <img src="/spectrum.webp" width="1440" height="810" loading="lazy" alt="The Spectrum page: a chart of the 5.8 GHz band, and under it the channels R1 to R8, each marked In use, Near or Clear">
 
   <h2>Leave These Alone</h2>
   <p>While you're running from the card, <b>don't use Update Goggle, Update VTX or Update ESP32</b>. Those belong to the firmware that's already on your goggles, so go back to it first if you need one. Storage only lets you use Logging for now, because the goggles are running from the card you'd be formatting.</p>
   <p>Leave the card in until you've powered off, too.</p>
 
-  <h2>Go Back</h2>
+  <h2 id="back">Go Back</h2>
   <p>Power off, take the card out, and power on. That's it, you're on your old firmware. To use the card for something else, delete <code>develop.sh</code> from it.</p>
 
   <h2>When Something's Weird</h2>

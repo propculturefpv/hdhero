@@ -1,0 +1,18 @@
+[package]
+name = "web"
+description = "The page with the recordings, for browsers on the same Wi-Fi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "webPage"
+path = "src/main.rs"
+
+[dependencies]
+hdhero-common = { path = "../common" }
+libc.workspace = true
+
+[lints]
+workspace = true

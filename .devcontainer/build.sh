@@ -14,9 +14,10 @@
 #   build.sh scenes       screenshots of on-screen messages -> emu-out/scenes/
 #   build.sh recorder     run the built recorder on emulated ARM against fake media libraries
 #   build.sh live         run the built live stream server on emulated ARM and watch its stream
+#   build.sh web          run the built web page with the recordings on emulated ARM and use it
 #   build.sh player       run the clip player on emulated ARM against fake media libraries
 #   build.sh package      check the built firmware package                 (image: hdzero-test)
-#   build.sh check        firmware-g2, linux-g2 and test at once, then package, pages, recorder, live and player
+#   build.sh check        firmware-g2, linux-g2 and test at once, then package, pages, recorder, live, web and player
 #   build.sh all          images + linux + windows + mac
 #
 # Nothing is compiled on the host. The ONLY host-side step is prepare-mac, which
@@ -150,6 +151,13 @@ live() {
 }
 
 # Needs the firmware build.
+web() {
+    toolchain
+    DRUN -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash test/web/build.sh build_goggle2/rtspLive &&
+    "$REPO_ROOT/test/web/run.sh"
+}
+
+# Needs the firmware build.
 player() {
     toolchain
     DRUN "${CARGO[@]}" -v hdhero-toolchain:/src/toolchain:ro hdzero-dev bash test/player/build.sh &&
@@ -209,7 +217,7 @@ card_files() {
     cp "$REPO_ROOT"/misc/sd-test/* "$built/HDZGOGGLE" "$card/" &&
     echo "$2" > "$card/for-goggles" &&
     # That of an older firmware does not answer our app.
-    cp "$built/record" "$REPO_ROOT/mkapp/app/script/run_record.sh" "$card/" &&
+    cp "$built/record" "$built/rtspLive" "$REPO_ROOT/mkapp/app/script/run_record.sh" "$card/" &&
     # The installed firmware does not have our logo. The app looks on the card first.
     local pictures=resource/OSD/GOGGLE &&
     mkdir -p "$card/$pictures/FHD" &&
@@ -263,13 +271,15 @@ check() {
     pids=($!)
     live > "$logs/live.log" 2>&1 &
     pids+=($!)
+    web > "$logs/web.log" 2>&1 &
+    pids+=($!)
     player > "$logs/player.log" 2>&1 &
     pids+=($!)
     if [ "${SKIP_PAGES:-0}" = 0 ]; then
         pages > "$logs/pages.log" 2>&1 || failed=1
         grep -vE ': PASS$|WARNING' "$logs/pages.log"
     fi
-    for name in recorder live player; do
+    for name in recorder live web player; do
         if wait "${pids[0]}"; then
             echo "$name: PASS"
         else
@@ -294,6 +304,7 @@ case "${1:-all}" in
     scenes)      scenes ;;
     recorder)    recorder ;;
     live)        live ;;
+    web)         web ;;
     player)      player ;;
     package)     check_package ;;
     check)       check ;;
@@ -302,5 +313,5 @@ case "${1:-all}" in
     windows)     windows ;;
     mac)         mac ;;
     all)         images; linux; windows; mac ;;
-    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|firmware-boxpro|test|pages|scenes|recorder|live|package|check|dist|dist-boxpro|windows|mac|all}"; exit 2 ;;
+    *) echo "usage: build.sh {prepare-mac|images|linux|linux-g2|firmware-g2|firmware-boxpro|test|pages|scenes|recorder|live|web|package|check|dist|dist-boxpro|windows|mac|all}"; exit 2 ;;
 esac

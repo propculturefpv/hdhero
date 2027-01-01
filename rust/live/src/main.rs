@@ -1,6 +1,9 @@
 //! The live stream server, `rtspLive`. The Wi-Fi scripts start it, and viewers
 //! open `rtsp://<goggles>:8554/hdzero`.
 //!
+//! `rtspLive web` is another program in the same file: the page with the recordings, see
+//! `rust/web`. Both run side by side.
+//!
 //! The recorder encodes the picture, and only while `Reader` says that someone
 //! wants it.
 
@@ -72,6 +75,9 @@ fn main() -> ExitCode {
     if std::env::args().nth(1).as_deref() == Some("-v") {
         println!("version: {}", env!("CARGO_PKG_VERSION"));
         return ExitCode::SUCCESS;
+    }
+    if std::env::args().nth(1).as_deref() == Some("web") {
+        return web::main(std::env::args().skip(2));
     }
     let result = run();
     if let Err(reason) = &result {

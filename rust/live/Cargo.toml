@@ -11,6 +11,7 @@ name = "rtspLive"
 path = "src/main.rs"
 
 [dependencies]
+web = { path = "../web" }
 hdhero-common = { path = "../common" }
 libc.workspace = true
 

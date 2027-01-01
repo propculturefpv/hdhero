@@ -1,0 +1,57 @@
+/* The colors are those of the menu: rust/app/src/ui/look.rs. Amber is only for what
+   the pointer or the keyboard is on. */
+@font-face { font-family: Menu; font-weight: 500; src: url(/medium.woff2) format("woff2"); }
+@font-face { font-family: Menu; font-weight: 700; src: url(/bold.woff2) format("woff2"); }
+:root { color-scheme: dark; --dial: #ffb000; --light: #b8b8b8; --off: #8c8c8c; --off-card: #0e0e0e; --card: #1c1c1c; --button: #2e2e2e; --track: #4a4a4a; --bad: #ff5c50; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 1540px; padding: 20px clamp(16px, 4vw, 54px) 100px; background: #000; color: #fff; font: 500 16px/1.45 Menu, sans-serif; }
+button, input { border: 0; border-radius: 0; color: inherit; font: inherit; }
+button { min-height: 44px; padding: 0 18px; background: var(--button); font-weight: 700; cursor: pointer; }
+button:focus-visible { outline: 0; background: var(--dial); color: #000; }
+@media (hover: hover) { button:hover { background: var(--dial); color: #000; } }
+button:disabled { background: var(--off-card); color: var(--off); cursor: default; }
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 28px; color: var(--light); }
+.status b { color: #fff; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; margin: 14px 0 18px; }
+h1 { margin: 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.1; }
+header p { flex: 1; margin: 0; color: var(--light); }
+header strong { font-size: 22px; }
+.notice { margin: 0 0 14px; padding: 14px 18px; background: var(--card); }
+.tools, .row, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tools { margin-bottom: 16px; }
+.tools span { flex: 1; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.clip { position: relative; display: block; width: 100%; padding: 8px; background: var(--card); text-align: left; font-weight: 500; }
+.clip img, .clip i { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; object-fit: cover; }
+.clip b { display: block; padding: 10px 12px 0; font-size: 20px; overflow-wrap: anywhere; }
+.clip small { display: block; padding: 0 12px 8px; color: var(--light); font-size: 16px; }
+.clip[aria-pressed=true] { background: #fff; color: #000; }
+.clip[aria-pressed=true] small { color: #333; }
+.clip:focus-visible small { color: #000; }
+@media (hover: hover) { .clip:hover small { color: #000; } }
+.clip[aria-pressed]::after { content: ""; position: absolute; top: 18px; right: 18px; width: 30px; height: 30px; border: 2px solid #fff; background: #000; }
+.clip[aria-pressed=true]::after { background: #fff; box-shadow: inset 0 0 0 5px #000; }
+.bar { position: fixed; inset: auto 0 0; padding: 12px clamp(16px, 4vw, 54px); background: var(--card); }
+.bar span { flex: 1 1 140px; font-weight: 700; }
+dialog { width: min(94vw, 1040px); padding: 22px; border: 2px solid var(--track); background: #000; color: #fff; }
+dialog::backdrop { background: #000c; }
+#question { width: min(94vw, 520px); }
+h2 { margin: 0 0 12px; font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
+dialog p { margin: 10px 0; color: var(--light); overflow-wrap: anywhere; }
+dialog p:empty { display: none; }
+dialog .bad { color: var(--bad); }
+video { display: block; width: 100%; max-height: 66vh; aspect-ratio: 16 / 9; background: #000; }
+input { width: 100%; height: 48px; padding: 0 14px; background: var(--card); font-size: 18px; }
+input:focus { outline: 3px solid var(--dial); }
+.row { margin-top: 16px; }
+@media (max-width: 560px) {
+  body { padding-bottom: 150px; }
+  .status { gap: 4px 12px; font-size: 14px; }
+  header p { order: 1; flex: 0 0 100%; }
+  header strong { margin-left: auto; }
+  .bar span { flex-basis: 100%; }
+  .bar button { flex: 1; }
+  .row button { flex: 1 1 40%; }
+  dialog { padding: 16px; }
+}

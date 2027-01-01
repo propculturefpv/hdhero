@@ -34,6 +34,7 @@ version = "0.1.0"
 dependencies = [
  "hdhero-common",
  "libc",
+ "web",
 ]
 
 [[package]]
@@ -41,6 +42,14 @@ name = "recorder"
 version = "0.1.0"
 dependencies = [
  "aw-sys",
+ "hdhero-common",
+ "libc",
+]
+
+[[package]]
+name = "web"
+version = "0.1.0"
+dependencies = [
  "hdhero-common",
  "libc",
 ]

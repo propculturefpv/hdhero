@@ -17281,11 +17281,12 @@ pub struct wifi_t {
     pub rf_channel: u8,
     pub root_pw: [::core::ffi::c_char; 64usize],
     pub ssh: bool,
+    pub web: bool,
 }
 #[cfg(target_arch = "arm")]
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
-    ["Size of wifi_t"][::core::mem::size_of::<wifi_t>() - 342usize];
+    ["Size of wifi_t"][::core::mem::size_of::<wifi_t>() - 343usize];
     ["Alignment of wifi_t"][::core::mem::align_of::<wifi_t>() - 1usize];
     ["Offset of field: wifi_t::enable"][::core::mem::offset_of!(wifi_t, enable) - 0usize];
     ["Offset of field: wifi_t::mode"][::core::mem::offset_of!(wifi_t, mode) - 1usize];
@@ -17300,6 +17301,7 @@ const _: () = {
     ["Offset of field: wifi_t::rf_channel"][::core::mem::offset_of!(wifi_t, rf_channel) - 276usize];
     ["Offset of field: wifi_t::root_pw"][::core::mem::offset_of!(wifi_t, root_pw) - 277usize];
     ["Offset of field: wifi_t::ssh"][::core::mem::offset_of!(wifi_t, ssh) - 341usize];
+    ["Offset of field: wifi_t::web"][::core::mem::offset_of!(wifi_t, web) - 342usize];
 };
 impl Default for wifi_t {
     fn default() -> Self {

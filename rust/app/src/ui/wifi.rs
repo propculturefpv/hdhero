@@ -53,6 +53,7 @@ enum Item {
     Channel,
     RootPassword,
     Ssh,
+    Web,
     Apply,
     Back,
 }
@@ -64,7 +65,7 @@ const ADVANCED: usize = 1;
 const PARTS: [&[Item]; 3] = [
     &[Part, Enable, Mode, Ssid, Password, Apply, Back],
     &[Part, Dhcp, Address, Netmask, Gateway, Dns, Channel, Apply, Back],
-    &[Part, RootPassword, Ssh, Apply, Back],
+    &[Part, RootPassword, Ssh, Web, Apply, Back],
 ];
 const ITEM_COUNT: usize = Back as usize + 1;
 /// Of the part with the most.
@@ -77,9 +78,13 @@ static MODE: Choice = Choice::new();
 static DHCP: Choice = Choice::new();
 static CHANNEL: Slider = Slider::new();
 static SSH: Choice = Choice::new();
+static WEB: Choice = Choice::new();
 
 /// The dial changes the channel.
 static IS_CHANGING_CHANNEL: AtomicBool = AtomicBool::new(false);
+/// The web page writes here what it is called in the network, such as `hdzero.local`.
+const WEB_PAGE_NAME: &str = "/tmp/web_page.name";
+
 /// What the keyboard is for.
 static TYPING: Shared<Item> = Shared::new(Part);
 
@@ -256,6 +261,7 @@ fn create(menu: Object) -> Object {
     CHANNEL.create(&ROWS, tr("RF Channel"), ffi::WIFI_RF_CHANNELS as i32 - 1, 0, Channel as _);
     let root_password = Field::create(RootPassword, tr("Root PW"));
     SSH.create(&ROWS, "SSH", &on_off, Ssh as _);
+    WEB.create(&ROWS, tr("Recordings in a browser"), &on_off, Web as _);
     let apply = ROWS.text_with_value(Apply as _, tr("Apply Settings"), "");
     ROWS.back(Back as _);
     let note = widgets::note(content, "");
@@ -272,7 +278,7 @@ fn show_part(part: usize) {
     ROWS.arrange(&PARTS[part].iter().map(|&item| item as usize).collect::<Vec<_>>());
     let note = LABELS.get().note;
     match part {
-        BASIC => note.set_text(&live_stream_help()),
+        BASIC => note.set_text(&help()),
         ADVANCED => note.set_text(""),
         _ => note.set_text(&password_rules()),
     }
@@ -300,18 +306,30 @@ fn password_rules() -> String {
     format!("{title}: {least}, {most}.")
 }
 
-fn live_stream_help() -> String {
-    let address = match own_address() {
+/// Where a browser finds the recordings. The name is from the web page itself, and not
+/// each phone can use it.
+fn web_page_help(address: &str) -> String {
+    if !setting!(wifi.web) {
+        return String::new();
+    }
+    let name = std::fs::read_to_string(WEB_PAGE_NAME).ok().filter(|_| own_address().is_some());
+    let name = name.map_or(String::new(), |name| format!("http://{name} {} ", tr("or")));
+    format!("\n{}: {name}http://{address}", tr("Recordings in a browser"))
+}
+
+fn help() -> String {
+    let address: String = match own_address() {
         Some(address) => address.to_string(),
         None if is_client() && is_on(&DHCP) => "x.x.x.x".into(),
         None => text((Address, 0)).to_string_lossy().into_owned(),
     };
     format!(
-        "{}\n{}: {}. {}:\nrtsp://{address}:8554/hdzero",
+        "{}\n{}: {}. {}:\nrtsp://{address}:8554/hdzero{}",
         password_rules(),
         tr("Live stream"),
         tr("Connect to the WiFi network identified above"),
         tr("Use VLC Player to open a Network Stream"),
+        web_page_help(&address),
     )
 }
 
@@ -342,6 +360,7 @@ fn show_settings() {
     MODE.select(setting!(wifi.mode) as _);
     turn_on(&DHCP, setting!(wifi.dhcp));
     turn_on(&SSH, setting!(wifi.ssh));
+    turn_on(&WEB, setting!(wifi.web));
     let channel = i32::from(setting!(wifi.rf_channel));
     CHANNEL.set(channel - 1);
     CHANNEL.set_text(&channel.to_string());
@@ -470,6 +489,10 @@ fn click(row: usize) {
         Ssh => {
             SSH.select_next();
             set_changed(item, is_on(&SSH) != setting!(wifi.ssh));
+        }
+        Web => {
+            WEB.select_next();
+            set_changed(item, is_on(&WEB) != setting!(wifi.web));
         }
         Channel => {
             let was_changing = IS_CHANGING_CHANNEL.fetch_xor(true, Relaxed);
@@ -618,6 +641,10 @@ fn use_settings() {
     save_setting!(wifi.ssh = setting!(wifi.ssh));
 
     let is_restart = HAS_STARTED.load(Relaxed);
+    if is_on(&WEB) != setting!(wifi.web) {
+        set_setting!(wifi.web = is_on(&WEB));
+        save_setting!(wifi.web = setting!(wifi.web));
+    }
     if is_restart {
         app::run_script(c"/mnt/app/script/wlan_stop.sh");
     }
@@ -657,6 +684,19 @@ insmod /mnt/app/ko/xradio_core.ko
 insmod /mnt/app/ko/xradio_wlan.ko
 ";
     const LIVE_STREAM: &str = "/mnt/app/app/record/rtspLive > /tmp/rtspLive.log 2>&1 &\n";
+
+    /// Before the live stream, which takes port 80 if it is free. This comes back when
+    /// the page has it.
+    fn web_page() -> Vec<u8> {
+        if !setting!(wifi.web) {
+            return Vec::new();
+        }
+        // In an SD card test it is beside the app. The installed one may not have the page.
+        let beside = std::env::current_exe().ok().map(|app| app.with_file_name("rtspLive"));
+        let program = beside.filter(|program| program.exists());
+        let program = program.unwrap_or_else(|| "/mnt/app/app/record/rtspLive".into());
+        fill("{} web --background > /tmp/webPage.log 2>&1\n", &[&quote(program.as_os_str().as_encoded_bytes())])
+    }
 
     /// Texts can have any bytes. So this is `format!` for them, with `{}` for each.
     fn fill(form: &str, values: &[&[u8]]) -> Vec<u8> {
@@ -698,7 +738,7 @@ udhcpd /tmp/udhcpd.conf&
 route add default gw {}
 ";
         let network = fill(form, &[&quote(&address), &quote(&netmask), &quote(&gateway)]);
-        write_script(START_HOST, &[DRIVERS.as_bytes(), &network, LIVE_STREAM.as_bytes()].concat());
+        write_script(START_HOST, &[DRIVERS.as_bytes(), &network, &web_page(), LIVE_STREAM.as_bytes()].concat());
 
         let form = "udhcpc -x hostname:{} -x 0x3d:{} -r {} -i wlan0 -b&\n";
         let ask = fill(form, &[&quote(host[0].as_bytes()), &quote(client_id().as_bytes()), &quote(&address)]);
@@ -709,6 +749,7 @@ route add default gw {}
             if has_dhcp { &ask } else { b"" },
             b"mkdir /var/log\nwpa_supplicant -Dnl80211 -iwlan0 -c/tmp/wpa_supplicant.conf&\n",
             if has_dhcp { b"" } else { &fixed },
+            &web_page(),
             LIVE_STREAM.as_bytes(),
         ];
         write_script(START_CLIENT, &script.concat());

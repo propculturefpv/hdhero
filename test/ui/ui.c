@@ -770,9 +770,11 @@ static void fill_card(void) {
     if (next(3)) write_file("/mnt/app/version", next(2) ? "0.0.1-abc\n" : "1.0.0-rc1-abcdef\n");
 }
 
+static bool old_keys;
 static void vary_settings(void) {
     setting_t *s = &g_setting;
     *s = g_setting_defaults;
+    s->wifi.web = !old_keys; // There was none before the redesign.
 #define PICK(field, below) \
     if (next(2)) s->field = next(below)
     PICK(scan.channel, 12) + 1;
@@ -1063,6 +1065,8 @@ static void press_as_before(int k) {
     press(k);
     // Only the first part of WiFi had "Back".
     if (k < 2 && submenu_is("WiFi Module") && submenu_row_count() != 7 && submenu_row() && submenu_row() == submenu_row_count() - 1) press(k);
+    // And there was no row for the web page. It is the only part with six.
+    if (k < 2 && submenu_is("WiFi Module") && submenu_row_count() == 6 && submenu_row() == 3) press(k);
 }
 
 static bool stays; // On the page that this story is about.

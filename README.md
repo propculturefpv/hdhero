@@ -23,6 +23,8 @@ Open firmware for the HDZero Goggles 2 and Box Pro, based on
 - **Recording that recovers.** If recording stops by itself, it starts again and
   tells you.
 - **Telemetry beside each clip**, as an `.srt` subtitle file.
+- **Recordings in a browser.** With the goggles on your Wi-Fi, anyone on that network
+  opens `http://hdzero.local` to watch, download, rename and delete clips.
 - **Low battery warning you can silence.** It comes back at the critical level.
 - **A warning before the display sleeps.**
 - **Its own Wi-Fi password** on each goggle, shown on the Wi-Fi page. SSH is off

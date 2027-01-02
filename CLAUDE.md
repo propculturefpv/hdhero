@@ -54,8 +54,9 @@ bytes. The bootloader, kernel and root filesystem are not in the source.
   `lib/softwinner`, `mkapp/app/app/record/libs`.
 - Do not change G2 video timing, clock phase, OLED, power or RF register values
   unless porting a specific public commit. Cite it.
-- Label claims `host-tested`, `emulator-tested` or `needs-hardware`. Nobody has
-  run this on goggles until `DECISIONS.md` says so.
+- Label claims `host-tested`, `emulator-tested` or `needs-hardware`. HD Hero is a
+  very early beta and is being run on real goggles, but a feature counts as tried on them only
+  when `DECISIONS.md` says so.
 - A bug fix starts with a test that fails. If the host cannot test it, say why
   in the commit.
 - Never skip or loosen a test. Never remove `-Werror`.

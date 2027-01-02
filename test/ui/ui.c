@@ -1137,18 +1137,20 @@ static void *watch(void *data) {
     }
 }
 
-static const char *check; // What to check instead of stories: "ways", "looks" or "card".
+static const char *check; // What to check instead of stories: "ways", "looks", "card" or "browser".
 static void start(int number);
 static void calm_world(bool has_all);
 static void ways(int page);
 static void looks(int language);
 static void from_card(void);
+static void browser(void);
 static void wait_ms(int ms);
 static void story(int number) {
     start(number);
     vary_settings();
     if (check) {
         g_setting = g_setting_defaults;
+        if (check[0] != 'b') g_setting.wifi.web = true; // So that there is more to look at.
         g_setting.elrs.enable = true;
         g_setting.language.lang = check[0] == 'l' ? (number - 1) / 2 % LANG_END : 0;
         g_setting.storage.selftest = number % 2;
@@ -1182,6 +1184,7 @@ static void story(int number) {
         wait_ms(1500), wait_for_menu();
         if (check[0] == 'l') looks(g_setting.language.lang);
         else if (check[0] == 'c') from_card();
+        else if (check[0] == 'b') browser();
         else ways(number - 1);
         if (menu_selected() < 0) say("WRONG: no page");
         fflush(stdout);
@@ -1378,6 +1381,49 @@ static void from_card(void) {
         roller_up(), wait_ms(100);
     }
     if (has_logging != can_log) say("WRONG: Logging can%s be used, self-test %d", has_logging ? "" : "not", !can_log);
+}
+
+// ------------------------------------------- the recordings in a browser
+
+static bool file_has(const char *path, const char *text) {
+    char all[8192];
+    FILE *f = fopen(path, "r");
+    if (!f) return false;
+    all[fread(all, 1, sizeof(all) - 1, f)] = 0;
+    fclose(f);
+    return strstr(all, text);
+}
+
+// Only what the pilot chose starts the web page, and a restart does not change it.
+static void browser_is(bool on, const char *when) {
+    static const char *const scripts[] = {"/tmp/wlan_start_ap.sh", "/tmp/wlan_start_sta.sh"};
+    for (int i = 0; i < 2; i++) {
+        // There are none until the settings are used.
+        if (!file_has(scripts[i], "rtspLive") && strcmp(when, "by default")) say("WRONG: %s, %s does not start the live stream", when, scripts[i]);
+        if (file_has(scripts[i], " web ") != on) say("WRONG: %s, %s %s the web page", when, scripts[i], on ? "does not start" : "starts");
+    }
+    settings_load();
+    if (g_setting.wifi.web != on) say("WRONG: %s, it is %s after a restart", when, on ? "off" : "on");
+}
+
+static void browser(void) {
+    browser_is(false, "by default");
+    for (int page = 0; page < 21 && !submenu_is("WiFi Module"); page++) {
+        if (g_app_state != APP_STATE_MAINMENU) btn_press(), wait_ms(100);
+        if (go_to_page(page) && page != 0) btn_click(), wait_ms(300);
+    }
+    if (!submenu_is("WiFi Module")) return say("WRONG: there is no page WiFi Module");
+    btn_click(), wait_ms(100), btn_click(), wait_ms(100); // From Basic to System.
+    for (int on = 1; on >= 0; on--) {
+        for (int i = 0; i < 9 && submenu_row() != 3; i++) roller_up(), wait_ms(100);
+        btn_click(), wait_ms(100);
+        if (!on) browser_is(true, "before Apply");
+        roller_up(), wait_ms(100), btn_click(), wait_ms(100);
+        if (submenu_question() != 2) return say("WRONG: Apply asks nothing");
+        yes(), wait_ms(2500);
+        browser_is(on, on ? "turned on" : "turned off");
+    }
+    btn_press(), wait_ms(300);
 }
 
 // ------------------------------------------- one amber thing, large text, nothing cut

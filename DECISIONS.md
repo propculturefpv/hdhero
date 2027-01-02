@@ -338,3 +338,12 @@ is open are `needs-hardware`, and so are the other goggles.
     do not have `iw`, so `power.rs` asks the kernel. What it costs in battery life is
     not measured. The goggles once could not be reached at all, and it is not proven
     that this was the reason.
+
+## 2027.01.02 beta
+
+1. **Versions are dates now.** The ELRS backpack has one byte for each number of a
+   version, so it is told 27.1.2. What it does with that is `needs-hardware`.
+2. **HD Hero is being run on real goggles**, as a very early beta. That is about HD
+   Hero as a whole. What is marked `needs-hardware` above still is.
+3. **Releases on GitHub have the SD card files and the emulator**, and no package to
+   flash, for the same reasons as the download on the website.

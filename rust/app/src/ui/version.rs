@@ -685,9 +685,33 @@ fn read_version() -> Version {
     let short = format!("{installed}, RX {rx}, VA {va}");
     info!("{text}");
 
-    let mut numbers = version.split('.').map(|number| crate::util::leading_number(number) as u8);
-    let app = std::array::from_fn(|_| numbers.next().unwrap_or(0));
-    Version { text, short, app, receivers, va }
+    Version { text, short, app: short_numbers(version), receivers, va }
+}
+
+/// What the ELRS backpack gets, which has one byte for each number. So a year is sent
+/// without its century: 27.1.2 for 2027.01.02.
+fn short_numbers(version: &str) -> [u8; 3] {
+    let mut numbers = version.split('.').map(crate::util::leading_number);
+    std::array::from_fn(|_| {
+        let number = numbers.next().unwrap_or(0);
+        let short = if number >= 1000 { number % 100 } else { number };
+        u8::try_from(short).unwrap_or(0)
+    })
+}
+
+#[test]
+fn the_backpack_gets_whole_numbers() {
+    assert_eq!(short_numbers("2027.01.02-beta"), [27, 1, 2]);
+    assert_eq!(short_numbers("2031.12.31"), [31, 12, 31]);
+    assert_eq!(short_numbers("0.1.0-rc1"), [0, 1, 0]);
+    assert_eq!(short_numbers("9.5"), [9, 5, 0]);
+    // The one that is built now. Nothing of it may be cut off.
+    let version = product(ffi::PRODUCT_VERSION);
+    let parts: Vec<i32> = version.split('.').map(crate::util::leading_number).collect();
+    assert_eq!(parts.len(), 3, "{version}");
+    for (part, sent) in parts.into_iter().zip(short_numbers(version)) {
+        assert!(part == i32::from(sent) || part == 2000 + i32::from(sent), "{version}: {part} is sent as {sent}");
+    }
 }
 
 /// Always 0. The backpack also asks for the version.

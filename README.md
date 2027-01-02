@@ -6,8 +6,9 @@ Open firmware for the HDZero Goggles 2 and Box Pro, based on
 
 **Unofficial. Not made, endorsed or supported by HDZero, Divimath or Ripples.**
 
-> **HD Hero is in beta.** It runs from an SD card, so nothing gets flashed. Feedback
-> is welcome in the [Prop Culture Discord](https://discord.gg/tNTTPzkrra).
+> **HD Hero is a very early beta. Expect rough edges.** It is being run on real
+> goggles, from an SD card, so nothing gets flashed. Feedback is welcome in the
+> [Prop Culture Discord](https://discord.gg/tNTTPzkrra).
 
 **[Download and guide](https://hdhero.propculturefpv.com/guide/)** ·
 **[Website](https://hdhero.propculturefpv.com)**
@@ -84,6 +85,7 @@ the video libraries are closed and carried unchanged.
 
 ## More
 
+- [What changed in each version](CHANGELOG.md)
 - [Choices made](DECISIONS.md), [plan](PLAN.md), [baseline](docs/baseline.md)
 - [What was compared with the official source](docs/upstream-audit.md)
 - [Analog recording on the G2](docs/analog-dvr.md)

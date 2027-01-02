@@ -152,7 +152,7 @@ static g_setting_defaults: setting_t = setting_t {
         rf_channel: 11,
         root_pw: text(SHARED_PASSWORD),
         ssh: false,
-        web: true,
+        web: false,
     },
     osd: setting_osd_t {
         orbit: 2,

@@ -28,6 +28,7 @@ $(PRODUCTS): $(OUT)/lvgl.a
 	CHECK=ways ./run.sh $(OUT)/ui_$@ 21 > $(OUT)/ways-$@.txt && ! grep -a -B1 "WRONG\|ended with" $(OUT)/ways-$@.txt
 	CHECK=looks ./run.sh $(OUT)/ui_$@ 12 > $(OUT)/looks-$@.txt && ! grep -a "WRONG\|ended with" $(OUT)/looks-$@.txt
 	CHECK=card ./run.sh $(OUT)/ui_$@ 2 > $(OUT)/card-$@.txt && ! grep -a "WRONG\|ended with" $(OUT)/card-$@.txt
+	CHECK=browser ./run.sh $(OUT)/ui_$@ 2 > $(OUT)/browser-$@.txt && ! grep -a "WRONG\|ended with" $(OUT)/browser-$@.txt
 	./run.sh $(OUT)/ui_$@ $(STORIES) > $(OUT)/$@.txt
 	! grep -a WRONG $(OUT)/$@.txt
 	gzip -dc expected/$@.txt.gz | cmp - $(OUT)/$@.txt

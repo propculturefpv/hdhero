@@ -305,8 +305,10 @@ is open are `needs-hardware`, and so are the other goggles.
 
 1. **No password.** Everybody in the same network can watch, download, rename and
    delete clips. That is what it is for. It can do nothing else: no settings, no
-   uploads, no other files. "Recordings in a browser" on the WiFi page turns it off.
-   It is on by default, but Wi-Fi is not.
+   uploads, no other files. It is off until the pilot turns on "Recordings in a
+   browser" on the WiFi page, as with SSH. While it is off, nothing listens on port 80
+   for it, nothing answers to `hdzero.local`, the live stream keeps port 80, and Wi-Fi
+   saves power as before.
 2. **Pages on the internet cannot use it.** A browser at home can reach the goggles,
    and so could any page that is open in it. So changes need a header that other
    pages may not send, and requests for other names than its own are refused.

@@ -101,9 +101,14 @@ int main(void) {
     assert(!strcmp(g_setting.wifi.passwd[WIFI_MODE_AP], WIFI_SHARED_PASSWD));
     assert(!strcmp(g_setting.wifi.root_pw, WIFI_SHARED_PASSWD) && g_setting.wifi.ssh);
 
-    // The web page is on, also after an update from a version without one.
+    // The web page is off until the pilot turns it on, also after an update from a
+    // version without one. What they chose stays.
+    assert(!g_setting.wifi.web);
+    boot("[settings]\nfile_version=1\n[wifi]\nweb=true\n");
     assert(g_setting.wifi.web);
     boot("[settings]\nfile_version=1\n[wifi]\nweb=false\n");
+    assert(!g_setting.wifi.web);
+    boot(NULL);
     assert(!g_setting.wifi.web);
 
     // Out of range everywhere.

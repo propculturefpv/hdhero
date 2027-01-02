@@ -295,6 +295,7 @@ typedef struct {
     uint8_t rf_channel;
     char root_pw[WIFI_PASSWD_MAX];
     bool ssh;
+    bool web; // The page with the recordings, see rust/web.
 } wifi_t;
 
 typedef struct {

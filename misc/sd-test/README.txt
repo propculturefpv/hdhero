@@ -22,6 +22,8 @@ While it runs from the card:
   the video can have faults.
 - If Wi-Fi still has the password that all goggles come with, it gets one of its
   own. The Wi-Fi page shows it.
+- With Wi-Fi on, a browser in the same network shows the recordings at
+  http://hdzero.local. The Wi-Fi page shows the address.
 - The recorder from the card starts some seconds after the goggles do.
 
 HDZGOGGLE.log (with Logging on) and hdhero-console.log on the card help to find a

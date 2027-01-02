@@ -295,3 +295,44 @@ Newest last. Each can be reversed on its own.
     libraries or chip firmware. The source is public at
     <https://github.com/propculturefpv/hdhero>. There, the workflows that upload
     packages to flash are switched off.
+
+## Recordings in a browser (branch `recordings-page`)
+
+`rust/web`. All of it is `host-tested` and `emulator-tested`. On Goggles 2, from the SD
+card over another firmware (RX 76, VA 184), these work: the name, the list, watching, and
+downloading the first 30 MB of a clip. Renaming, deleting, and recording while the page
+is open are `needs-hardware`, and so are the other goggles.
+
+1. **No password.** Everybody in the same network can watch, download, rename and
+   delete clips. That is what it is for. It can do nothing else: no settings, no
+   uploads, no other files. "Recordings in a browser" on the WiFi page turns it off.
+   It is on by default, but Wi-Fi is not.
+2. **Pages on the internet cannot use it.** A browser at home can reach the goggles,
+   and so could any page that is open in it. So changes need a header that other
+   pages may not send, and requests for other names than its own are refused.
+3. **The recorder comes first.** While it runs, no clip is opened, and a download that
+   is under way ends. The same while the card is formatted or repaired, as an open
+   file would keep it from being unmounted. The app says so with `/tmp/card_busy`.
+4. **`hdzero.local` comes from our own small mDNS responder.** The goggles have none.
+   If another device has the name, it takes `hdzero-2.local`. Older Android phones do
+   not know such names, so the WiFi page shows the number too.
+5. **A `.ts` clip becomes MP4 on the way to the browser**, as no browser plays `.ts`.
+   Pictures and sound are only packed in another way, not encoded again. Nothing is
+   written to the card. H.265 needs a browser that can play it. Others can download.
+6. **It has port 80.** The live stream took that for RTSP over HTTP, and takes 8000
+   now. Only if the web page is off is it as before.
+7. **It is in the file of `rtspLive`.** As a program of its own it made the app
+   partition 35 KB too large, mostly with a second copy of the Rust library. They
+   still run as two processes.
+8. **The page has no stars.** Those that the goggles set stay with their clips.
+9. **A clip with a new name is not removed by loop recording**, as that only removes
+   clips with the names of the recorder. Same as renaming on the Playback page.
+10. **What each key does is still as recorded before the redesign**, 0 stories differ.
+    The web page is off there, as there was none. Only after that were the drawings of
+    `test/ui` recorded again. The WiFi page is all that differs in them.
+11. **Wi-Fi does not save power while the goggles are in another network.** On
+    Goggles 2 they missed most multicast messages after a minute or so, and the name
+    `hdzero.local` is found with those. With this they answered nearly all. The goggles
+    do not have `iw`, so `power.rs` asks the kernel. What it costs in battery life is
+    not measured. The goggles once could not be reached at all, and it is not proven
+    that this was the reason.

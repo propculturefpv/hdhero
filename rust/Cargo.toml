@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["app", "aw-sys", "common", "live", "recorder"]
+members = ["app", "aw-sys", "common", "live", "recorder", "web"]
 
 [workspace.package]
 version = "0.1.0"

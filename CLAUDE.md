@@ -9,7 +9,7 @@ Everything runs in containers through one script.
 
 | Command | Does |
 |---|---|
-| `.devcontainer/build.sh check` | firmware, emulator and tests side by side, then every menu page, the recorder, the live stream and the player. Run after each change. |
+| `.devcontainer/build.sh check` | firmware, emulator and tests side by side, then every menu page, the recorder, the live stream, the web page and the player. Run after each change. |
 | `.devcontainer/build.sh firmware-g2` | ARM firmware, `build_goggle2/out/HDZERO_GOGGLE2-*.bin` |
 | `.devcontainer/build.sh linux-g2` | G2 emulator, `build_emu_linux_g2/HDZGOGGLE` |
 | `.devcontainer/build.sh test` | host tests (`test/run.sh`) |
@@ -17,6 +17,7 @@ Everything runs in containers through one script.
 | `.devcontainer/build.sh scenes` | screenshots of the in-flight warnings |
 | `.devcontainer/build.sh recorder` | runs the built recorder on emulated ARM against fake media libraries (`test/recorder`) |
 | `.devcontainer/build.sh live` | runs the built live stream server on emulated ARM and watches its stream (`test/live`) |
+| `.devcontainer/build.sh web` | runs the built web page on emulated ARM and uses it like a browser (`test/web`) |
 | `.devcontainer/build.sh player` | runs the clip player on emulated ARM against fake media libraries (`test/player`) |
 | `.devcontainer/build.sh package` | inspects the built package: size, execute bits, libraries |
 | `.devcontainer/build.sh dist` | collects package, SD card test bundle and emulator in `dist/`, or in the folder that `DIST_DIR` names |
@@ -34,6 +35,7 @@ Logs are in `tmp/logs/`. `test/run.sh` needs Linux: use `build.sh test` on macOS
 - `utilities/splash`: the logo of the startup screen. After a change, run `render.sh`.
 - `rust/recorder`: the separate DVR process, `record`. `rust/app/src/dvr.rs` drives it.
 - `rust/common`: log, trace, ini files, message queues and the shared memory between recorder and live stream. Same formats as `lib/log` and `lib/minIni`.
+- `rust/web`: the page with the recordings, at <http://hdzero.local>. On the goggles it is `rtspLive web`, a second program in the same file, to save space. `src/page` has what the browser gets. To try it on a desktop: `cargo run -p web -- --folder CLIPS --state /tmp/x --port 8123 --interface en0`.
 - `rust/aw-sys`: generated bindings to the closed media libraries and FFmpeg. Regenerate with `bindings.sh`, never by hand.
 - `rust/live`: live stream server, `rtspLive`. The Wi-Fi scripts that `rust/app/src/ui/wifi.rs` writes start it.
 - `rust/app/src/emulator`, `src/platform`: desktop build only

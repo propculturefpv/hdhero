@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HD Hero recordings</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/player.js" defer></script>
+<script src="/page.js" defer></script>
+</head>
+<body>
+<div class="status"><b>HD Hero</b><span id="space"></span><span id="link">Connecting</span></div>
+<header><h1>Playback</h1><p id="name"></p><strong id="count"></strong></header>
+<p class="notice" id="notice" role="status" hidden></p>
+<div class="tools"><button id="order">Newest first</button><span></span><button id="pick">Select</button></div>
+<main id="clips"></main>
+<div class="bar" id="bar" hidden><span id="picked"></span><button id="save-all">Download</button><button id="delete-all">Delete</button></div>
+
+<dialog id="clip" aria-labelledby="clip-name">
+<h2 id="clip-name"></h2>
+<video id="video" controls playsinline preload="metadata"></video>
+<p id="clip-facts"></p>
+<p id="clip-problem" role="status"></p>
+<div class="row"><button id="save">Download</button><button id="rename">Rename</button><button id="delete">Delete</button><button id="close">Close</button></div>
+</dialog>
+
+<dialog id="question" aria-labelledby="question-title">
+<form id="form">
+<h2 id="question-title"></h2>
+<p id="question-text"></p>
+<input id="new-name" aria-label="New name" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+<p class="bad" id="question-problem" role="alert"></p>
+<div class="row"><button type="button" id="no">Cancel</button><button id="yes"></button></div>
+</form>
+</dialog>
+</body>
+</html>

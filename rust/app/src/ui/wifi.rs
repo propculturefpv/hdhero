@@ -5,10 +5,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{c_char, CStr, CString};
-use std::net::{Ipv4Addr, UdpSocket};
-use std::os::fd::AsRawFd;
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::net::Ipv4Addr;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::Mutex;
+
+use hdhero_common::network;
 
 use super::app::{self, save_setting, set_setting, setting};
 use super::keyboard;
@@ -29,6 +30,7 @@ pub static PAGE: Page = Page {
     turn,
     click,
     hint,
+    update,
     right_button: RightButton::Own(right_button),
     start_up: Some(StartUp { order: 100, run: start }),
     ..Page::new("WiFi Module", &ROWS, create)
@@ -52,6 +54,7 @@ enum Item {
     Channel,
     RootPassword,
     Ssh,
+    Web,
     Apply,
     Back,
 }
@@ -63,7 +66,7 @@ const ADVANCED: usize = 1;
 const PARTS: [&[Item]; 3] = [
     &[Part, Enable, Mode, Ssid, Password, Apply, Back],
     &[Part, Dhcp, Address, Netmask, Gateway, Dns, Channel, Apply, Back],
-    &[Part, RootPassword, Ssh, Apply, Back],
+    &[Part, RootPassword, Ssh, Web, Apply, Back],
 ];
 const ITEM_COUNT: usize = Back as usize + 1;
 /// Of the part with the most.
@@ -76,9 +79,13 @@ static MODE: Choice = Choice::new();
 static DHCP: Choice = Choice::new();
 static CHANNEL: Slider = Slider::new();
 static SSH: Choice = Choice::new();
+static WEB: Choice = Choice::new();
 
 /// The dial changes the channel.
 static IS_CHANGING_CHANNEL: AtomicBool = AtomicBool::new(false);
+/// The web page writes here what it is called in the network, such as `hdzero.local`.
+const WEB_PAGE_NAME: &str = "/tmp/web_page.name";
+
 /// What the keyboard is for.
 static TYPING: Shared<Item> = Shared::new(Part);
 
@@ -255,6 +262,7 @@ fn create(menu: Object) -> Object {
     CHANNEL.create(&ROWS, tr("RF Channel"), ffi::WIFI_RF_CHANNELS as i32 - 1, 0, Channel as _);
     let root_password = Field::create(RootPassword, tr("Root PW"));
     SSH.create(&ROWS, "SSH", &on_off, Ssh as _);
+    WEB.create(&ROWS, tr("Recordings in a browser"), &on_off, Web as _);
     let apply = ROWS.text_with_value(Apply as _, tr("Apply Settings"), "");
     ROWS.back(Back as _);
     let note = widgets::note(content, "");
@@ -271,7 +279,7 @@ fn show_part(part: usize) {
     ROWS.arrange(&PARTS[part].iter().map(|&item| item as usize).collect::<Vec<_>>());
     let note = LABELS.get().note;
     match part {
-        BASIC => note.set_text(&live_stream_help()),
+        BASIC => show_help(),
         ADVANCED => note.set_text(""),
         _ => note.set_text(&password_rules()),
     }
@@ -299,32 +307,64 @@ fn password_rules() -> String {
     format!("{title}: {least}, {most}.")
 }
 
-fn live_stream_help() -> String {
-    let address = match own_address() {
+/// Where a browser finds the recordings. The name is from the web page itself, and not
+/// each phone can use it.
+fn web_page_help(address: &str) -> String {
+    if !setting!(wifi.web) {
+        return String::new();
+    }
+    let name = std::fs::read_to_string(WEB_PAGE_NAME).ok().filter(|_| own_address().is_some());
+    let name = name.map_or(String::new(), |name| format!("http://{name} {} ", tr("or")));
+    format!("\n{}: {name}http://{address}", tr("Recordings in a browser"))
+}
+
+fn help() -> String {
+    let address: String = match own_address() {
         Some(address) => address.to_string(),
         None if is_client() && is_on(&DHCP) => "x.x.x.x".into(),
         None => text((Address, 0)).to_string_lossy().into_owned(),
     };
     format!(
-        "{}\n{}: {}. {}:\nrtsp://{address}:8554/hdzero",
+        "{}\n{}: {}. {}:\nrtsp://{address}:8554/hdzero{}",
         password_rules(),
         tr("Live stream"),
         tr("Connect to the WiFi network identified above"),
         tr("Use VLC Player to open a Network Stream"),
+        web_page_help(&address),
     )
+}
+
+/// What the help was made from.
+static SHOWN: Mutex<Reached> = Mutex::new((None, None));
+/// The address and the name in the network, which come some time after Wi-Fi starts.
+type Reached = (Option<Ipv4Addr>, Option<String>);
+
+fn reached() -> Reached {
+    (own_address(), std::fs::read_to_string(WEB_PAGE_NAME).ok())
+}
+
+fn show_help() {
+    *SHOWN.lock().unwrap() = reached();
+    if part() == BASIC {
+        LABELS.get().note.set_text(&help());
+    }
+}
+
+/// The pilot waits here for the address.
+fn update(milliseconds: u32) {
+    static WAITED: AtomicU32 = AtomicU32::new(0);
+    if app::state() != ffi::APP_STATE_WIFI || WAITED.fetch_add(milliseconds, Relaxed) < 1000 {
+        return;
+    }
+    WAITED.store(0, Relaxed);
+    if *SHOWN.lock().unwrap() != reached() {
+        show_help();
+    }
 }
 
 /// The one that is in use now.
 fn own_address() -> Option<Ipv4Addr> {
-    const SIOCGIFADDR: u32 = if cfg!(target_os = "linux") { 0x8915 } else { 0xc020_6921 };
-    let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
-    // `struct ifreq`: 16 bytes for the name, and then a `sockaddr_in`.
-    let mut request = [0u8; 40];
-    request[..5].copy_from_slice(b"wlan0");
-    // SAFETY: at least as long as the struct is anywhere.
-    let answer = unsafe { libc::ioctl(socket.as_raw_fd(), SIOCGIFADDR as _, request.as_mut_ptr()) };
-    let [.., a, b, c, d] = *request.first_chunk::<24>()?;
-    (answer == 0).then_some(Ipv4Addr::new(a, b, c, d))
+    network::address_of("wlan0")
 }
 
 /// Other devices need the password of the goggles, so show it. That of somebody
@@ -349,6 +389,7 @@ fn show_settings() {
     MODE.select(setting!(wifi.mode) as _);
     turn_on(&DHCP, setting!(wifi.dhcp));
     turn_on(&SSH, setting!(wifi.ssh));
+    turn_on(&WEB, setting!(wifi.web));
     let channel = i32::from(setting!(wifi.rf_channel));
     CHANNEL.set(channel - 1);
     CHANNEL.set_text(&channel.to_string());
@@ -417,6 +458,7 @@ fn apply() {
     use_settings();
     CHANGED.lock().unwrap().clear();
     reset_apply();
+    show_help();
 }
 
 fn enter() {
@@ -477,6 +519,10 @@ fn click(row: usize) {
         Ssh => {
             SSH.select_next();
             set_changed(item, is_on(&SSH) != setting!(wifi.ssh));
+        }
+        Web => {
+            WEB.select_next();
+            set_changed(item, is_on(&WEB) != setting!(wifi.web));
         }
         Channel => {
             let was_changing = IS_CHANGING_CHANNEL.fetch_xor(true, Relaxed);
@@ -625,6 +671,10 @@ fn use_settings() {
     save_setting!(wifi.ssh = setting!(wifi.ssh));
 
     let is_restart = HAS_STARTED.load(Relaxed);
+    if is_on(&WEB) != setting!(wifi.web) {
+        set_setting!(wifi.web = is_on(&WEB));
+        save_setting!(wifi.web = setting!(wifi.web));
+    }
     if is_restart {
         app::run_script(c"/mnt/app/script/wlan_stop.sh");
     }
@@ -664,6 +714,19 @@ insmod /mnt/app/ko/xradio_core.ko
 insmod /mnt/app/ko/xradio_wlan.ko
 ";
     const LIVE_STREAM: &str = "/mnt/app/app/record/rtspLive > /tmp/rtspLive.log 2>&1 &\n";
+
+    /// Before the live stream, which takes port 80 if it is free. This comes back when
+    /// the page has it.
+    fn web_page() -> Vec<u8> {
+        if !setting!(wifi.web) {
+            return Vec::new();
+        }
+        // In an SD card test it is beside the app. The installed one may not have the page.
+        let beside = std::env::current_exe().ok().map(|app| app.with_file_name("rtspLive"));
+        let program = beside.filter(|program| program.exists());
+        let program = program.unwrap_or_else(|| "/mnt/app/app/record/rtspLive".into());
+        fill("{} web --background > /tmp/webPage.log 2>&1\n", &[&quote(program.as_os_str().as_encoded_bytes())])
+    }
 
     /// Texts can have any bytes. So this is `format!` for them, with `{}` for each.
     fn fill(form: &str, values: &[&[u8]]) -> Vec<u8> {
@@ -705,7 +768,7 @@ udhcpd /tmp/udhcpd.conf&
 route add default gw {}
 ";
         let network = fill(form, &[&quote(&address), &quote(&netmask), &quote(&gateway)]);
-        write_script(START_HOST, &[DRIVERS.as_bytes(), &network, LIVE_STREAM.as_bytes()].concat());
+        write_script(START_HOST, &[DRIVERS.as_bytes(), &network, &web_page(), LIVE_STREAM.as_bytes()].concat());
 
         let form = "udhcpc -x hostname:{} -x 0x3d:{} -r {} -i wlan0 -b&\n";
         let ask = fill(form, &[&quote(host[0].as_bytes()), &quote(client_id().as_bytes()), &quote(&address)]);
@@ -716,6 +779,7 @@ route add default gw {}
             if has_dhcp { &ask } else { b"" },
             b"mkdir /var/log\nwpa_supplicant -Dnl80211 -iwlan0 -c/tmp/wpa_supplicant.conf&\n",
             if has_dhcp { b"" } else { &fixed },
+            &web_page(),
             LIVE_STREAM.as_bytes(),
         ];
         write_script(START_CLIENT, &script.concat());

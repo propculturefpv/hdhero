@@ -224,6 +224,9 @@ fn wait(times: u32, is_ready: impl Fn() -> bool) {
     }
 }
 
+/// As long as this is there, the web page opens nothing on the card.
+const CARD_BUSY: &str = "/tmp/card_busy";
+
 /// Run a script that writes `/tmp/NAME.log` when it starts and
 /// `/tmp/NAME.result` when it is done. The app's own log is on the card, so
 /// that is closed until `then` is over.
@@ -233,6 +236,7 @@ fn run_script<T>(script: &str, name: &str, then: impl FnOnce(Result<i32, &'stati
     if had_log {
         unsafe { ffi::log_file_close() };
     }
+    let _ = std::fs::write(CARD_BUSY, "");
     let log = format!("/tmp/{name}.log");
     let result = format!("/tmp/{name}.result");
     let _ = std::fs::remove_file(&result);
@@ -240,6 +244,7 @@ fn run_script<T>(script: &str, name: &str, then: impl FnOnce(Result<i32, &'stati
     wait(5, || Path::new(&log).exists());
     wait(60, || Path::new(&result).exists());
     let answer = then(read_result(&result));
+    let _ = std::fs::remove_file(CARD_BUSY);
     if had_log && setting!(storage.selftest) {
         unsafe { ffi::log_file_open(ffi::SELF_TEST_FILE.as_ptr().cast()) };
     } else if had_log {

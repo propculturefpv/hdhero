@@ -447,6 +447,43 @@ esp_loader_error_t esp_loader_flash_write(void *data, uint32_t size) LOADER(esp_
 esp_loader_error_t esp_loader_flash_finish(bool reboot) LOADER(esp_loader_flash_finish, "%d", reboot)
 target_chip_t esp_loader_get_target(void) { return world.fail == 3 ? ESP8266_CHIP : ESP32_CHIP; }
 
+// The newest first, as in the recordings. Linux 6.6 has turned the order of files in
+// memory around, and some pages show names as they come.
+static int newest_first(const void *a, const void *b) {
+    const ino_t x = ((const struct dirent *)a)->d_ino, y = ((const struct dirent *)b)->d_ino;
+    return (x < y) - (x > y);
+}
+static struct listing {
+    DIR *dir;
+    struct dirent *entries;
+    int count, next;
+} listings[16];
+struct dirent *readdir(DIR *dir) {
+    static struct dirent *(*real)(DIR *);
+    if (!real) real = dlsym(RTLD_NEXT, "readdir");
+    struct listing *l = listings, *end = l + sizeof(listings) / sizeof(*l);
+    while (l < end && l->dir != dir) l++;
+    if (l == end) {
+        for (l = listings; l->dir;) l++;
+        *l = (struct listing){.dir = dir};
+        for (struct dirent *e; (e = real(dir)); l->count++) {
+            l->entries = realloc(l->entries, (l->count + 1) * sizeof(*e));
+            memcpy(l->entries + l->count, e, e->d_reclen < sizeof(*e) ? e->d_reclen : sizeof(*e));
+        }
+        if (l->count) qsort(l->entries, l->count, sizeof(*l->entries), newest_first);
+    }
+    return l->next < l->count ? l->entries + l->next++ : NULL;
+}
+struct dirent64 *readdir64(DIR *dir) { return (struct dirent64 *)readdir(dir); } // What Rust uses.
+int closedir(DIR *dir) {
+    static int (*real)(DIR *);
+    if (!real) real = dlsym(RTLD_NEXT, "closedir");
+    for (struct listing *l = listings; l < listings + sizeof(listings) / sizeof(*l); l++) {
+        if (l->dir == dir) free(l->entries), *l = (struct listing){0};
+    }
+    return real(dir);
+}
+
 static void write_file(const char *path, const char *text) {
     FILE *f = fopen(path, "w");
     if (!f) return;
@@ -733,9 +770,11 @@ static void fill_card(void) {
     if (next(3)) write_file("/mnt/app/version", next(2) ? "0.0.1-abc\n" : "1.0.0-rc1-abcdef\n");
 }
 
+static bool old_keys;
 static void vary_settings(void) {
     setting_t *s = &g_setting;
     *s = g_setting_defaults;
+    s->wifi.web = !old_keys; // There was none before the redesign.
 #define PICK(field, below) \
     if (next(2)) s->field = next(below)
     PICK(scan.channel, 12) + 1;
@@ -1026,6 +1065,8 @@ static void press_as_before(int k) {
     press(k);
     // Only the first part of WiFi had "Back".
     if (k < 2 && submenu_is("WiFi Module") && submenu_row_count() != 7 && submenu_row() && submenu_row() == submenu_row_count() - 1) press(k);
+    // And there was no row for the web page. It is the only part with six.
+    if (k < 2 && submenu_is("WiFi Module") && submenu_row_count() == 6 && submenu_row() == 3) press(k);
 }
 
 static bool stays; // On the page that this story is about.
